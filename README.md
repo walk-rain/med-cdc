@@ -1,7 +1,7 @@
 ## v1.0 
 ### 功能列表
 
-- 配置debezium（kafka、kafka Connect）
+- 配置基本信息：debezium（kafka、kafka Connect的连接信息）
 - 能够查看debezium的同步状态，以及对外部提供API
 
 ### 程序设计
