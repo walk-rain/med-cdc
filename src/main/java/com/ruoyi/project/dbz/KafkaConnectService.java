@@ -20,6 +20,9 @@ public class KafkaConnectService {
     System.out.println(response.getStatusCode());
   }
 
+  /**
+   * 新增connector
+   */
   public void createConnector() {
     HttpHeaders headers = new HttpHeaders();
     headers.setContentType(MediaType.APPLICATION_JSON);
