@@ -1,23 +1,30 @@
-package com.ruoyi.project.dbz;
+package com.ruoyi.project.dbz.service;
 
+import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.project.dbz.domain.Connector;
+import com.ruoyi.project.dbz.domain.Status;
+import com.ruoyi.project.dbz.domain.Task;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
-import springfox.documentation.spring.web.json.Json;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class KafkaConnectService {
   RestTemplate restTemplate = new RestTemplate();
   String resourceUrl = "http://192.168.58.152:8083/connectors";
 
-  public void listConnectors() {
+  public List<String> listConnectors() {
     ResponseEntity<String> response
             = restTemplate.getForEntity(resourceUrl, String.class);
     System.out.println(response.getBody());
     System.out.println(response.getStatusCode());
+    return JSONArray.parseArray(response.getBody(), String.class);
   }
 
   /**
@@ -27,6 +34,7 @@ public class KafkaConnectService {
     HttpHeaders headers = new HttpHeaders();
     headers.setContentType(MediaType.APPLICATION_JSON);
 
+    /*
     JSONObject jsonObject = new JSONObject();
     jsonObject.put("name", "g02-sqlserver-source");
     JSONObject config = new JSONObject();
@@ -54,6 +62,23 @@ public class KafkaConnectService {
     jsonObject.put("config", config);
 
     String jsonString = jsonObject.toString();
+     */
+    String jsonString = "{\n" +
+            "    \"name\": \"source_mysql_test1\", \n" +
+            "    \"config\": {\n" +
+            "        \"connector.class\": \"io.debezium.connector.mysql.MySqlConnector\", \n" +
+            "        \"database.hostname\": \"localhost\", \n" +
+            "        \"database.port\": \"3306\", \n" +
+            "        \"database.user\": \"root\", \n" +
+            "        \"database.password\": \"123456\", \n" +
+            "        \"database.server.id\": \"1\", \n" +
+            "        \"database.server.name\": \"fullfillment\", \n" +
+            "        \"database.include.list\": \"test?allowPublicKeyRetrieval=true\", \n" +
+            "        \"database.history.kafka.bootstrap.servers\": \"localhost:9092\", \n" +
+            "        \"database.history.kafka.topic\": \"dbhistory.fullfillment\", \n" +
+            "        \"include.schema.changes\": \"true\" \n" +
+            "    }\n" +
+            "}";
     System.out.println(jsonString);
 
     HttpEntity<String> request = new HttpEntity<>(jsonString, headers);
@@ -65,13 +90,43 @@ public class KafkaConnectService {
       System.out.println(e.getStatusCode());
 //      e.getMessage();
 //      e.getRawStatusCode();
-//      e.getResponseBodyAsString();
+      System.out.println(e.getResponseBodyAsString());
     }
+  }
+
+  public Status getConnectorStatus(String connectorName) {
+    ResponseEntity<String> response
+            = restTemplate.getForEntity(resourceUrl + "/" + connectorName + "/status", String.class);
+    System.out.println(response.getBody());
+    System.out.println(response.getStatusCode());
+    JSONObject jsonObject = JSONObject.parseObject(response.getBody());
+    Connector connector = new Connector();
+    connector.setName(connectorName);
+    connector.setType(jsonObject.getString("type"));
+    JSONObject connectorJsonObject = (JSONObject) jsonObject.get("connector");
+    connector.setState(connectorJsonObject.getString("state"));
+    connector.setWorkerId(connectorJsonObject.getString("worker_id"));
+    JSONArray taskArray = (JSONArray) jsonObject.get("tasks");
+    List<Task> taskList = new ArrayList<>();
+    taskArray.forEach(o -> {
+      JSONObject taskJsonObject = (JSONObject) o;
+      Task task = new Task();
+      task.setId(taskJsonObject.getInteger("id"));
+      task.setState(taskJsonObject.getString("state"));
+      task.setWorkerId(taskJsonObject.getString("worker_id"));
+      taskList.add(task);
+    });
+    Status status = new Status();
+    status.setConnector(connector);
+    status.setTasks(taskList);
+    System.out.println(status);
+    return status;
   }
 
   public static void main(String[] args) {
     KafkaConnectService service = new KafkaConnectService();
     service.createConnector();
     service.listConnectors();
+    service.getConnectorStatus("source_mysql_test1");
   }
 }
