@@ -1,0 +1,15 @@
+drop table if exists dbz_connectors;
+create table dbz_connectors (
+  id                bigint(20)      not null auto_increment    comment 'id',
+  name              varchar(50)     default ''                 comment '名称',
+  system_name       varchar(50)     default ''                 comment '所属系统名称',
+  state             varchar(20)     default null               comment '运行状态',
+  type              varchar(10)     default null               comment '同步类型',
+  create_by         varchar(64)     default ''                 comment '创建者',
+  create_time 	    datetime                                   comment '创建时间',
+  update_by         varchar(64)     default ''                 comment '更新者',
+  update_time       datetime                                   comment '更新时间',
+  primary key (id)
+) engine=innodb auto_increment=200 comment = '同步进程表';
+ALTER TABLE `dbz_connectors` ADD UNIQUE (`name`);
+

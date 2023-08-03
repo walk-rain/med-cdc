@@ -123,6 +123,29 @@ public class KafkaConnectService {
     return status;
   }
 
+  public List<Status> getAllConnectorStatus() {
+    List<Status> statusList = new ArrayList<>();
+//    List<String> list = listConnectors();
+//    for (String item : list) {
+//      statusList.add(getConnectorStatus(item));
+//    }
+    Status status = new Status();
+    Connector connector = new Connector();
+    connector.setType("source");
+    connector.setName("source_mysql_test1");
+    connector.setState("RUNNING");
+    status.setConnector(connector);
+    Task task = new Task();
+    task.setWorkerId("192.168.58.152:8086");
+    task.setState("RUNNING");
+    task.setId(0);
+    List<Task> taskList = new ArrayList<>();
+    taskList.add(task);
+    status.setTasks(taskList);
+    statusList.add(status);
+    return statusList;
+  }
+
   public static void main(String[] args) {
     KafkaConnectService service = new KafkaConnectService();
     service.createConnector();
