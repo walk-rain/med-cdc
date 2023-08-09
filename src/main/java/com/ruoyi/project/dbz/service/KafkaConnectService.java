@@ -3,18 +3,23 @@ package com.ruoyi.project.dbz.service;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.project.dbz.domain.Connector;
+import com.ruoyi.project.dbz.domain.DbzConfig;
 import com.ruoyi.project.dbz.domain.Status;
 import com.ruoyi.project.dbz.domain.Task;
+import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
+@Service
 public class KafkaConnectService {
   RestTemplate restTemplate = new RestTemplate();
   String resourceUrl = "http://192.168.58.152:8083/connectors";
@@ -121,6 +126,49 @@ public class KafkaConnectService {
     status.setTasks(taskList);
     System.out.println(status);
     return status;
+  }
+
+  public DbzConfig getConnectorInfo(String connectorName) {
+//    ResponseEntity<String> response
+//            = restTemplate.getForEntity(resourceUrl + "/" + connectorName, String.class);
+//    System.out.println(response.getBody());
+//    System.out.println(response.getStatusCode());
+//    JSONObject jsonObject = JSONObject.parseObject(response.getBody());
+    String response = "{\n" +
+            "    \"name\": \"source_mysql_test1\",\n" +
+            "    \"config\": {\n" +
+            "        \"connector.class\": \"io.debezium.connector.mysql.MySqlConnector\",\n" +
+            "        \"database.user\": \"root\",\n" +
+            "        \"database.server.id\": \"1\",\n" +
+            "        \"database.hostname\": \"localhost\",\n" +
+            "        \"database.password\": \"123456\",\n" +
+            "        \"database.history.kafka.bootstrap.servers\": \"localhost:9092\",\n" +
+            "        \"database.history.kafka.topic\": \"dbhistory.fullfillment\",\n" +
+            "        \"name\": \"source_mysql_test1\",\n" +
+            "        \"database.server.name\": \"fullfillment\",\n" +
+            "        \"database.port\": \"3306\",\n" +
+            "        \"database.include.list\": \"test?allowPublicKeyRetrieval=true\",\n" +
+            "        \"include.schema.changes\": \"true\"\n" +
+            "    },\n" +
+            "    \"tasks\": [\n" +
+            "        {\n" +
+            "            \"connector\": \"source_mysql_test1\",\n" +
+            "            \"task\": 0\n" +
+            "        }\n" +
+            "    ],\n" +
+            "    \"type\": \"source\"\n" +
+            "}";
+    JSONObject jsonObject = JSONObject.parseObject(response);
+    DbzConfig dbzConfig = new DbzConfig();
+    dbzConfig.setType(jsonObject.getString("type"));
+    dbzConfig.setName(jsonObject.getString("name"));
+    JSONObject configMapObject = jsonObject.getJSONObject("config");
+    HashMap<String, String> configMap = new HashMap<>();
+    for (String item : configMapObject.keySet()) {
+      configMap.put(item, configMapObject.getString(item));
+    }
+    dbzConfig.setConfigMap(configMap);
+    return dbzConfig;
   }
 
   public List<Status> getAllConnectorStatus() {

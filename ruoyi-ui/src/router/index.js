@@ -161,6 +161,20 @@ export const dynamicRoutes = [
         meta: { title: '修改生成配置', activeMenu: '/tool/gen' }
       }
     ]
+  },
+  {
+    path: '/dbz/connectors-check',
+    component: Layout,
+    hidden: true,
+    permissions: ['dbz:connectors:edit'],
+    children: [
+      {
+        path: 'config/:name',
+        component: () => import('@/views/dbz/connectors/config'),
+        name: 'Config',
+        meta: { title: '详细信息', activeMenu: '/dbz/connectors' }
+      }
+    ]
   }
 ]
 

@@ -100,6 +100,13 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['dbz:connectors:remove']"
           >删除</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-circle-check"
+            @click="handleCheck(scope.row)"
+            v-hasPermi="['dbz:connectors:check']"
+          >详细</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -271,9 +278,15 @@
             },
             /** 导出按钮操作 */
             handleExport() {
-                this.download('system/connectors/export', {
+                this.download('dbz/connectors/export', {
                     ...this.queryParams
                 }, `connectors_${new Date().getTime()}.xlsx`)
+            },
+            /** 常看详情 **/
+            handleCheck(row) {
+                const connectorName = row.name;
+                console.log(connectorName)
+                this.$router.push("/dbz/connectors-check/config/" + connectorName);
             }
         }
     };
