@@ -3,27 +3,74 @@
 <!--    <h4 class="form-header h4">详细信息</h4>-->
     <div style='position: relative;'>
       <el-tabs v-model="activeName" @tab-click="handleClick">
-        <el-tab-pane label="概览" name="first"></el-tab-pane>
-        <el-tab-pane label="配置" name="second"></el-tab-pane>
+
+        <el-tab-pane label="概览" name="first">
+
+          <div style="margin-top: 25px">
+            <el-row :gutter="50">
+              <el-col :span="4">
+                <div>
+                  <el-statistic title="全部">
+                    <template slot="formatter"> 1 </template>
+                  </el-statistic>
+                </div>
+              </el-col>
+              <el-col :span="4">
+                <div>
+                  <el-statistic title="运行">
+                    <template slot="formatter"> 0 </template>
+                  </el-statistic>
+                </div>
+              </el-col>
+              <el-col :span="4">
+                <div>
+                  <el-statistic title="失败">
+                    <template slot="formatter"> 0 </template>
+                  </el-statistic>
+                </div>
+              </el-col>
+              <el-col :span="4">
+                <div>
+                  <el-statistic title="暂停">
+                    <template slot="formatter"> 1 </template>
+                  </el-statistic>
+                </div>
+              </el-col>
+            </el-row>
+          </div>
+
+          <el-table v-loading="loading" :data="taskList">
+            <el-table-column label="状态" align="center" prop="state" />
+            <el-table-column label="任务ID" align="center" prop="taskId" />
+          </el-table>
+
+        </el-tab-pane>
+
+        <el-tab-pane label="配置" name="second">
+
+          <el-form ref="form" :model="form" label-width="80px" style="margin-top: 25px">
+            <div v-for="(value, key) in configMap" :key="key">
+              <el-row>
+                <el-col :span="8" :offset="2">
+                  <el-form-item :label="key" label-width="auto">
+                    <el-input v-bind:value="value"></el-input>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+            </div>
+            <el-button type="primary" @click="">应用</el-button>
+            <el-button @click="">取消</el-button>
+          </el-form>
+
+        </el-tab-pane>
+
       </el-tabs>
+
       <el-button size='mini' style='position: absolute;right:220px;top:5px;'>暂停</el-button>
       <el-button size='mini' style='position: absolute;right:150px;top:5px;'>恢复</el-button>
       <el-button size='mini' style='position: absolute;right:80px;top:5px;'>重启</el-button>
       <el-button size='mini' style='position: absolute;right:10px;top:5px;'>删除</el-button>
     </div>
-    <el-form ref="form" :model="form" label-width="80px">
-      <div v-for="(value, key) in configMap" :key="key">
-        <el-row>
-          <el-col :span="8" :offset="2">
-            <el-form-item :label="key" label-width="auto">
-              <el-input v-bind:value="value"></el-input>
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </div>
-      <el-button type="primary" @click="">应用</el-button>
-      <el-button @click="">取消</el-button>
-    </el-form>
   </div>
 </template>
 
@@ -34,7 +81,9 @@
       name: "Config",
       data() {
           return {
-              activeName: "用户管理",
+              loading: true,
+              taskList: [],
+              activeName: "first",
               configMap: {},
               configType: "",
               form: {}
@@ -54,6 +103,18 @@
                   }
               });
           }
+      },
+      methods: {
+        handleClick(tab, event) {
+          console.log(tab, event);
+        }
       }
   }
 </script>
+<style lang="scss">
+.like {
+  cursor: pointer;
+  font-size: 25px;
+  display: inline-block;
+}
+</style>
