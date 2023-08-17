@@ -11,37 +11,37 @@
               <el-col :span="4">
                 <div>
                   <el-statistic title="全部">
-                    <template slot="formatter"> 1 </template>
+                    <template style="font-size: 60px" slot="formatter"> {{taskStatistics.totalNum}} </template>
                   </el-statistic>
                 </div>
               </el-col>
               <el-col :span="4">
                 <div>
                   <el-statistic title="运行">
-                    <template slot="formatter"> 0 </template>
+                    <template style="font-size: 60px" slot="formatter"> {{taskStatistics.runningNum}} </template>
                   </el-statistic>
                 </div>
               </el-col>
               <el-col :span="4">
                 <div>
                   <el-statistic title="失败">
-                    <template slot="formatter"> 0 </template>
+                    <template style="font-size: 60px" slot="formatter"> {{taskStatistics.failedNum}} </template>
                   </el-statistic>
                 </div>
               </el-col>
               <el-col :span="4">
                 <div>
                   <el-statistic title="暂停">
-                    <template slot="formatter"> 1 </template>
+                    <template style="font-size: 60px" slot="formatter"> {{taskStatistics.pausedNum}} </template>
                   </el-statistic>
                 </div>
               </el-col>
             </el-row>
           </div>
 
-          <el-table v-loading="loading" :data="taskList">
+          <el-table v-loading="loading" :data="taskList" style="margin-top: 25px">
             <el-table-column label="状态" align="center" prop="state" />
-            <el-table-column label="任务ID" align="center" prop="taskId" />
+            <el-table-column label="任务ID" align="center" prop="workerId" />
           </el-table>
 
         </el-tab-pane>
@@ -75,7 +75,7 @@
 </template>
 
 <script>
-  import {getInfo} from "@/api/dbz/config";
+  import {getInfo, getStatus} from "@/api/dbz/config";
 
   export default {
       name: "Config",
@@ -83,6 +83,12 @@
           return {
               loading: true,
               taskList: [],
+              taskStatistics: {
+                  totalNum: 0,
+                  runningNum: 0,
+                  failedNum: 0,
+                  pausedNum: 0
+              },
               activeName: "first",
               configMap: {},
               configType: "",
@@ -102,11 +108,22 @@
                       }
                   }
               });
+              getStatus(name).then((response) => {
+                  if (response.data) {
+                      console.log(response.data)
+                      this.taskStatistics.totalNum = response.data.totalNum
+                      this.taskStatistics.runningNum = response.data.runningNum
+                      this.taskStatistics.failedNum = response.data.failedNum
+                      this.taskStatistics.pausedNum = response.data.pausedNum
+                      this.taskList = response.data.tasks
+                  };
+                  this.loading = false;
+              });
           }
       },
       methods: {
         handleClick(tab, event) {
-          console.log(tab, event);
+          // console.log(tab, event);
         }
       }
   }

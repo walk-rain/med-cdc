@@ -7,3 +7,11 @@ export function getInfo(name) {
     method: 'get'
   })
 }
+
+// 查询同步进程状态
+export function getStatus(name) {
+  return request({
+    url: '/dbz/config/status/' + name,
+    method: 'get'
+  })
+}

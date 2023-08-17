@@ -1,5 +1,46 @@
 <template>
   <div class="app-container">
+
+    <div style="margin-top: 25px; margin-bottom: 25px">
+      <el-row :gutter="50">
+        <el-col :span="4">
+          <div>
+            <el-statistic title="全部">
+              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.totalNum}} </template>
+            </el-statistic>
+          </div>
+        </el-col>
+        <el-col :span="4">
+          <div>
+            <el-statistic title="运行">
+              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.runningNum}} </template>
+            </el-statistic>
+          </div>
+        </el-col>
+        <el-col :span="4">
+          <div>
+            <el-statistic title="失败">
+              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.degradedNum}} </template>
+            </el-statistic>
+          </div>
+        </el-col>
+        <el-col :span="4">
+          <div>
+            <el-statistic title="失败">
+              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.failedNum}} </template>
+            </el-statistic>
+          </div>
+        </el-col>
+        <el-col :span="4">
+          <div>
+            <el-statistic title="暂停">
+              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.pausedNum}} </template>
+            </el-statistic>
+          </div>
+        </el-col>
+      </el-row>
+    </div>
+
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="名称" prop="name">
         <el-input
@@ -161,6 +202,13 @@
                 total: 0,
                 // 同步进程表格数据
                 connectorsList: [],
+                connectorStatistics: {
+                    totalNum: 0,
+                    runningNum: 0,
+                    degradedNum: 0,
+                    failedNum: 0,
+                    pausedNum: 0
+                },
                 // 弹出层标题
                 title: "",
                 // 是否显示弹出层
@@ -192,6 +240,18 @@
                     this.connectorsList = response.rows;
                     this.total = response.total;
                     this.loading = false;
+                    this.connectorStatistics.totalNum = response.total
+                    this.connectorsList.forEach((value)=>{
+                        if (value.state === "RUNNING") {
+                            this.connectorStatistics.runningNum ++;
+                        } else if (value.state === "DEGRADED") {
+                            this.connectorStatistics.degradedNum ++;
+                        } else if (value.state === "FAILED") {
+                            this.connectorStatistics.failedNum ++;
+                        } else if (value.state === "PAUSED") {
+                            this.connectorStatistics.pausedNum ++;
+                        }
+                    })
                 });
             },
             // 取消按钮
