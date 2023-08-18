@@ -100,11 +100,27 @@ public class KafkaConnectService {
   }
 
   public Status getConnectorStatus(String connectorName) {
-    ResponseEntity<String> response
-            = restTemplate.getForEntity(resourceUrl + "/" + connectorName + "/status", String.class);
-    System.out.println(response.getBody());
-    System.out.println(response.getStatusCode());
-    JSONObject jsonObject = JSONObject.parseObject(response.getBody());
+//    ResponseEntity<String> response
+//            = restTemplate.getForEntity(resourceUrl + "/" + connectorName + "/status", String.class);
+//    System.out.println(response.getBody());
+//    System.out.println(response.getStatusCode());
+//    JSONObject jsonObject = JSONObject.parseObject(response.getBody());
+    String response = "{\n" +
+            "    \"name\": \"source_mysql_test1\",\n" +
+            "    \"connector\": {\n" +
+            "        \"state\": \"RUNNING\",\n" +
+            "        \"worker_id\": \"127.0.0.1:8083\"\n" +
+            "    },\n" +
+            "    \"tasks\": [\n" +
+            "        {\n" +
+            "            \"id\": 0,\n" +
+            "            \"state\": \"RUNNING\",\n" +
+            "            \"worker_id\": \"127.0.0.1:8083\"\n" +
+            "        }\n" +
+            "    ],\n" +
+            "    \"type\": \"source\"\n" +
+            "}";
+    JSONObject jsonObject = JSONObject.parseObject(response);
     Connector connector = new Connector();
     connector.setName(connectorName);
     connector.setType(jsonObject.getString("type"));

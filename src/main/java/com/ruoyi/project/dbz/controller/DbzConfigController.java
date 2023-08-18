@@ -23,4 +23,11 @@ public class DbzConfigController extends BaseController {
   {
     return success(dbzConfigService.getInfo(name));
   }
+
+  @PreAuthorize("@ss.hasPermi('dbz:config:query')")
+  @GetMapping(value = "/status/{name}")
+  public AjaxResult getStatus(@PathVariable("name") String name)
+  {
+    return success(dbzConfigService.getStatus(name));
+  }
 }
