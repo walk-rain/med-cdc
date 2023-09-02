@@ -175,7 +175,21 @@ export const dynamicRoutes = [
         meta: { title: '详细信息', activeMenu: '/dbz/connectors' }
       }
     ]
-  }
+  },
+  {
+    path: '/dbz/plugin-check',
+    component: Layout,
+    hidden: true,
+    permissions: ['dbz:plugin:edit'],
+    children: [
+      {
+        path: 'property/:id',
+        component: () => import('@/views/dbz/property/index'),
+        name: 'Property',
+        meta: { title: '配置项', activeMenu: '/dbz/plugin' }
+      }
+    ]
+  },
 ]
 
 // 防止连续点击多次路由报错

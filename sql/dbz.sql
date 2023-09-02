@@ -13,9 +13,24 @@ create table dbz_connectors (
 ) engine=innodb auto_increment=200 comment = '同步进程表';
 ALTER TABLE `dbz_connectors` ADD UNIQUE (`name`);
 
+drop table if exists dbz_plugin;
+CREATE TABLE `dbz_plugin` (
+`id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'id',
+`name` varchar(50) default '' comment '名称',
+`type` varchar(10) default null comment '同步类型',
+`class_name` varchar(50) DEFAULT '' COMMENT '类名称',
+`key` varchar(50) DEFAULT '' COMMENT '配置名称',
+`create_by` varchar(64) DEFAULT '' COMMENT '创建者',
+`create_time` datetime DEFAULT NULL COMMENT '创建时间',
+`update_by` varchar(64) DEFAULT '' COMMENT '更新者',
+`update_time` datetime DEFAULT NULL COMMENT '更新时间',
+PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8 COMMENT='同步插件表';
+
+drop table if exists dbz_property;
 CREATE TABLE `dbz_property` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'id',
-  `connector` varchar(50) DEFAULT '' COMMENT '类型',
+  `pid` varchar(50) DEFAULT '' COMMENT '插件id',
   `key` varchar(50) DEFAULT '' COMMENT '配置名称',
   `class` varchar(50) DEFAULT '' COMMENT '配置分类',
   `value_type` varchar(50) DEFAULT '' COMMENT '值类型',
@@ -26,5 +41,51 @@ CREATE TABLE `dbz_property` (
   `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
   `update_time` datetime DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `connector_key` (`connector`, `key`)
+  UNIQUE KEY `connector_key` (`pid`, `key`)
 ) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8 COMMENT='同步配置表';
+
+-- 菜单 SQL
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('同步插件', '2000', '1', 'plugin', 'dbz/plugin/index', 1, 0, 'C', '0', '0', 'dbz:plugin:list', '#', 'admin', sysdate(), '', null, '同步插件菜单');
+
+-- 按钮父菜单ID
+SELECT @parentId := LAST_INSERT_ID();
+
+-- 按钮 SQL
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('同步插件查询', @parentId, '1',  '#', '', 1, 0, 'F', '0', '0', 'dbz:plugin:query',        '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('同步插件新增', @parentId, '2',  '#', '', 1, 0, 'F', '0', '0', 'dbz:plugin:add',          '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('同步插件修改', @parentId, '3',  '#', '', 1, 0, 'F', '0', '0', 'dbz:plugin:edit',         '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('同步插件删除', @parentId, '4',  '#', '', 1, 0, 'F', '0', '0', 'dbz:plugin:remove',       '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('同步插件导出', @parentId, '5',  '#', '', 1, 0, 'F', '0', '0', 'dbz:plugin:export',       '#', 'admin', sysdate(), '', null, '');
+
+-- 菜单 SQL
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('同步配置', '2000', '1', 'property', 'dbz/property/index', 1, 0, 'C', '0', '0', 'dbz:property:list', '#', 'admin', sysdate(), '', null, '同步配置菜单');
+
+-- 按钮父菜单ID
+SELECT @parentId := LAST_INSERT_ID();
+
+-- 按钮 SQL
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('同步配置查询', @parentId, '1',  '#', '', 1, 0, 'F', '0', '0', 'dbz:property:query',        '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('同步配置新增', @parentId, '2',  '#', '', 1, 0, 'F', '0', '0', 'dbz:property:add',          '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('同步配置修改', @parentId, '3',  '#', '', 1, 0, 'F', '0', '0', 'dbz:property:edit',         '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('同步配置删除', @parentId, '4',  '#', '', 1, 0, 'F', '0', '0', 'dbz:property:remove',       '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('同步配置导出', @parentId, '5',  '#', '', 1, 0, 'F', '0', '0', 'dbz:property:export',       '#', 'admin', sysdate(), '', null, '');

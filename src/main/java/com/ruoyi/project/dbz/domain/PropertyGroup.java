@@ -1,16 +1,18 @@
 package com.ruoyi.project.dbz.domain;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class PropertyGroup {
-  private List<Property> connectorProperties;
-  private List<Property> commonProperties;
-  private List<Property> transformProperties;
-  private List<Property> predicateProperties;
-  private List<Property> errorHandleProperties;
-  private List<Property> topicProperties;
-  private List<Property> generalProperties;
-  private List<Property> additionalProperties;
+  /*  */
+  private List<Property> connectorProperties = new ArrayList<>();
+  private List<Property> commonProperties = new ArrayList<>();
+  private List<Property> transformProperties = new ArrayList<>();
+  private List<Property> predicateProperties = new ArrayList<>();
+  private List<Property> errorHandleProperties = new ArrayList<>();
+  private List<Property> topicProperties = new ArrayList<>();
+  private List<Property> generalProperties = new ArrayList<>();
+  private List<Property> additionalProperties = new ArrayList<>();
 
   public List<Property> getConnectorProperties() {
     return connectorProperties;
