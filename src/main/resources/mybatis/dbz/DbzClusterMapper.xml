@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.dbz.mapper.DbzClusterMapper">
+
+    <resultMap type="DbzCluster" id="DbzClusterResult">
+        <result property="id"    column="id"    />
+        <result property="clusterName"    column="cluster_name"    />
+        <result property="zkHost"    column="zk_host"    />
+        <result property="zkPort"    column="zk_port"    />
+        <result property="bootstrapServers"    column="bootstrap_servers"    />
+        <result property="connectServers"    column="connect_servers"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectDbzClusterVo">
+        select id, cluster_name, zk_host, zk_port, bootstrap_servers, connect_servers, create_by, create_time, update_by, update_time from dbz_cluster
+    </sql>
+
+    <select id="selectDbzClusterList" parameterType="DbzCluster" resultMap="DbzClusterResult">
+        <include refid="selectDbzClusterVo"/>
+        <where>
+            <if test="clusterName != null  and clusterName != ''"> and cluster_name like concat('%', #{clusterName}, '%')</if>
+            <if test="zkHost != null  and zkHost != ''"> and zk_host = #{zkHost}</if>
+            <if test="zkPort != null  and zkPort != ''"> and zk_port = #{zkPort}</if>
+            <if test="bootstrapServers != null  and bootstrapServers != ''"> and bootstrap_servers = #{bootstrapServers}</if>
+            <if test="connectServers != null  and connectServers != ''"> and connect_servers = #{connectServers}</if>
+        </where>
+    </select>
+
+    <select id="selectDbzClusterById" parameterType="Long" resultMap="DbzClusterResult">
+        <include refid="selectDbzClusterVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDbzCluster" parameterType="DbzCluster" useGeneratedKeys="true" keyProperty="id">
+        insert into dbz_cluster
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="clusterName != null">cluster_name,</if>
+            <if test="zkHost != null">zk_host,</if>
+            <if test="zkPort != null">zk_port,</if>
+            <if test="bootstrapServers != null">bootstrap_servers,</if>
+            <if test="connectServers != null">connect_servers,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="clusterName != null">#{clusterName},</if>
+            <if test="zkHost != null">#{zkHost},</if>
+            <if test="zkPort != null">#{zkPort},</if>
+            <if test="bootstrapServers != null">#{bootstrapServers},</if>
+            <if test="connectServers != null">#{connectServers},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDbzCluster" parameterType="DbzCluster">
+        update dbz_cluster
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="clusterName != null">cluster_name = #{clusterName},</if>
+            <if test="zkHost != null">zk_host = #{zkHost},</if>
+            <if test="zkPort != null">zk_port = #{zkPort},</if>
+            <if test="bootstrapServers != null">bootstrap_servers = #{bootstrapServers},</if>
+            <if test="connectServers != null">connect_servers = #{connectServers},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDbzClusterById" parameterType="Long">
+        delete from dbz_cluster where id = #{id}
+    </delete>
+
+    <delete id="deleteDbzClusterByIds" parameterType="String">
+        delete from dbz_cluster where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

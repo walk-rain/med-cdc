@@ -89,3 +89,41 @@ values('同步配置删除', @parentId, '4',  '#', '', 1, 0, 'F', '0', '0', 'dbz
 
 insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
 values('同步配置导出', @parentId, '5',  '#', '', 1, 0, 'F', '0', '0', 'dbz:property:export',       '#', 'admin', sysdate(), '', null, '');
+
+drop table if exists dbz_cluster;
+CREATE TABLE `dbz_cluster` (
+`id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'id',
+`cluster_name` varchar(50) DEFAULT '' COMMENT '集群名称',
+`zk_host` varchar(50) DEFAULT '' COMMENT 'zookeeper主机名',
+`zk_port` varchar(50) DEFAULT '' COMMENT 'zookeeper端口',
+`bootstrap_servers` varchar(50) DEFAULT '' COMMENT 'kafka连接',
+`connect_servers` varchar(50) DEFAULT '' COMMENT 'kafaka connect连接',
+`create_by` varchar(64) DEFAULT '' COMMENT '创建者',
+`create_time` datetime DEFAULT NULL COMMENT '创建时间',
+`update_by` varchar(64) DEFAULT '' COMMENT '更新者',
+`update_time` datetime DEFAULT NULL COMMENT '更新时间',
+PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8 COMMENT='集群配置表';
+
+-- 菜单 SQL
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('集群配置', '2000', '1', 'cluster', 'dbz/cluster/index', 1, 0, 'C', '0', '0', 'dbz:cluster:list', '#', 'admin', sysdate(), '', null, '集群配置菜单');
+
+-- 按钮父菜单ID
+SELECT @parentId := LAST_INSERT_ID();
+
+-- 按钮 SQL
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('集群配置查询', @parentId, '1',  '#', '', 1, 0, 'F', '0', '0', 'dbz:cluster:query',        '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('集群配置新增', @parentId, '2',  '#', '', 1, 0, 'F', '0', '0', 'dbz:cluster:add',          '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('集群配置修改', @parentId, '3',  '#', '', 1, 0, 'F', '0', '0', 'dbz:cluster:edit',         '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('集群配置删除', @parentId, '4',  '#', '', 1, 0, 'F', '0', '0', 'dbz:cluster:remove',       '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('集群配置导出', @parentId, '5',  '#', '', 1, 0, 'F', '0', '0', 'dbz:cluster:export',       '#', 'admin', sysdate(), '', null, '');
