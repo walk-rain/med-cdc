@@ -1,6 +1,7 @@
 drop table if exists dbz_connectors;
 create table dbz_connectors (
   id                bigint(20)      not null auto_increment    comment 'id',
+  cluster_id        bigint(20)      not null                   comment '集群id',
   name              varchar(50)     default ''                 comment '名称',
   system_name       varchar(50)     default ''                 comment '所属系统名称',
   state             varchar(20)     default null               comment '运行状态',
@@ -9,7 +10,8 @@ create table dbz_connectors (
   create_time 	    datetime                                   comment '创建时间',
   update_by         varchar(64)     default ''                 comment '更新者',
   update_time       datetime                                   comment '更新时间',
-  primary key (id)
+  primary key (`id`),
+  CONSTRAINT `dbz_connectors_FK` foreign key (`cluster_id`) references dbz_cluster (`id`)
 ) engine=innodb auto_increment=200 comment = '同步进程表';
 ALTER TABLE `dbz_connectors` ADD UNIQUE (`name`);
 
@@ -30,7 +32,7 @@ PRIMARY KEY (`id`)
 drop table if exists dbz_property;
 CREATE TABLE `dbz_property` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'id',
-  `pid` varchar(50) DEFAULT '' COMMENT '插件id',
+  `pid` bigint(20) NOT NULL COMMENT '插件id',
   `key` varchar(50) DEFAULT '' COMMENT '配置名称',
   `class` varchar(50) DEFAULT '' COMMENT '配置分类',
   `value_type` varchar(50) DEFAULT '' COMMENT '值类型',
@@ -41,6 +43,7 @@ CREATE TABLE `dbz_property` (
   `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
   `update_time` datetime DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`id`),
+  CONSTRAINT `dbz_property_FK` foreign key (`pid`) references dbz_plugin (`id`),
   UNIQUE KEY `connector_key` (`pid`, `key`)
 ) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8 COMMENT='同步配置表';
 

@@ -141,10 +141,20 @@
               <el-input v-model="form.zkHost" placeholder="请输入zookeeper主机名" />
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="port" prop="zkPort">
               <el-input v-model="form.zkPort" placeholder="请输入zookeeper端口" />
             </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-button type="primary" size="mini" @click="testZookeeper">测试</el-button>
+          </el-col>
+          <el-col :span="6">
+            <span v-if="isZookeeperValid === 0" style="color: gray"><i class="el-icon-info"></i> 未知</span>
+            <span v-else-if="isZookeeperValid === 1" style="color: limegreen"><i class="el-icon-success"></i> 成功</span>
+            <span v-else style="color: red"><i class="el-icon-error"></i> 失败</span>
           </el-col>
         </el-row>
         <el-row :gutter="20">
@@ -157,13 +167,26 @@
             <el-button type="primary" size="mini" @click="testKafka">测试</el-button>
           </el-col>
           <el-col :span="6">
-            <span v-if="isKafkaValid" style="color: limegreen"><i class="el-icon-success"></i>成功</span>
-            <span v-else style="color: red"><i class="el-icon-error"></i>失败</span>
+            <span v-if="isKafkaValid === 0" style="color: gray"><i class="el-icon-info"></i> 未知</span>
+            <span v-else-if="isKafkaValid === 1" style="color: limegreen"><i class="el-icon-success"></i> 成功</span>
+            <span v-else style="color: red"><i class="el-icon-error"></i> 失败</span>
           </el-col>
         </el-row>
-        <el-form-item label="kafaka" prop="connectServers">
-          <el-input v-model="form.connectServers" placeholder="请输入kafaka" />
-        </el-form-item>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="kafka" prop="connectServers">
+              <el-input v-model="form.connectServers" placeholder="请输入kafka" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-button type="primary" size="mini" @click="testConnect">测试</el-button>
+          </el-col>
+          <el-col :span="6">
+            <span v-if="isConnectValid === 0" style="color: gray"><i class="el-icon-info"></i> 未知</span>
+            <span v-else-if="isConnectValid === 1" style="color: limegreen"><i class="el-icon-success"></i> 成功</span>
+            <span v-else style="color: red"><i class="el-icon-error"></i> 失败</span>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -216,9 +239,9 @@ export default {
           { required: true, message: "集群名称不能为空", trigger: "blur" }
         ]
       },
-      isZookeeperValid: false,
-      isKafkaValid: true,
-      isConnectValid: false
+      isZookeeperValid: 0,
+      isKafkaValid: 0,
+      isConnectValid: 0
     };
   },
   created() {
@@ -322,15 +345,30 @@ export default {
       this.download('dbz/cluster/export', {
         ...this.queryParams
       }, `cluster_${new Date().getTime()}.xlsx`)
+    },
+    testKafka() {
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          this.isKafkaValid = 1;
+          console.log(this.form.zkHost);
+          console.log(this.form.zkPort);
+        }
+      });
+    },
+    testZookeeper() {
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          this.isZookeeperValid = 1;
+        }
+      });
+    },
+    testConnect() {
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          this.isConnectValid = 1;
+        }
+      });
     }
-  },
-  testKafka() {
-    this.$refs["form"].validate(valid => {
-      if (valid) {
-        console.log(this.form.zkHost);
-        console.log(this.form.zkPort);
-      }
-    });
   }
 };
 </script>

@@ -18,6 +18,9 @@ public class DbzConnectors extends BaseEntity
   /** id */
   private Long id;
 
+  /** 集群id */
+  private Long clusterId;
+
   /** 名称 */
   @Excel(name = "名称")
   private String name;
@@ -43,6 +46,15 @@ public class DbzConnectors extends BaseEntity
   {
     return id;
   }
+
+  public Long getClusterId() {
+    return clusterId;
+  }
+
+  public void setClusterId(Long clusterId) {
+    this.clusterId = clusterId;
+  }
+
   public void setName(String name)
   {
     this.name = name;
@@ -84,6 +96,7 @@ public class DbzConnectors extends BaseEntity
   public String toString() {
     return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
+            .append("clusterId", getClusterId())
             .append("name", getName())
             .append("systemName", getSystemName())
             .append("state", getState())

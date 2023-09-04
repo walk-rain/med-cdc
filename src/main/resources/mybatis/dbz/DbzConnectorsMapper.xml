@@ -6,6 +6,7 @@
 
     <resultMap type="DbzConnectors" id="DbzConnectorsResult">
         <result property="id"    column="id"    />
+        <result property="clusterId"    column="cluster_id"    />
         <result property="name"    column="name"    />
         <result property="systemName"    column="system_name"    />
         <result property="state"    column="state"    />
@@ -17,12 +18,13 @@
     </resultMap>
 
     <sql id="selectDbzConnectorsVo">
-        select id, name, system_name, state, type, create_by, create_time, update_by, update_time from dbz_connectors
+        select id, cluster_id, name, system_name, state, type, create_by, create_time, update_by, update_time from dbz_connectors
     </sql>
 
     <select id="selectDbzConnectorsList" parameterType="DbzConnectors" resultMap="DbzConnectorsResult">
         <include refid="selectDbzConnectorsVo"/>
         <where>
+            <if test="clusterId != null  and clusterId != ''"> and cluster_id = #{clusterId}</if>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
             <if test="systemName != null  and systemName != ''"> and system_name like concat('%', #{systemName}, '%')</if>
             <if test="state != null  and state != ''"> and state = #{state}</if>
@@ -38,6 +40,7 @@
     <insert id="insertDbzConnectors" parameterType="DbzConnectors" useGeneratedKeys="true" keyProperty="id">
         insert into dbz_connectors
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id,</if>
             <if test="name != null">name,</if>
             <if test="systemName != null">system_name,</if>
             <if test="state != null">state,</if>
@@ -48,6 +51,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">#{clusterId},</if>
             <if test="name != null">#{name},</if>
             <if test="systemName != null">#{systemName},</if>
             <if test="state != null">#{state},</if>
@@ -62,6 +66,7 @@
     <insert id="insertOrUpdateDbzConnectors" parameterType="DbzConnectors" useGeneratedKeys="true" keyProperty="id">
         insert into dbz_connectors
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id,</if>
             <if test="name != null">name,</if>
             <if test="systemName != null">system_name,</if>
             <if test="state != null">state,</if>
@@ -72,6 +77,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">#{clusterId},</if>
             <if test="name != null">#{name},</if>
             <if test="systemName != null">#{systemName},</if>
             <if test="state != null">#{state},</if>
@@ -94,6 +100,7 @@
     <update id="updateDbzConnectors" parameterType="DbzConnectors">
         update dbz_connectors
         <trim prefix="SET" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id = #{clusterId},</if>
             <if test="name != null">name = #{name},</if>
             <if test="systemName != null">system_name = #{systemName},</if>
             <if test="state != null">state = #{state},</if>
