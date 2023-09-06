@@ -117,4 +117,16 @@ public class DbzConnectorsController extends BaseController
       dbzConnectorsService.insertOrUpdateDbzConnectors(dbzConnectors);
     }
   }
+
+  @PreAuthorize("@ss.hasPermi('dbz:connectors:list')")
+  @GetMapping("/listByClusterId/{id}")
+  public TableDataInfo list(@PathVariable Long id)
+  {
+    getAllConnectors();
+    startPage();
+    DbzConnectors dbzConnectors = new DbzConnectors();
+    dbzConnectors.setClusterId(id);
+    List<DbzConnectors> list = dbzConnectorsService.selectDbzConnectorsList(dbzConnectors);
+    return getDataTable(list);
+  }
 }

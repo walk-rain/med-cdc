@@ -100,7 +100,9 @@
           if (name) {
               getInfo(name).then((response) => {
                   if (response.data) {
-                      this.configMap = response.data.configMap
+                      // this.configMap = response.data.configMap
+                      const keyName = "configMap"
+                      this.configMap = response.data[keyName]
                       this.configType = response.data.type
                       for (const key in this.configMap) {
                           console.log(key)

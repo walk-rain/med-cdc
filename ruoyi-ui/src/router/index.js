@@ -190,6 +190,20 @@ export const dynamicRoutes = [
       }
     ]
   },
+  {
+    path: '/dbz/cluster-check',
+    component: Layout,
+    hidden: true,
+    permissions: ['dbz:cluster:edit'],
+    children: [
+      {
+        path: 'connectors/:id',
+        component: () => import('@/views/dbz/connectors/index'),
+        name: 'Connectors',
+        meta: { title: '同步进程', activeMenu: '/dbz/cluster' }
+      }
+    ]
+  },
 ]
 
 // 防止连续点击多次路由报错

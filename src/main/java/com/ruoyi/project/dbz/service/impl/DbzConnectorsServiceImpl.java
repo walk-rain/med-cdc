@@ -61,6 +61,7 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   public int insertOrUpdateDbzConnectors(DbzConnectors dbzConnectors)
   {
     dbzConnectors.setCreateTime(DateUtils.getNowDate());
+    dbzConnectors.setClusterId(17l);
     return dbzConnectorsMapper.insertOrUpdateDbzConnectors(dbzConnectors);
   }
 

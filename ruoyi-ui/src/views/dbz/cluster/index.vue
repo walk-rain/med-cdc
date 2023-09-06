@@ -117,6 +117,13 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['dbz:cluster:remove']"
           >删除</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-check"
+            @click="handleCheck(scope.row)"
+            v-hasPermi="['dbz:cluster:check']"
+          >查看</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -368,6 +375,11 @@ export default {
           this.isConnectValid = 1;
         }
       });
+    },
+    handleCheck(row) {
+      const id = row.id;
+      console.log(id)
+      this.$router.push("/dbz/cluster-check/connectors/" + id);
     }
   }
 };

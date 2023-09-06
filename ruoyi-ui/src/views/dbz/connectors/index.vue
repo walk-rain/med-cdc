@@ -194,7 +194,7 @@
 </template>
 
 <script>
-    import { listConnectors, getConnectors, delConnectors, addConnectors, updateConnectors } from "@/api/dbz/connectors";
+    import { listConnectors, getConnectors, delConnectors, addConnectors, updateConnectors, listConnectorsByClusterId } from "@/api/dbz/connectors";
 
     export default {
         name: "Connectors",
@@ -229,6 +229,7 @@
                 queryParams: {
                     pageNum: 1,
                     pageSize: 10,
+                    clusterId: null,
                     name: null,
                     systemName: null,
                     state: null,
@@ -242,7 +243,30 @@
             };
         },
         created() {
+          const clusterId = this.$route.params && this.$route.params.id;
+          if (clusterId) {
+            this.queryParams.clusterId = clusterId;
+            this.loading = true;
+            listConnectorsByClusterId(clusterId).then(response => {
+              this.connectorsList = response.rows;
+              this.total = response.total;
+              this.loading = false;
+              this.connectorStatistics.totalNum = response.total
+              this.connectorsList.forEach((value)=>{
+                if (value.state === "RUNNING") {
+                  this.connectorStatistics.runningNum ++;
+                } else if (value.state === "DEGRADED") {
+                  this.connectorStatistics.degradedNum ++;
+                } else if (value.state === "FAILED") {
+                  this.connectorStatistics.failedNum ++;
+                } else if (value.state === "PAUSED") {
+                  this.connectorStatistics.pausedNum ++;
+                }
+              })
+            });
+          } else {
             this.getList();
+          }
         },
         methods: {
             /** 查询同步进程列表 */

@@ -42,3 +42,10 @@ export function delConnectors(id) {
     method: 'delete'
   })
 }
+
+export function listConnectorsByClusterId(id) {
+  return request({
+    url: '/dbz/connectors/listByClusterId/' + id,
+    method: 'get'
+  })
+}
