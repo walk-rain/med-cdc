@@ -48,7 +48,14 @@
 
         <el-tab-pane label="配置" name="second">
 
-          <el-form ref="form" :model="form" label-width="80px" style="margin-top: 25px">
+
+          <el-steps :active="step" finish-status="success">
+            <el-step title="Edit connection"></el-step>
+            <el-step title="Test and verify"></el-step>
+          </el-steps>
+
+          <el-form ref="form" label-position="top" :model="form" label-width="100px" style="margin-top: 25px">
+
             <div v-for="(value, key) in configMap" :key="key">
               <el-row>
                 <el-col :span="8" :offset="2">
@@ -58,9 +65,27 @@
                 </el-col>
               </el-row>
             </div>
-            <el-button type="primary" @click="">应用</el-button>
-            <el-button @click="">取消</el-button>
+
+            <el-form-item
+              v-for="(domain, index) in form.domains"
+              :label="'域名' + index"
+              :key="domain.key"
+              :prop="'domains.' + index + '.value'"
+              :rules="{
+                required: true, message: '域名不能为空', trigger: 'blur'
+              }">
+              <el-input v-model="domain.value"></el-input>
+              <el-button @click.prevent="removeDomain(domain)">删除</el-button>
+            </el-form-item>
+            <el-form-item>
+              <el-button @click="addDomain">新增域名</el-button>
+            </el-form-item>
           </el-form>
+
+          <el-button v-if="step >= 1" type="primary" @click="submitForm">应用</el-button>
+          <el-button v-else style="margin-top: 12px;" @click="next">下一步</el-button>
+          <el-button v-if="step >= 1" style="margin-top: 12px;" @click="prev">上一步</el-button>
+          <el-button v-else @click="cancel">取消</el-button>
 
         </el-tab-pane>
 
@@ -81,6 +106,7 @@
       name: "Config",
       data() {
           return {
+              connectorName: null,
               loading: true,
               taskList: [],
               taskStatistics: {
@@ -92,40 +118,72 @@
               activeName: "first",
               configMap: {},
               configType: "",
-              form: {}
+              form: {
+                domains: [{
+                  value: ''
+                }],
+              },
+              step: 0,
           };
       },
       created() {
-          const name = this.$route.params && this.$route.params.name;
-          if (name) {
-              getInfo(name).then((response) => {
-                  if (response.data) {
-                      // this.configMap = response.data.configMap
-                      const keyName = "configMap"
-                      this.configMap = response.data[keyName]
-                      this.configType = response.data.type
-                      for (const key in this.configMap) {
-                          console.log(key)
-                          console.log(this.configMap[key])
-                      }
-                  }
-              });
-              getStatus(name).then((response) => {
-                  if (response.data) {
-                      console.log(response.data)
-                      this.taskStatistics.totalNum = response.data.totalNum
-                      this.taskStatistics.runningNum = response.data.runningNum
-                      this.taskStatistics.failedNum = response.data.failedNum
-                      this.taskStatistics.pausedNum = response.data.pausedNum
-                      this.taskList = response.data.tasks
-                  };
-                  this.loading = false;
-              });
-          }
+          this.connectorName = this.$route.params && this.$route.params.name;
+          this.getList();
       },
       methods: {
+        getList() {
+          if (this.connectorName) {
+            getInfo(this.connectorName).then((response) => {
+              if (response.data) {
+                // this.configMap = response.data.configMap
+                const keyName = "configMap"
+                this.configMap = response.data[keyName]
+                this.configType = response.data.type
+                for (const key in this.configMap) {
+                  console.log(key)
+                  console.log(this.configMap[key])
+                }
+              }
+            });
+            getStatus(this.connectorName).then((response) => {
+              if (response.data) {
+                console.log(response.data)
+                this.taskStatistics.totalNum = response.data.totalNum
+                this.taskStatistics.runningNum = response.data.runningNum
+                this.taskStatistics.failedNum = response.data.failedNum
+                this.taskStatistics.pausedNum = response.data.pausedNum
+                this.taskList = response.data.tasks
+              };
+              this.loading = false;
+            });
+          }
+        },
         handleClick(tab, event) {
           // console.log(tab, event);
+        },
+        next() {
+          if (this.step++ > 1) this.step = 0;
+        },
+        prev() {
+          this.step--;
+        },
+        cancel() {
+          this.activeName = "first"
+        },
+        submitForm() {
+          this.activeName = "first"
+        },
+        removeDomain(item) {
+          const index = this.form.domains.indexOf(item);
+          if (index !== -1) {
+            this.form.domains.splice(index, 1)
+          }
+        },
+        addDomain() {
+          this.form.domains.push({
+            value: '',
+            key: Date.now()
+          });
         }
       }
   }
