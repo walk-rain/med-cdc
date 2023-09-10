@@ -1,0 +1,17 @@
+package com.ruoyi.project.dqc.service.impl;
+
+import com.ruoyi.project.dqc.domain.TaskTimePerBatch;
+import com.ruoyi.project.dqc.repository.TaskTimeRepository;
+import com.ruoyi.project.dqc.service.ITaskTimeService;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class TaskTimeServiceImpl implements ITaskTimeService {
+    @Override
+    public List<TaskTimePerBatch> getTaskTimeByType(String type) {
+        TaskTimeRepository repository = new TaskTimeRepository();
+        return repository.getTaskTimeByType(type);
+    }
+}
