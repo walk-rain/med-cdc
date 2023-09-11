@@ -1,8 +1,9 @@
 import request from '@/utils/request'
 
-export function getTaskTimeByType(type) {
+export function getTaskTime(query) {
   return request({
-    url: '/dqc/getTaskTimeByType/' + type,
-    method: 'get'
+    url: '/dqc/getTaskTime',
+    method: 'get',
+    params: query
   })
 }

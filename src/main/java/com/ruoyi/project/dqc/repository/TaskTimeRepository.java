@@ -7,24 +7,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TaskTimeRepository {
-    public List<TaskTimePerBatch> getTaskTimeByType(String type) {
-        if (type == null || "".equals(type)) {
-            type = "dup_task";
+    public List<TaskTimePerBatch> getTaskTimeByType(String taskMode, String taskType) {
+        if (taskType == null || "".equals(taskType)) {
+            taskType = "dup_task";
         }
 //        Connection conn = getConnection("10.152.160.66", "59923", "ruoyi-demo", "db_admin", "UQ8r=M=50P=C");
         Connection conn = getConnection("127.0.0.1", "3306", "ruoyi-demo", "root", "123456");
 
         System.out.println(conn);
 
-        List<String> batchList = getBatchList(conn);
+        List<String> batchList = getBatchList(conn, taskMode);
 
         String condition = flatListToStr(batchList, "'");
 
-        List<Integer> tableList = getTableList(conn, condition, type);
+        List<Integer> tableList = getTableList(conn, condition, taskType);
 
         List<TaskTimePerBatch> taskTimeList = new ArrayList<>();
         for (String batchNo : batchList) {
-            List<Long> timeList = getTaskTimeList(conn, batchNo, tableList, type);
+            List<Long> timeList = getTaskTimeList(conn, batchNo, tableList, taskType);
             TaskTimePerBatch taskTime = new TaskTimePerBatch();
             taskTime.setBatchNo(batchNo);
             taskTime.setTableList(tableList);
@@ -47,10 +47,12 @@ public class TaskTimeRepository {
                     batchNo + "' and task_name = '" + type + "' order by cast(table_id as decimal) asc;");
             rs = stmt.executeQuery();
             while(rs.next()) {
+                String durationStr = rs.getString("duration");
+                if ((durationStr==null) || ("".equalsIgnoreCase(durationStr))) continue;
                 int tableId = Integer.parseInt(rs.getString("table_id"));
                 for (int i = a; i<tableList.size(); i++) {
                     if (tableList.get(i) == tableId) {
-                        taskTimeList.add(Long.parseLong(rs.getString("duration")));
+                        taskTimeList.add(Long.parseLong(durationStr));
                         a = i + 1;
                         break;
                     } else {
@@ -72,12 +74,12 @@ public class TaskTimeRepository {
         return taskTimeList;
     }
 
-    public static List<String> getBatchList(Connection conn) {
+    public static List<String> getBatchList(Connection conn, String taskMode) {
         PreparedStatement stmt = null;
         ResultSet rs = null;
         List<String> batchList = new ArrayList<>();
         try {
-            stmt = conn.prepareStatement("select batch_no from dqc_task_batch_info where `type` = 'init' and status = '1' order by id asc");
+            stmt = conn.prepareStatement("select batch_no from dqc_task_batch_info where `type` = '" + taskMode + "' and status = '1' order by id asc");
             rs = stmt.executeQuery();
             while(rs.next()) {
                 batchList.add(rs.getString("batch_no"));
@@ -158,6 +160,6 @@ public class TaskTimeRepository {
 
     public static void main(String[] args) {
         TaskTimeRepository repository = new TaskTimeRepository();
-        System.out.println(repository.getTaskTimeByType("dup_task"));
+        System.out.println(repository.getTaskTimeByType("init","dup_task"));
     }
 }

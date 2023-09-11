@@ -2,6 +2,7 @@ package com.ruoyi.project.dqc.controller;
 
 import com.ruoyi.framework.web.controller.BaseController;
 import com.ruoyi.framework.web.page.TableDataInfo;
+import com.ruoyi.project.dqc.domain.Request;
 import com.ruoyi.project.dqc.domain.TaskTimePerBatch;
 import com.ruoyi.project.dqc.service.ITaskTimeService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,9 +21,9 @@ public class TaskTimeController extends BaseController {
     private ITaskTimeService taskTimeService;
 
     @PreAuthorize("@ss.hasPermi('dqc:list')")
-    @GetMapping("/getTaskTimeByType/{type}")
-    public TableDataInfo getTaskTimeByType(@PathVariable String type) {
-        List<TaskTimePerBatch> list = taskTimeService.getTaskTimeByType(type);
+    @GetMapping("/getTaskTime")
+    public TableDataInfo getTaskTimeByType(Request request) {
+        List<TaskTimePerBatch> list = taskTimeService.getTaskTimeByType(request.getTaskMode(), request.getTaskType());
         return getDataTable(list);
     }
 }

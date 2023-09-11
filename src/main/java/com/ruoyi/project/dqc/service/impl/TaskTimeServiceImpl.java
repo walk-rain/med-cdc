@@ -10,8 +10,8 @@ import java.util.List;
 @Service
 public class TaskTimeServiceImpl implements ITaskTimeService {
     @Override
-    public List<TaskTimePerBatch> getTaskTimeByType(String type) {
+    public List<TaskTimePerBatch> getTaskTimeByType(String taskMode, String taskType) {
         TaskTimeRepository repository = new TaskTimeRepository();
-        return repository.getTaskTimeByType(type);
+        return repository.getTaskTimeByType(taskMode, taskType);
     }
 }
