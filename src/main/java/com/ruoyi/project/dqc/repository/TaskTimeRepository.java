@@ -1,12 +1,30 @@
 package com.ruoyi.project.dqc.repository;
 
+import ch.qos.logback.core.rolling.helper.IntegerTokenConverter;
 import com.ruoyi.project.dqc.domain.TaskTimePerBatch;
+import com.ruoyi.project.dqc.domain.TaskTimePerType;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 
 public class TaskTimeRepository {
+    public static HashMap<String, Integer> typeMap;
+    public static List<String> typeList;
+    static {
+        typeMap = new HashMap<>(); typeList = new ArrayList<>();
+        typeMap.put("dup_task", 0); typeList.add("dup_task");
+        typeMap.put("table_count", 1); typeList.add("table_count");
+        typeMap.put("rule_task", 2); typeList.add("rule_task");
+        typeMap.put("rule_after_task", 3); typeList.add("rule_after_task");
+        typeMap.put("sql_task", 4); typeList.add("sql_task");
+        typeMap.put("table_statistics", 5); typeList.add("table_statistics");
+        typeMap.put("rule_statistics", 6); typeList.add("rule_statistics");
+        typeMap.put("field_statistics", 7); typeList.add("field_statistics");
+        typeMap.put("level_statistics", 8); typeList.add("level_statistics");
+    }
     public List<TaskTimePerBatch> getTaskTimeByType(String taskMode, String taskType) {
         if (taskType == null || "".equals(taskType)) {
             taskType = "dup_task";
@@ -34,6 +52,50 @@ public class TaskTimeRepository {
 
         close(conn, null, null);
 
+        return taskTimeList;
+    }
+
+    public List<TaskTimePerType> getTaskTimePerTypeList(String taskMode) {
+        Connection conn = getConnection("127.0.0.1", "3306", "ruoyi-demo", "root", "123456");
+
+        List<String> batchList = getBatchList(conn, taskMode);
+
+        String condition = flatListToStr(batchList, "'");
+
+        List<TaskTimePerType> taskTimeList = new ArrayList<>();
+        for (String batchNo : batchList) {
+            List<Long> timeList = getTaskTimePerType(conn, batchNo);
+            TaskTimePerType taskTime = new TaskTimePerType();
+            taskTime.setBatchNo(batchNo);
+            taskTime.setTypeList(typeList);
+            taskTime.setTimeList(timeList);
+            taskTimeList.add(taskTime);
+        }
+
+        close(conn, null, null);
+
+        return taskTimeList;
+    }
+
+    public List<Long> getTaskTimePerType(Connection conn, String batchNo) {
+        PreparedStatement stmt = null;
+        ResultSet rs = null;
+        List<Long> taskTimeList = Arrays.asList(0l, 0l, 0l, 0l, 0l, 0l, 0l, 0l, 0l);
+        try {
+            stmt = conn.prepareStatement("select task_name, sum(duration) as duration FROM dqc_task_log WHERE batch_no = '" +
+                    batchNo + "' group by task_name");
+            rs = stmt.executeQuery();
+            while(rs.next()) {
+                String durationStr = rs.getString("duration");
+                String taskName = rs.getString("task_name");
+                int i = typeMap.get(taskName);
+                taskTimeList.set(i, Long.parseLong(durationStr));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            close(null, stmt, rs);
+        }
         return taskTimeList;
     }
 

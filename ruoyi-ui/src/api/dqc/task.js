@@ -7,3 +7,11 @@ export function getTaskTime(query) {
     params: query
   })
 }
+
+export function getTaskTimePerTypeList(query) {
+  return request({
+    url: '/dqc/getTaskTimePerTypeList',
+    method: 'get',
+    params: query
+  })
+}

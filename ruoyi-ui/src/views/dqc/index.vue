@@ -20,16 +20,34 @@
         />
       </el-select>
       <el-card>
-        <div slot="header"><span><i class="el-icon-pie-chart"></i> 命令统计</span></div>
+        <div slot="header"><span><i class="el-icon-data-line"></i> 任务耗时统计</span></div>
         <div class="el-table el-table--enable-row-hover el-table--medium">
           <div ref="initTaskTime" style="height: 600px" />
+        </div>
+      </el-card>
+    </el-col>
+
+    <el-col :span="24" class="card-box">
+      <el-select v-model="queryParams2.taskMode" placeholder="任务分类" clearable
+                 @change="selectTaskMode2()">
+        <el-option
+          v-for="taskMode in taskModeList"
+          :key="taskMode.value"
+          :label="taskMode.label"
+          :value="taskMode.value"
+        />
+      </el-select>
+      <el-card>
+        <div slot="header"><span><i class="el-icon-data-line"></i> 任务耗时统计</span></div>
+        <div class="el-table el-table--enable-row-hover el-table--medium">
+          <div ref="taskPerType" style="height: 600px" />
         </div>
       </el-card>
     </el-col>
   </div>
 </template>
 <script>
-import { getTaskTime } from "@/api/dqc/task";
+import { getTaskTime, getTaskTimePerTypeList } from "@/api/dqc/task";
 import * as echarts from "echarts";
 
 export default {
@@ -56,11 +74,15 @@ export default {
       queryParams: {
           taskMode: "init",
           taskType: "dup_task",
+      },
+      queryParams2: {
+        taskMode: "init"
       }
     }
   },
   created() {
     this.getList();
+    this.getList2();
     this.openLoading();
   },
   methods: {
@@ -125,6 +147,69 @@ export default {
         });
       });
     },
+    getList2() {
+      getTaskTimePerTypeList(this.queryParams2).then((response) => {
+        this.$modal.closeLoading();
+
+        const batchList = [];
+        for(let i = 0; i<response.rows.length; i++){
+          batchList.push(response.rows[i].batchNo);
+        }
+
+        const series = [];
+        for (let i=0; i<response.rows[0].typeList.length; i++) {
+          const data = [];
+          for (let j=0; j<response.rows.length; j++) {
+            data.push(response.rows[j].timeList[i]);
+          }
+          series.push({
+            name: response.rows[0].typeList[i],
+            type: 'bar',
+            stack: 'total',
+            label: {
+              show: true
+            },
+            emphasis: {
+              focus: 'series'
+            },
+            data: data
+          });
+        }
+
+          this.taskPerType = echarts.init(this.$refs.taskPerType);
+          this.taskPerType.setOption( {
+            tooltip: {
+              trigger: 'axis',
+              axisPointer: {
+                // Use axis to trigger tooltip
+                type: 'shadow' // 'shadow' as default; can also be 'line' or 'shadow'
+              }
+            },
+            legend: {},
+            grid: {
+              left: '3%',
+              right: '4%',
+              bottom: '3%',
+              containLabel: true
+            },
+            xAxis: {
+              type: 'value',
+              interval: 3600000,
+              axisLabel: {
+                show: true,
+                formatter: (value) => {
+                  return (Math.round(value / 36000) / 100)
+                }
+              }
+            },
+            yAxis: {
+              type: 'category',
+              data: batchList
+            },
+            series: series
+          });
+      });
+    },
     // 打开加载层
     openLoading() {
       this.$modal.loading("正在加载数据，请稍候！");
@@ -136,6 +221,10 @@ export default {
     selectTaskMode() {
         this.getList();
         this.openLoading();
+    },
+    selectTaskMode2() {
+      this.getList2();
+      this.openLoading();
     }
   }
 };
