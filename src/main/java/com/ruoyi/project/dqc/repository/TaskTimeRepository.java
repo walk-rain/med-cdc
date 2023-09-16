@@ -105,8 +105,13 @@ public class TaskTimeRepository {
         List<Long> taskTimeList = new ArrayList<>();
         int a = 0, b = 0;
         try {
-            stmt = conn.prepareStatement("select table_id, duration  from dqc_task_log dtl where batch_no = '" +
-                    batchNo + "' and task_name = '" + type + "' order by cast(table_id as decimal) asc;");
+            String sql = "select table_id, duration from dqc_task_log dtl where batch_no = '" +
+                    batchNo + "' and task_name = '" + type + "' order by cast(table_id as decimal) asc";
+            if ("total".equals(type)) {
+                sql = "select table_id, sum(duration) as duration from dqc_task_log where batch_no = '" +
+                    batchNo + "' group by table_id order by cast(table_id as decimal) asc";
+            }
+            stmt = conn.prepareStatement(sql);
             rs = stmt.executeQuery();
             while(rs.next()) {
                 String durationStr = rs.getString("duration");
@@ -159,8 +164,13 @@ public class TaskTimeRepository {
         PreparedStatement stmt = null;
         ResultSet rs = null;
         try {
-            stmt = conn.prepareStatement("select * from (select distinct(cast(table_id as DECIMAL)) as table_id from dqc_task_log where batch_no in ("
-                    + condition + ") and task_name = '" + type + "') t order by t.table_id asc");
+            String sql = "select * from (select distinct(cast(table_id as DECIMAL)) as table_id from dqc_task_log where batch_no in ("
+                    + condition + ") and task_name = '" + type + "') t order by t.table_id asc";
+            if ("total".equals(type)) {
+                sql = "select * from (select distinct(cast(table_id as DECIMAL)) as table_id from dqc_task_log where batch_no in ("
+                    + condition + ")) t order by t.table_id asc";
+            }
+            stmt = conn.prepareStatement(sql);
             rs = stmt.executeQuery();
             while(rs.next()) {
                 tableList.add(rs.getInt("table_id"));
@@ -222,6 +232,6 @@ public class TaskTimeRepository {
 
     public static void main(String[] args) {
         TaskTimeRepository repository = new TaskTimeRepository();
-        System.out.println(repository.getTaskTimeByType("init","dup_task"));
+        System.out.println(repository.getTaskTimeByType("init","total"));
     }
 }

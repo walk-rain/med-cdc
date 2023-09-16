@@ -66,6 +66,7 @@ export default {
           {value: "rule_statistics", label: "基于规则的统计"},
           {value: "field_statistics", label: "基于字段的统计"},
           {value: "level_statistics", label: "基于字段级别统计"},
+          {value: "total", label: "总和"},
       ],
       taskModeList: [
           {value: "init", label: "历史任务"},
@@ -104,7 +105,7 @@ export default {
             smooth: true,
             data: response.rows[i].timeList
           });
-        };
+        }
 
         console.log(batchList);
         console.log(series);

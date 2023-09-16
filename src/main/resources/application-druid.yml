@@ -16,6 +16,13 @@ spring:
                 url:
                 username:
                 password:
+            # 任务数据源
+            dqc:
+                enabled: true
+                url: jdbc:mysql://localhost:3306/ruoyi-demo?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+                username: root
+                password: 123456
+
             # 初始连接数
             initialSize: 5
             # 最小连接池数量
