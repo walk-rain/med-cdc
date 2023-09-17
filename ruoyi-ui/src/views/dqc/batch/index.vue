@@ -9,13 +9,25 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="时间范围" prop="timeRange">
-        <el-input
-          v-model="queryParams.timeRange"
-          placeholder="请输入时间范围"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="任务模式" prop="type">
+        <el-select v-model="queryParams.type" placeholder="任务模式" clearable>
+          <el-option
+            v-for="dict in dict.type.dqc_task_mode"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="任务状态" prop="status">
+        <el-select v-model="queryParams.status" placeholder="任务状态" clearable>
+          <el-option
+            v-for="dict in dict.type.dqc_task_status"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -71,12 +83,20 @@
 
     <el-table v-loading="loading" :data="infoList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键" align="center" prop="id" />
+      <el-table-column label="编号" align="center" prop="id" />
       <el-table-column label="批次号" align="center" prop="batchNo" />
-      <el-table-column label="类型" align="center" prop="type" />
-      <el-table-column label="时间范围" align="center" prop="timeRange" />
-      <el-table-column label="任务顺序" align="center" prop="taskOrder" />
-      <el-table-column label="任务状态，1完成" align="center" prop="status" />
+      <el-table-column label="类型" align="center" prop="type" >
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.dqc_task_mode" :value="scope.row.type"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="时间范围" align="center" prop="timeRange" :show-overflow-tooltip="true" />
+      <el-table-column label="任务顺序" align="center" prop="taskOrder" :show-overflow-tooltip="true" />
+      <el-table-column label="任务状态" align="center" prop="status" >
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.dqc_task_status" :value="scope.row.status"/>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -94,6 +114,13 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['dqc:batch:remove']"
           >删除</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-circle-check"
+            @click="handleCheck(scope.row)"
+            v-hasPermi="['dbz:batch:check']"
+          >详细</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -107,16 +134,34 @@
     />
 
     <!-- 添加或修改数据质量-任务执行批次记录对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="700px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="批次号" prop="batchNo">
-          <el-input v-model="form.batchNo" placeholder="请输入批次号" />
+        <el-form-item label="批次号" prop="batchNo" >
+          <el-input v-model="form.batchNo" placeholder="请输入批次号" disabled="true"/>
+        </el-form-item>
+        <el-form-item label="任务模式">
+          <el-radio-group v-model="form.type" disabled="true">
+            <el-radio
+              v-for="dict in dict.type.dqc_task_mode"
+              :key="dict.value"
+              :label="dict.value"
+            >{{dict.label}}</el-radio>
+          </el-radio-group>
         </el-form-item>
         <el-form-item label="时间范围" prop="timeRange">
-          <el-input v-model="form.timeRange" placeholder="请输入时间范围" />
+          <el-input v-model="form.timeRange" placeholder="请输入时间范围" disabled="true"/>
         </el-form-item>
         <el-form-item label="任务顺序" prop="taskOrder">
-          <el-input v-model="form.taskOrder" type="textarea" placeholder="请输入内容" />
+          <el-input v-model="form.taskOrder" type="textarea" placeholder="请输入内容" rows="6" disabled="true"/>
+        </el-form-item>
+        <el-form-item label="部门状态">
+          <el-radio-group v-model="form.status">
+            <el-radio
+              v-for="dict in dict.type.dqc_task_status"
+              :key="dict.value"
+              :label="dict.value"
+            >{{dict.label}}</el-radio>
+          </el-radio-group>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
@@ -135,6 +180,7 @@ import { listInfo, getInfo, delInfo, addInfo, updateInfo } from "@/api/dqc/batch
 
 export default {
   name: "Info",
+  dicts: ['dqc_task_mode', 'dqc_task_status'],
   data() {
     return {
       // 遮罩层
@@ -280,6 +326,10 @@ export default {
       this.download('dqc/batch/export', {
         ...this.queryParams
       }, `info_${new Date().getTime()}.xlsx`)
+    },
+    handleCheck(row) {
+      const batchNo = row.batchNo;
+      this.$router.push("/dqc/batch-check/log/" + batchNo);
     }
   }
 };

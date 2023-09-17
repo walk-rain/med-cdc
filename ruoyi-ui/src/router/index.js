@@ -204,6 +204,20 @@ export const dynamicRoutes = [
       }
     ]
   },
+  {
+    path: '/dqc/batch-check',
+    component: Layout,
+    hidden: true,
+    permissions: ['dqc:batch:edit'],
+    children: [
+      {
+        path: 'log/:batchNo',
+        component: () => import('@/views/dqc/batch/log'),
+        name: 'log',
+        meta: { title: '任务日志', activeMenu: '/dbz/batch' }
+      }
+    ]
+  },
 ]
 
 // 防止连续点击多次路由报错

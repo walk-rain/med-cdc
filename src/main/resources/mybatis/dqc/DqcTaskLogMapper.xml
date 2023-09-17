@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.dqc.mapper.DqcTaskLogMapper">
+
+    <resultMap type="DqcTaskLog" id="DqcTaskLogResult">
+        <result property="id"    column="id"    />
+        <result property="taskName"    column="task_name"    />
+        <result property="taskParam"    column="task_param"    />
+        <result property="tableId"    column="table_id"    />
+        <result property="batchNo"    column="batch_no"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="duration"    column="duration"    />
+        <result property="status"    column="status"    />
+        <result property="message"    column="message"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectDqcTaskLogVo">
+        select id, task_name, task_param, table_id, batch_no, start_time, end_time, duration, status, message, create_by, create_time, update_by, update_time, remark from dqc_task_log
+    </sql>
+
+    <select id="selectDqcTaskLogList" parameterType="DqcTaskLog" resultMap="DqcTaskLogResult">
+        <include refid="selectDqcTaskLogVo"/>
+        <where>
+            <if test="taskName != null  and taskName != ''"> and task_name like concat('%', #{taskName}, '%')</if>
+            <if test="taskParam != null  and taskParam != ''"> and task_param = #{taskParam}</if>
+            <if test="tableId != null  and tableId != ''"> and table_id = #{tableId}</if>
+            <if test="batchNo != null  and batchNo != ''"> and batch_no = #{batchNo}</if>
+            <if test="startTime != null "> and start_time = #{startTime}</if>
+            <if test="endTime != null "> and end_time = #{endTime}</if>
+            <if test="duration != null "> and duration = #{duration}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="message != null  and message != ''"> and message = #{message}</if>
+        </where>
+    </select>
+
+    <select id="selectDqcTaskLogById" parameterType="Long" resultMap="DqcTaskLogResult">
+        <include refid="selectDqcTaskLogVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDqcTaskLog" parameterType="DqcTaskLog" useGeneratedKeys="true" keyProperty="id">
+        insert into dqc_task_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskName != null and taskName != ''">task_name,</if>
+            <if test="taskParam != null">task_param,</if>
+            <if test="tableId != null">table_id,</if>
+            <if test="batchNo != null">batch_no,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="duration != null">duration,</if>
+            <if test="status != null">status,</if>
+            <if test="message != null">message,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskName != null and taskName != ''">#{taskName},</if>
+            <if test="taskParam != null">#{taskParam},</if>
+            <if test="tableId != null">#{tableId},</if>
+            <if test="batchNo != null">#{batchNo},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="duration != null">#{duration},</if>
+            <if test="status != null">#{status},</if>
+            <if test="message != null">#{message},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDqcTaskLog" parameterType="DqcTaskLog">
+        update dqc_task_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="taskName != null and taskName != ''">task_name = #{taskName},</if>
+            <if test="taskParam != null">task_param = #{taskParam},</if>
+            <if test="tableId != null">table_id = #{tableId},</if>
+            <if test="batchNo != null">batch_no = #{batchNo},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="duration != null">duration = #{duration},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="message != null">message = #{message},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDqcTaskLogById" parameterType="Long">
+        delete from dqc_task_log where id = #{id}
+    </delete>
+
+    <delete id="deleteDqcTaskLogByIds" parameterType="String">
+        delete from dqc_task_log where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
