@@ -42,14 +42,6 @@
     </div>
 
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="集群id" prop="clusterId">
-        <el-input
-          v-model="queryParams.clusterId"
-          placeholder="请输入集群id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="名称" prop="name">
         <el-input
           v-model="queryParams.name"
@@ -104,17 +96,6 @@
       </el-col>
       <el-col :span="1.5">
         <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['dbz:connectors:remove']"
-        >删除</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
           type="warning"
           plain
           icon="el-icon-download"
@@ -128,10 +109,10 @@
 
     <el-table v-loading="loading" :data="connectorsList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="集群id" align="center" prop="clusterId" />
+      <el-table-column label="id" align="center" prop="id" v-if="false"/>
+      <el-table-column label="集群id" align="center" prop="clusterId" v-if="false"/>
       <el-table-column label="名称" align="center" prop="name" />
-      <el-table-column label="所属系统名称" align="center" prop="systemName" />
+      <el-table-column label="所属系统" align="center" prop="systemName" />
       <el-table-column label="运行状态" align="center" prop="state" />
       <el-table-column label="同步类型" align="center" prop="type" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -143,13 +124,6 @@
             @click="handleUpdate(scope.row)"
             v-hasPermi="['dbz:connectors:edit']"
           >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['dbz:connectors:remove']"
-          >删除</el-button>
           <el-button
             size="mini"
             type="text"
@@ -172,14 +146,11 @@
     <!-- 添加或修改同步进程对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="集群id" prop="clusterId">
-          <el-input v-model="form.clusterId" placeholder="请输入集群id" />
-        </el-form-item>
         <el-form-item label="名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入名称" />
         </el-form-item>
-        <el-form-item label="所属系统名称" prop="systemName">
-          <el-input v-model="form.systemName" placeholder="请输入所属系统名称" />
+        <el-form-item label="所属系统" prop="systemName">
+          <el-input v-model="form.systemName" placeholder="请输入所属系统" />
         </el-form-item>
         <el-form-item label="运行状态" prop="state">
           <el-input v-model="form.state" placeholder="请输入运行状态" />

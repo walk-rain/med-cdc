@@ -9,38 +9,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="zookeeper主机名" prop="zkHost">
-        <el-input
-          v-model="queryParams.zkHost"
-          placeholder="请输入zookeeper主机名"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="zookeeper端口" prop="zkPort">
-        <el-input
-          v-model="queryParams.zkPort"
-          placeholder="请输入zookeeper端口"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="kafka连接" prop="bootstrapServers">
-        <el-input
-          v-model="queryParams.bootstrapServers"
-          placeholder="请输入kafka连接"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="kafaka" prop="connectServers">
-        <el-input
-          v-model="queryParams.connectServers"
-          placeholder="请输入kafaka"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -95,12 +63,12 @@
 
     <el-table v-loading="loading" :data="clusterList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="id" align="center" prop="id" />
+      <el-table-column label="id" align="center" prop="id" v-if="false"/>
       <el-table-column label="集群名称" align="center" prop="clusterName" />
-      <el-table-column label="zookeeper主机名" align="center" prop="zkHost" />
-      <el-table-column label="zookeeper端口" align="center" prop="zkPort" />
-      <el-table-column label="kafka连接" align="center" prop="bootstrapServers" />
-      <el-table-column label="kafaka" align="center" prop="connectServers" />
+      <el-table-column label="zk主机名" align="center" prop="zkHost" />
+      <el-table-column label="zk端口" align="center" prop="zkPort" />
+      <el-table-column label="kafka" align="center" prop="bootstrapServers" />
+      <el-table-column label="kafka connect" align="center" prop="connectServers" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -110,13 +78,6 @@
             @click="handleUpdate(scope.row)"
             v-hasPermi="['dbz:cluster:edit']"
           >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['dbz:cluster:remove']"
-          >删除</el-button>
           <el-button
             size="mini"
             type="text"
@@ -143,52 +104,46 @@
           <el-input v-model="form.clusterName" placeholder="请输入集群名称" />
         </el-form-item>
         <el-row>
-          <el-col :span="12">
-            <el-form-item label="zookeeper host" prop="zkHost">
+          <el-col :span="15">
+            <el-form-item label="zk 主机名" prop="zkHost">
               <el-input v-model="form.zkHost" placeholder="请输入zookeeper主机名" />
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="port" prop="zkPort">
+        <el-row>
+          <el-col :span="15">
+            <el-form-item label="zk 端口" prop="zkPort">
               <el-input v-model="form.zkPort" placeholder="请输入zookeeper端口" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8" :offset="1">
             <el-button type="primary" size="mini" @click="testZookeeper">测试</el-button>
-          </el-col>
-          <el-col :span="6">
             <span v-if="isZookeeperValid === 0" style="color: gray"><i class="el-icon-info"></i> 未知</span>
             <span v-else-if="isZookeeperValid === 1" style="color: limegreen"><i class="el-icon-success"></i> 成功</span>
             <span v-else style="color: red"><i class="el-icon-error"></i> 失败</span>
           </el-col>
         </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
+        <el-row>
+          <el-col :span="15">
             <el-form-item label="kafka连接" prop="bootstrapServers">
               <el-input v-model="form.bootstrapServers" placeholder="请输入kafka连接" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8" :offset="1">
             <el-button type="primary" size="mini" @click="testKafka">测试</el-button>
-          </el-col>
-          <el-col :span="6">
             <span v-if="isKafkaValid === 0" style="color: gray"><i class="el-icon-info"></i> 未知</span>
             <span v-else-if="isKafkaValid === 1" style="color: limegreen"><i class="el-icon-success"></i> 成功</span>
             <span v-else style="color: red"><i class="el-icon-error"></i> 失败</span>
           </el-col>
         </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
+        <el-row>
+          <el-col :span="15">
             <el-form-item label="kafka" prop="connectServers">
               <el-input v-model="form.connectServers" placeholder="请输入kafka" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8" :offset="1">
             <el-button type="primary" size="mini" @click="testConnect">测试</el-button>
-          </el-col>
-          <el-col :span="6">
             <span v-if="isConnectValid === 0" style="color: gray"><i class="el-icon-info"></i> 未知</span>
             <span v-else-if="isConnectValid === 1" style="color: limegreen"><i class="el-icon-success"></i> 成功</span>
             <span v-else style="color: red"><i class="el-icon-error"></i> 失败</span>

@@ -49,7 +49,7 @@ public class ZookeeperUtil {
   public static boolean test() {
     boolean result = false;
     try {
-      ZkClient zkClient = new ZkClient("192.168.247.130:2181", 5000);
+      ZkClient zkClient = new ZkClient("192.168.230.128:2181", 10000);
       System.out.println("连接成功");
       result = true;
       zkClient.close();
@@ -60,7 +60,7 @@ public class ZookeeperUtil {
   }
 
   public static void main(String[] args) {
-//    boolean result = testConnection("192.168.247.131:2181");
+//    boolean result = testConnection("192.168.230.128:2181");
     boolean result = test();
     System.out.println("连接结果： " + result);
   }

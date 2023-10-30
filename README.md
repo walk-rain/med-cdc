@@ -258,3 +258,44 @@ PUT /connectors/{name}/topics/reset
 
 GET /connectors/{name}/offsets
 {"error_code":404,"message":"HTTP 404 Not Found"}
+
+
+## 2023-10-30
+
+功能： 数据库连接配置
+
+表结构设计
+
+系统信息表 mc_system
+id                  bigint(20)      not null auto_increment     comment 'id',
+system_code         varchar(20)     comment '代码',
+system_name         varchar(50)     comment '名称',
+launch_date         date            comment '上线日期',
+manufacturer        varchar(200)    comment '厂商名称',
+create_by           varchar(64)     comment '创建者',
+create_time 	    datetime        comment '创建时间',
+update_by           varchar(64)     comment '更新者',
+update_time         datetime        comment '更新时间',
+
+数据库连接信息表 mc_database
+
+id                  bigint(20)      not null auto_increment     comment 'id',
+system_id           bigint(20)      comment '系统id',
+db_type             varchar(20)     comment '数据库类型',
+ip_addr             varchar(20)     comment 'ip地址',
+db_port             varchar(10)     comment '端口号',
+jdbc_url            varchar(500)    comment 'jdbc连接url',
+jdbc_driver         varchar(100)    comment 'jdbc驱动名称',
+username            varchar(50)     comment '数据库登录用户名',
+password            varchar(50)     comment '数据库登录密码',
+create_by           varchar(64)     comment '创建者',
+create_time 	    datetime        comment '创建时间',
+update_by           varchar(64)     comment '更新者',
+update_time         datetime        comment '更新时间',
+
+
+
+
+
+
+

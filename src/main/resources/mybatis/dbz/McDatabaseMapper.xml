@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.dbz.mapper.McDatabaseMapper">
+
+    <resultMap type="McDatabase" id="McDatabaseResult">
+        <result property="id"    column="id"    />
+        <result property="systemId"    column="system_id"    />
+        <result property="dbType"    column="db_type"    />
+        <result property="ipAddr"    column="ip_addr"    />
+        <result property="dbPort"    column="db_port"    />
+        <result property="jdbcUrl"    column="jdbc_url"    />
+        <result property="jdbcDriver"    column="jdbc_driver"    />
+        <result property="username"    column="username"    />
+        <result property="password"    column="password"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectMcDatabaseVo">
+        select id, system_id, db_type, ip_addr, db_port, jdbc_url, jdbc_driver, username, password, create_by, create_time, update_by, update_time from mc_database
+    </sql>
+
+    <select id="selectMcDatabaseList" parameterType="McDatabase" resultMap="McDatabaseResult">
+        <include refid="selectMcDatabaseVo"/>
+        <where>
+            <if test="systemId != null "> and system_id = #{systemId}</if>
+            <if test="dbType != null  and dbType != ''"> and db_type = #{dbType}</if>
+            <if test="ipAddr != null  and ipAddr != ''"> and ip_addr = #{ipAddr}</if>
+            <if test="dbPort != null  and dbPort != ''"> and db_port = #{dbPort}</if>
+            <if test="jdbcUrl != null  and jdbcUrl != ''"> and jdbc_url = #{jdbcUrl}</if>
+            <if test="jdbcDriver != null  and jdbcDriver != ''"> and jdbc_driver = #{jdbcDriver}</if>
+            <if test="username != null  and username != ''"> and username like concat('%', #{username}, '%')</if>
+            <if test="password != null  and password != ''"> and password = #{password}</if>
+        </where>
+    </select>
+
+    <select id="selectMcDatabaseById" parameterType="Long" resultMap="McDatabaseResult">
+        <include refid="selectMcDatabaseVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertMcDatabase" parameterType="McDatabase" useGeneratedKeys="true" keyProperty="id">
+        insert into mc_database
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="systemId != null">system_id,</if>
+            <if test="dbType != null and dbType != ''">db_type,</if>
+            <if test="ipAddr != null and ipAddr != ''">ip_addr,</if>
+            <if test="dbPort != null and dbPort != ''">db_port,</if>
+            <if test="jdbcUrl != null and jdbcUrl != ''">jdbc_url,</if>
+            <if test="jdbcDriver != null">jdbc_driver,</if>
+            <if test="username != null">username,</if>
+            <if test="password != null">password,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="systemId != null">#{systemId},</if>
+            <if test="dbType != null and dbType != ''">#{dbType},</if>
+            <if test="ipAddr != null and ipAddr != ''">#{ipAddr},</if>
+            <if test="dbPort != null and dbPort != ''">#{dbPort},</if>
+            <if test="jdbcUrl != null and jdbcUrl != ''">#{jdbcUrl},</if>
+            <if test="jdbcDriver != null">#{jdbcDriver},</if>
+            <if test="username != null">#{username},</if>
+            <if test="password != null">#{password},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateMcDatabase" parameterType="McDatabase">
+        update mc_database
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="systemId != null">system_id = #{systemId},</if>
+            <if test="dbType != null and dbType != ''">db_type = #{dbType},</if>
+            <if test="ipAddr != null and ipAddr != ''">ip_addr = #{ipAddr},</if>
+            <if test="dbPort != null and dbPort != ''">db_port = #{dbPort},</if>
+            <if test="jdbcUrl != null and jdbcUrl != ''">jdbc_url = #{jdbcUrl},</if>
+            <if test="jdbcDriver != null">jdbc_driver = #{jdbcDriver},</if>
+            <if test="username != null">username = #{username},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMcDatabaseById" parameterType="Long">
+        delete from mc_database where id = #{id}
+    </delete>
+
+    <delete id="deleteMcDatabaseByIds" parameterType="String">
+        delete from mc_database where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
