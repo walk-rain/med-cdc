@@ -1,10 +1,10 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="系统id" prop="systemId">
+      <el-form-item label="系统" prop="systemId">
         <el-input
           v-model="queryParams.systemId"
-          placeholder="请输入系统id"
+          placeholder="请输入系统"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -13,38 +13,6 @@
         <el-input
           v-model="queryParams.ipAddr"
           placeholder="请输入ip地址"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="端口号" prop="dbPort">
-        <el-input
-          v-model="queryParams.dbPort"
-          placeholder="请输入端口号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="jdbc驱动名称" prop="jdbcDriver">
-        <el-input
-          v-model="queryParams.jdbcDriver"
-          placeholder="请输入jdbc驱动名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="数据库登录用户名" prop="username">
-        <el-input
-          v-model="queryParams.username"
-          placeholder="请输入数据库登录用户名"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="数据库登录密码" prop="password">
-        <el-input
-          v-model="queryParams.password"
-          placeholder="请输入数据库登录密码"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -103,15 +71,15 @@
 
     <el-table v-loading="loading" :data="databaseList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键" align="center" prop="id" />
-      <el-table-column label="系统id" align="center" prop="systemId" />
+      <el-table-column label="主键" align="center" prop="id" v-if="false"/>
+      <el-table-column label="系统名称" align="center" prop="systemId" />
       <el-table-column label="数据库类型" align="center" prop="dbType" />
       <el-table-column label="ip地址" align="center" prop="ipAddr" />
       <el-table-column label="端口号" align="center" prop="dbPort" />
-      <el-table-column label="jdbc连接url" align="center" prop="jdbcUrl" />
-      <el-table-column label="jdbc驱动名称" align="center" prop="jdbcDriver" />
-      <el-table-column label="数据库登录用户名" align="center" prop="username" />
-      <el-table-column label="数据库登录密码" align="center" prop="password" />
+      <el-table-column label="jdbc url" align="center" prop="jdbcUrl" />
+      <el-table-column label="驱动名称" align="center" prop="jdbcDriver" />
+      <el-table-column label="用户名" align="center" prop="username" v-if="false" />
+      <el-table-column label="密码" align="center" prop="password" v-if="false" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -141,10 +109,13 @@
     />
 
     <!-- 添加或修改数据库连接信息对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" :visible.sync="open" width="700px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="系统id" prop="systemId">
           <el-input v-model="form.systemId" placeholder="请输入系统id" />
+        </el-form-item>
+        <el-form-item label="数据库类型" prop="dbType">
+          <el-input v-model="form.dbType" placeholder="请输入数据库类型" />
         </el-form-item>
         <el-form-item label="ip地址" prop="ipAddr">
           <el-input v-model="form.ipAddr" placeholder="请输入ip地址" />
@@ -152,20 +123,24 @@
         <el-form-item label="端口号" prop="dbPort">
           <el-input v-model="form.dbPort" placeholder="请输入端口号" />
         </el-form-item>
-        <el-form-item label="jdbc连接url" prop="jdbcUrl">
-          <el-input v-model="form.jdbcUrl" type="textarea" placeholder="请输入内容" />
+        <el-form-item label="jdbc url" prop="jdbcUrl">
+          <el-input v-model="form.jdbcUrl" type="textarea" placeholder="请输入jdbc url" />
         </el-form-item>
-        <el-form-item label="jdbc驱动名称" prop="jdbcDriver">
+        <el-form-item label="驱动名称" prop="jdbcDriver">
           <el-input v-model="form.jdbcDriver" placeholder="请输入jdbc驱动名称" />
         </el-form-item>
-        <el-form-item label="数据库登录用户名" prop="username">
+        <el-form-item label="登录用户" prop="username">
           <el-input v-model="form.username" placeholder="请输入数据库登录用户名" />
         </el-form-item>
-        <el-form-item label="数据库登录密码" prop="password">
+        <el-form-item label="登录密码" prop="password">
           <el-input v-model="form.password" placeholder="请输入数据库登录密码" />
+        </el-form-item>
+        <el-form-item>
+          <p>连接成功</p>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="">测 试</el-button>
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
