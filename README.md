@@ -262,7 +262,7 @@ GET /connectors/{name}/offsets
 
 ## 2023-10-30
 
-功能： 数据库连接配置
+功能： 数据库连接配置（MySQL）
 
 表结构设计
 
@@ -292,6 +292,17 @@ create_by           varchar(64)     comment '创建者',
 create_time 	    datetime        comment '创建时间',
 update_by           varchar(64)     comment '更新者',
 update_time         datetime        comment '更新时间',
+
+## 2023-11-03
+
+数据库配置（MySQL）
+
+当前信息展示
+
+1. 版本
+2. 安装目录
+3. 数据目录
+4. binlog相关配置
 
 
 

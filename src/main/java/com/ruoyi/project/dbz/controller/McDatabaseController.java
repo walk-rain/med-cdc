@@ -117,4 +117,14 @@ public class McDatabaseController extends BaseController
         }
         return success("连接成功");
     }
+
+    /**
+     * 查询数据库配置
+     */
+    @PreAuthorize("@ss.hasPermi('dbz:database:query')")
+    @PostMapping("/check")
+    public TableDataInfo check(@RequestBody McDatabase mcDatabase)
+    {
+        return getDataTable(mcDatabaseService.checkDbProperties(mcDatabase));
+    }
 }

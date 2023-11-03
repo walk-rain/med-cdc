@@ -83,7 +83,7 @@
       <el-table-column label="数据库类型" align="center" prop="dbType" />
       <el-table-column label="ip地址" align="center" prop="ipAddr" />
       <el-table-column label="端口号" align="center" prop="dbPort" />
-      <el-table-column label="jdbc url" align="center" prop="jdbcUrl" />
+      <el-table-column label="jdbc url" align="center" prop="jdbcUrl" :show-overflow-tooltip="true" />
       <el-table-column label="驱动名称" align="center" prop="jdbcDriver" />
       <el-table-column label="用户名" align="center" prop="username" v-if="false" />
       <el-table-column label="密码" align="center" prop="password" v-if="false" />
@@ -103,6 +103,13 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['dbz:database:remove']"
           >删除</el-button>
+          <el-dropdown size="mini" @command="(command) => handleCommand(command, scope.row)" v-hasPermi="['dbz:database:query']">
+            <el-button size="mini" type="text" icon="el-icon-d-arrow-right">更多</el-button>
+            <el-dropdown-menu slot="dropdown">
+              <el-dropdown-item command="handleView" icon="el-icon-view"
+                                v-hasPermi="['dbz:database:query']">详细信息</el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
@@ -119,17 +126,24 @@
     <el-dialog :title="title" :visible.sync="open" width="700px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="所属系统">
-          <el-select v-model="form.systemId" multiple placeholder="请选择系统">
+          <el-select v-model="form.systemId" placeholder="请选择系统">
             <el-option
               v-for="item in systemList"
               :key="item.id"
               :label="item.systemName"
               :value="item.id"
-            ></el-option>
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="数据库类型" prop="dbType">
-          <el-input v-model="form.dbType" placeholder="请输入数据库类型" />
+          <el-select v-model="form.dbType" placeholder="请选择数据库类型">
+            <el-option
+              v-for="item in dbTypeList"
+              :key="item"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="ip地址" prop="ipAddr">
           <el-input v-model="form.ipAddr" placeholder="请输入ip地址" />
@@ -147,7 +161,7 @@
           <el-input v-model="form.username" placeholder="请输入数据库登录用户名" />
         </el-form-item>
         <el-form-item label="登录密码" prop="password">
-          <el-input v-model="form.password" placeholder="请输入数据库登录密码" />
+          <el-input v-model="form.password" type="password" placeholder="请输入数据库登录密码" />
         </el-form-item>
         <el-form-item>
           <p>{{dbTestResult}}</p>
@@ -159,11 +173,27 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 数据库详细 -->
+    <el-dialog title="数据库详细" :visible.sync="openView" width="700px" append-to-body>
+      <el-form ref="form" :model="properties" label-width="120px" size="mini">
+        <div v-for="item in properties">
+          <el-row>
+            <el-col>
+              <el-form-item :label=item.name>{{ item.value }}</el-form-item>
+            </el-col>
+          </el-row>
+        </div>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="openView = false">关 闭</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listDatabase, getDatabase, delDatabase, addDatabase, updateDatabase , test } from "@/api/dbz/mcdatabase";
+import { listDatabase, getDatabase, delDatabase, addDatabase, updateDatabase , test , check } from "@/api/dbz/mcdatabase";
 import { listSystem } from "@/api/dbz/mcsystem"
 
 export default {
@@ -186,6 +216,8 @@ export default {
       databaseList: [],
       // 系统列表
       systemList: [],
+      // 数据库类型
+      dbTypeList: ["MySQL", "Oracle", "SQLServer"],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -220,7 +252,9 @@ export default {
           { required: true, message: "jdbc连接url不能为空", trigger: "blur" }
         ],
       },
-      dbTestResult: ""
+      dbTestResult: "",
+      openView: false,
+      properties: []
     };
   },
   created() {
@@ -340,7 +374,24 @@ export default {
       this.download('dbz/database/export', {
         ...this.queryParams
       }, `database_${new Date().getTime()}.xlsx`)
+    },
+    // 更多操作触发
+    handleCommand(command, row) {
+      switch (command) {
+        case "handleView":
+          this.handleView(row);
+          break;
+        default:
+          break;
+      }
+    },
+    // 查看数据库详情
+    handleView(row) {
+      check(row).then(response => {
+        this.properties = response.rows
+        this.openView = true;
+      });
     }
-  }
+  },
 };
 </script>

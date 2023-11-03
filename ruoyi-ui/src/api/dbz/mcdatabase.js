@@ -51,3 +51,12 @@ export function test(data) {
     data: data
   })
 }
+
+// 获取数据库配置
+export function check(data) {
+  return request({
+    url: '/dbz/database/check',
+    method: 'post',
+    data: data
+  })
+}

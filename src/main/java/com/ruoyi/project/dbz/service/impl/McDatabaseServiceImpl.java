@@ -1,8 +1,10 @@
 package com.ruoyi.project.dbz.service.impl;
 
 import java.sql.*;
+import java.util.ArrayList;
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.project.dbz.domain.DbProperty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.project.dbz.mapper.McDatabaseMapper;
@@ -107,5 +109,78 @@ public class McDatabaseServiceImpl implements IMcDatabaseService
                 conn.close();
             }
         }
+    }
+
+    @Override
+    public List<DbProperty> checkDbProperties(McDatabase mcDatabase) {
+        Connection conn = null;
+        Statement stmt = null;
+        ResultSet rs = null;
+        List<DbProperty> properties = new ArrayList<>();
+        try {
+            Class.forName(mcDatabase.getJdbcDriver());
+            conn = DriverManager.getConnection(mcDatabase.getJdbcUrl(), mcDatabase.getUsername(), mcDatabase.getPassword());
+            stmt = conn.createStatement();
+            rs = stmt.executeQuery("select VERSION()");
+            if (rs.next()) {
+                DbProperty property = new DbProperty("version", "版本", rs.getString(1), "success", "");
+                properties.add(property);
+            }
+            rs = stmt.executeQuery("select variable_value from performance_schema.global_variables where variable_name = 'basedir'");
+            if (rs.next()) {
+                DbProperty property = new DbProperty("basedir", "安装目录", rs.getString(1), "success", "");
+                properties.add(property);
+            }
+            rs = stmt.executeQuery("select variable_value from performance_schema.global_variables where variable_name = 'datadir'");
+            if (rs.next()) {
+                DbProperty property = new DbProperty("datadir", "数据目录", rs.getString(1), "success", "");
+                properties.add(property);
+            }
+            rs = stmt.executeQuery("select variable_value from performance_schema.global_variables where variable_name = 'log_bin'");
+            if (rs.next()) {
+                DbProperty property = new DbProperty("log_bin", "是否开启binlog", rs.getString(1), "success", "");
+                properties.add(property);
+            }
+            rs = stmt.executeQuery("select variable_value from performance_schema.global_variables where variable_name = 'binlog_format'");
+            if (rs.next()) {
+                DbProperty property = new DbProperty("binlog_format", "binlog_format", rs.getString(1), "success", "");
+                properties.add(property);
+            }
+            rs = stmt.executeQuery("select variable_value from performance_schema.global_variables where variable_name = 'binlog_row_image'");
+            if (rs.next()) {
+                DbProperty property = new DbProperty("binlog_row_image", "binlog_row_image", rs.getString(1), "success", "");
+                properties.add(property);
+            }
+            rs = stmt.executeQuery("select variable_value from performance_schema.global_variables where variable_name = 'expire_logs_days'");
+            if (rs.next()) {
+                DbProperty property = new DbProperty("expire_logs_days", "日志保留天数", rs.getString(1), "success", "");
+                properties.add(property);
+            }
+        } catch (SQLException | ClassNotFoundException e) {
+            throw new RuntimeException(e);
+        } finally {
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+            if (stmt != null) {
+                try {
+                    stmt.close();
+                } catch (SQLException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+            if (conn != null) {
+                try {
+                    conn.close();
+                } catch (SQLException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+        return properties;
     }
 }
