@@ -1,5 +1,6 @@
 package com.ruoyi.project.dbz.service;
 
+import java.sql.SQLException;
 import java.util.List;
 import com.ruoyi.project.dbz.domain.McDatabase;
 
@@ -58,4 +59,6 @@ public interface IMcDatabaseService
      * @return 结果
      */
     public int deleteMcDatabaseById(Long id);
+
+    public void test(McDatabase mcDatabase) throws ClassNotFoundException, SQLException;
 }

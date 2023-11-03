@@ -50,6 +50,16 @@ public class McDatabase extends BaseEntity
     @Excel(name = "数据库登录密码")
     private String password;
 
+    private McSystem system;
+
+    public McSystem getSystem() {
+        return system;
+    }
+
+    public void setSystem(McSystem system) {
+        this.system = system;
+    }
+
     public void setId(Long id)
     {
         this.id = id;

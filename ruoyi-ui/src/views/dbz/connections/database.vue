@@ -1,13 +1,20 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="系统" prop="systemId">
-        <el-input
+      <el-form-item label="所属系统" prop="systemId">
+        <el-select
           v-model="queryParams.systemId"
-          placeholder="请输入系统"
+          placeholder="所属系统"
           clearable
-          @keyup.enter.native="handleQuery"
-        />
+          style="width: 240px"
+        >
+          <el-option
+            v-for="item in systemList"
+            :key="item.id"
+            :label="item.systemName"
+            :value="item.id"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="ip地址" prop="ipAddr">
         <el-input
@@ -72,7 +79,7 @@
     <el-table v-loading="loading" :data="databaseList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="主键" align="center" prop="id" v-if="false"/>
-      <el-table-column label="系统名称" align="center" prop="systemId" />
+      <el-table-column label="系统名称" align="center" prop="system.systemName" />
       <el-table-column label="数据库类型" align="center" prop="dbType" />
       <el-table-column label="ip地址" align="center" prop="ipAddr" />
       <el-table-column label="端口号" align="center" prop="dbPort" />
@@ -111,8 +118,15 @@
     <!-- 添加或修改数据库连接信息对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="700px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="系统id" prop="systemId">
-          <el-input v-model="form.systemId" placeholder="请输入系统id" />
+        <el-form-item label="所属系统">
+          <el-select v-model="form.systemId" multiple placeholder="请选择系统">
+            <el-option
+              v-for="item in systemList"
+              :key="item.id"
+              :label="item.systemName"
+              :value="item.id"
+            ></el-option>
+          </el-select>
         </el-form-item>
         <el-form-item label="数据库类型" prop="dbType">
           <el-input v-model="form.dbType" placeholder="请输入数据库类型" />
@@ -136,11 +150,11 @@
           <el-input v-model="form.password" placeholder="请输入数据库登录密码" />
         </el-form-item>
         <el-form-item>
-          <p>连接成功</p>
+          <p>{{dbTestResult}}</p>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="">测 试</el-button>
+        <el-button type="primary" @click="testDatabase">测 试</el-button>
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
@@ -149,7 +163,8 @@
 </template>
 
 <script>
-import { listDatabase, getDatabase, delDatabase, addDatabase, updateDatabase } from "@/api/dbz/mcdatabase";
+import { listDatabase, getDatabase, delDatabase, addDatabase, updateDatabase , test } from "@/api/dbz/mcdatabase";
+import { listSystem } from "@/api/dbz/mcsystem"
 
 export default {
   name: "Database",
@@ -169,6 +184,8 @@ export default {
       total: 0,
       // 数据库连接信息表格数据
       databaseList: [],
+      // 系统列表
+      systemList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -202,11 +219,15 @@ export default {
         jdbcUrl: [
           { required: true, message: "jdbc连接url不能为空", trigger: "blur" }
         ],
-      }
+      },
+      dbTestResult: ""
     };
   },
   created() {
     this.getList();
+    listSystem().then(response => {
+      this.systemList = response.rows
+    })
   },
   methods: {
     /** 查询数据库连接信息列表 */
@@ -292,6 +313,16 @@ export default {
             });
           }
         }
+      });
+    },
+    testDatabase() {
+      this.$refs["form"].validate(valid => {
+          if (valid) {
+            test(this.form).then(response => {
+              console.log(response)
+              this.dbTestResult = response.msg;
+            })
+          }
       });
     },
     /** 删除按钮操作 */

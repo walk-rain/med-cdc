@@ -18,10 +18,23 @@
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
         <result property="updateTime"    column="update_time"    />
+        <association property="system"    column="system_id" javaType="McDatabase" resultMap="systemResult" />
+    </resultMap>
+
+    <resultMap type="McSystem" id="systemResult">
+        <result property="id"    column="id"    />
+        <result property="systemCode"    column="system_code"    />
+        <result property="systemName"    column="system_name"    />
+        <result property="launchDate"    column="launch_date"    />
+        <result property="manufacturer"    column="manufacturer"    />
     </resultMap>
 
     <sql id="selectMcDatabaseVo">
-        select id, system_id, db_type, ip_addr, db_port, jdbc_url, jdbc_driver, username, password, create_by, create_time, update_by, update_time from mc_database
+        select d.id, d.system_id, d.db_type, d.ip_addr, d.db_port, d.jdbc_url, d.jdbc_driver, d.username, d.password,
+               d.create_by, d.create_time, d.update_by, d.update_time,
+               s.system_code, s.system_name, s.launch_date, s.manufacturer
+        from mc_database d
+        left join mc_system s on d.system_id = s.id
     </sql>
 
     <select id="selectMcDatabaseList" parameterType="McDatabase" resultMap="McDatabaseResult">
@@ -40,7 +53,7 @@
 
     <select id="selectMcDatabaseById" parameterType="Long" resultMap="McDatabaseResult">
         <include refid="selectMcDatabaseVo"/>
-        where id = #{id}
+        where d.id = #{id}
     </select>
 
     <insert id="insertMcDatabase" parameterType="McDatabase" useGeneratedKeys="true" keyProperty="id">

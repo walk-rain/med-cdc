@@ -42,3 +42,12 @@ export function delDatabase(id) {
     method: 'delete'
   })
 }
+
+// 测试数据库连接
+export function test(data) {
+  return request({
+    url: '/dbz/database/test',
+    method: 'post',
+    data: data
+  })
+}

@@ -1,5 +1,6 @@
 package com.ruoyi.project.dbz.controller;
 
+import java.sql.SQLException;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -100,5 +101,20 @@ public class McDatabaseController extends BaseController
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(mcDatabaseService.deleteMcDatabaseByIds(ids));
+    }
+
+    /**
+     * 测试数据库连接
+     */
+    @PreAuthorize("@ss.hasPermi('dbz:database:query')")
+    @PostMapping("/test")
+    public AjaxResult test(@RequestBody McDatabase mcDatabase)
+    {
+        try {
+            mcDatabaseService.test(mcDatabase);
+        } catch (SQLException | ClassNotFoundException e) {
+            return success(e.getMessage());
+        }
+        return success("连接成功");
     }
 }

@@ -1,5 +1,6 @@
 package com.ruoyi.project.dbz.service.impl;
 
+import java.sql.*;
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -92,5 +93,19 @@ public class McDatabaseServiceImpl implements IMcDatabaseService
     public int deleteMcDatabaseById(Long id)
     {
         return mcDatabaseMapper.deleteMcDatabaseById(id);
+    }
+
+    @Override
+    public void test(McDatabase mcDatabase) throws ClassNotFoundException, SQLException {
+        Connection conn = null;
+        try {
+            Class.forName(mcDatabase.getJdbcDriver());
+            conn = DriverManager.getConnection(mcDatabase.getJdbcUrl(), mcDatabase.getUsername(), mcDatabase.getPassword());
+            System.out.println("连接成功: " + conn);
+        } finally {
+            if (conn != null) {
+                conn.close();
+            }
+        }
     }
 }
