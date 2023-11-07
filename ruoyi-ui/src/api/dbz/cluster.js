@@ -42,3 +42,12 @@ export function delCluster(id) {
     method: 'delete'
   })
 }
+
+export function testZK(data) {
+  return request({
+    url: '/dbz/cluster/testZK',
+    method: 'post',
+    data: data,
+    timeout: 30000
+  })
+}

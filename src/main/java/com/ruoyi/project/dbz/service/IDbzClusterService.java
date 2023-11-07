@@ -2,6 +2,7 @@ package com.ruoyi.project.dbz.service;
 
 import java.util.List;
 import com.ruoyi.project.dbz.domain.DbzCluster;
+import com.ruoyi.project.dbz.domain.DbzResponse;
 
 /**
  * 集群配置Service接口
@@ -58,4 +59,6 @@ public interface IDbzClusterService
      * @return 结果
      */
     public int deleteDbzClusterById(Long id);
+
+    public DbzResponse testZookeeper(DbzCluster dbzCluster);
 }

@@ -159,7 +159,7 @@
 </template>
 
 <script>
-import { listCluster, getCluster, delCluster, addCluster, updateCluster } from "@/api/dbz/cluster";
+import { listCluster, getCluster, delCluster, addCluster, updateCluster, testZK } from "@/api/dbz/cluster";
 
 export default {
   name: "Cluster",
@@ -320,7 +320,17 @@ export default {
     testZookeeper() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.isZookeeperValid = 1;
+          testZK(this.form).then(response => {
+            console.log(response);
+            if (response.data.good) {
+              this.isZookeeperValid = 1;
+              this.$modal.msgSuccess("连接成功")
+            } else {
+              this.isZookeeperValid = 0;
+              this.$modal.msgError("连接失败: " + response.data.msg);
+            }
+          });
+
         }
       });
     },

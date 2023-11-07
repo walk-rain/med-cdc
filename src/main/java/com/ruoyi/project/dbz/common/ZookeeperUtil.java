@@ -49,12 +49,12 @@ public class ZookeeperUtil {
   public static boolean test() {
     boolean result = false;
     try {
-      ZkClient zkClient = new ZkClient("192.168.230.128:2181", 10000);
+      ZkClient zkClient = new ZkClient("192.168.230.121:2181", 1000);
       System.out.println("连接成功");
       result = true;
       zkClient.close();
     } catch (Exception e) {
-//      e.printStackTrace();
+      e.printStackTrace();
     }
     return result;
   }

@@ -2,6 +2,8 @@ package com.ruoyi.project.dbz.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.project.dbz.domain.DbzResponse;
+import org.I0Itec.zkclient.ZkClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
@@ -92,5 +94,23 @@ public class DbzClusterServiceImpl implements IDbzClusterService
     public int deleteDbzClusterById(Long id)
     {
         return dbzClusterMapper.deleteDbzClusterById(id);
+    }
+
+    @Override
+    public DbzResponse testZookeeper(DbzCluster dbzCluster) {
+        DbzResponse response = new DbzResponse();
+        try {
+            String url = dbzCluster.getZkHost() + ":" + dbzCluster.getZkPort();
+            System.out.println("zookeeper url: " + url);
+            ZkClient zkClient = new ZkClient(url, 10000);
+            System.out.println("连接成功");
+            zkClient.close();
+            response.setGood(true);
+            response.setMsg("连接成功");
+        } catch (Exception e) {
+            response.setGood(false);
+            response.setMsg(e.getMessage());
+        }
+        return response;
     }
 }

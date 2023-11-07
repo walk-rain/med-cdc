@@ -2,6 +2,7 @@ package com.ruoyi.project.dbz.controller;
 
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -100,5 +101,17 @@ public class DbzClusterController extends BaseController
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(dbzClusterService.deleteDbzClusterByIds(ids));
+    }
+
+    /**
+     * 测试zookeeper连接
+     * @param dbzCluster
+     * @return
+     */
+    @PreAuthorize("@ss.hasPermi('dbz:cluster:query')")
+    @PostMapping("/testZK")
+    public AjaxResult test(@RequestBody DbzCluster dbzCluster)
+    {
+        return success(dbzClusterService.testZookeeper(dbzCluster));
     }
 }
