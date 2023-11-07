@@ -110,8 +110,32 @@ public class DbzClusterController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('dbz:cluster:query')")
     @PostMapping("/testZK")
-    public AjaxResult test(@RequestBody DbzCluster dbzCluster)
+    public AjaxResult testZK(@RequestBody DbzCluster dbzCluster)
     {
         return success(dbzClusterService.testZookeeper(dbzCluster));
+    }
+
+    /**
+     * 测试kafka连接
+     * @param dbzCluster
+     * @return
+     */
+    @PreAuthorize("@ss.hasPermi('dbz:cluster:query')")
+    @PostMapping("/testKafka")
+    public AjaxResult testKafka(@RequestBody DbzCluster dbzCluster)
+    {
+        return success(dbzClusterService.testKafka(dbzCluster));
+    }
+
+    /**
+     * 测试kafka connect连接
+     * @param dbzCluster
+     * @return
+     */
+    @PreAuthorize("@ss.hasPermi('dbz:cluster:query')")
+    @PostMapping("/testConnect")
+    public AjaxResult testConnect(@RequestBody DbzCluster dbzCluster)
+    {
+        return success(dbzClusterService.testConnect(dbzCluster));
     }
 }

@@ -24,6 +24,16 @@ public class KafkaConnectService {
   RestTemplate restTemplate = new RestTemplate();
   String resourceUrl = "http://192.168.58.152:8083/connectors";
 
+  public static List<String> listConnectors(String ip, String port) {
+    RestTemplate restTemplate = new RestTemplate();
+    String resourceUrl = "http://" + ip + ":" + port + "/connectors";
+    ResponseEntity<String> response
+            = restTemplate.getForEntity(resourceUrl, String.class);
+    System.out.println(response.getBody());
+    System.out.println(response.getStatusCode());
+    return JSONArray.parseArray(response.getBody(), String.class);
+  }
+
   public List<String> listConnectors() {
     ResponseEntity<String> response
             = restTemplate.getForEntity(resourceUrl, String.class);
@@ -211,9 +221,10 @@ public class KafkaConnectService {
   }
 
   public static void main(String[] args) {
-    KafkaConnectService service = new KafkaConnectService();
-    service.createConnector();
-    service.listConnectors();
-    service.getConnectorStatus("source_mysql_test1");
+//    KafkaConnectService service = new KafkaConnectService();
+//    service.createConnector();
+//    service.listConnectors();
+//    service.getConnectorStatus("source_mysql_test1");
+    listConnectors("192.168.230.128","8083");
   }
 }

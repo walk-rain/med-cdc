@@ -1,14 +1,25 @@
 package com.ruoyi.project.dbz.service.impl;
 
 import java.util.List;
+import java.util.Properties;
+import java.util.Set;
+import java.util.concurrent.ExecutionException;
+
+import com.alibaba.fastjson2.JSONArray;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.project.dbz.domain.DbzResponse;
 import org.I0Itec.zkclient.ZkClient;
+import org.apache.kafka.clients.admin.AdminClient;
+import org.apache.kafka.clients.admin.KafkaAdminClient;
+import org.apache.kafka.clients.admin.ListTopicsResult;
+import org.apache.kafka.common.KafkaFuture;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
 import com.ruoyi.project.dbz.domain.DbzCluster;
 import com.ruoyi.project.dbz.service.IDbzClusterService;
+import org.springframework.web.client.RestTemplate;
 
 /**
  * 集群配置Service业务层处理
@@ -105,6 +116,53 @@ public class DbzClusterServiceImpl implements IDbzClusterService
             ZkClient zkClient = new ZkClient(url, 10000);
             System.out.println("连接成功");
             zkClient.close();
+            response.setGood(true);
+            response.setMsg("连接成功");
+        } catch (Exception e) {
+            response.setGood(false);
+            response.setMsg(e.getMessage());
+        }
+        return response;
+    }
+
+    @Override
+    public DbzResponse testKafka(DbzCluster dbzCluster) {
+        DbzResponse response = new DbzResponse();
+        String url = dbzCluster.getBootstrapServers();
+        AdminClient adminClient = null;
+        try {
+            Properties pro = new Properties();
+            pro.put("bootstrap.servers", url);
+            adminClient = KafkaAdminClient.create(pro);
+            ListTopicsResult result = adminClient.listTopics();
+            KafkaFuture<Set<String>> set = result.names();
+            System.out.println(set.get());
+            adminClient.close();
+            response.setGood(true);
+            response.setMsg("连接成功");
+        } catch (ExecutionException | InterruptedException e) {
+//            throw new RuntimeException(e);
+            response.setGood(false);
+            response.setMsg(e.getMessage());
+        } finally {
+            if (adminClient != null) {
+                adminClient.close();
+            }
+        }
+        return response;
+    }
+
+    @Override
+    public DbzResponse testConnect(DbzCluster dbzCluster) {
+        DbzResponse response = new DbzResponse();
+        String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
+        try {
+            RestTemplate restTemplate = new RestTemplate();
+            ResponseEntity<String> result
+                    = restTemplate.getForEntity(resourceUrl, String.class);
+            System.out.println(result.getBody());
+            System.out.println(result.getStatusCode());
+            System.out.println(JSONArray.parseArray(result.getBody(), String.class));
             response.setGood(true);
             response.setMsg("连接成功");
         } catch (Exception e) {

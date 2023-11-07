@@ -51,3 +51,21 @@ export function testZK(data) {
     timeout: 30000
   })
 }
+
+export function testKafka(data) {
+  return request({
+    url: '/dbz/cluster/testKafka',
+    method: 'post',
+    data: data,
+    timeout: 30000
+  })
+}
+
+export function testConnect(data) {
+  return request({
+    url: '/dbz/cluster/testConnect',
+    method: 'post',
+    data: data,
+    timeout: 30000
+  })
+}

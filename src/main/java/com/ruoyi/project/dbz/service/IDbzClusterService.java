@@ -61,4 +61,8 @@ public interface IDbzClusterService
     public int deleteDbzClusterById(Long id);
 
     public DbzResponse testZookeeper(DbzCluster dbzCluster);
+
+    public DbzResponse testKafka(DbzCluster dbzCluster);
+
+    public DbzResponse testConnect(DbzCluster dbzCluster);
 }

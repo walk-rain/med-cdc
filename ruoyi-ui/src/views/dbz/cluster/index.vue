@@ -118,7 +118,7 @@
           </el-col>
           <el-col :span="8" :offset="1">
             <el-button type="primary" size="mini" @click="testZookeeper">测试</el-button>
-            <span v-if="isZookeeperValid === 0" style="color: gray"><i class="el-icon-info"></i> 未知</span>
+            <span v-if="isZookeeperValid === 0" style="color: rgb(128,128,128)"><i class="el-icon-info"></i> 未知</span>
             <span v-else-if="isZookeeperValid === 1" style="color: limegreen"><i class="el-icon-success"></i> 成功</span>
             <span v-else style="color: red"><i class="el-icon-error"></i> 失败</span>
           </el-col>
@@ -131,7 +131,7 @@
           </el-col>
           <el-col :span="8" :offset="1">
             <el-button type="primary" size="mini" @click="testKafka">测试</el-button>
-            <span v-if="isKafkaValid === 0" style="color: gray"><i class="el-icon-info"></i> 未知</span>
+            <span v-if="isKafkaValid === 0" style="color: rgb(128,128,128)"><i class="el-icon-info"></i> 未知</span>
             <span v-else-if="isKafkaValid === 1" style="color: limegreen"><i class="el-icon-success"></i> 成功</span>
             <span v-else style="color: red"><i class="el-icon-error"></i> 失败</span>
           </el-col>
@@ -144,7 +144,7 @@
           </el-col>
           <el-col :span="8" :offset="1">
             <el-button type="primary" size="mini" @click="testConnect">测试</el-button>
-            <span v-if="isConnectValid === 0" style="color: gray"><i class="el-icon-info"></i> 未知</span>
+            <span v-if="isConnectValid === 0" style="color: rgb(128,128,128)"><i class="el-icon-info"></i> 未知</span>
             <span v-else-if="isConnectValid === 1" style="color: limegreen"><i class="el-icon-success"></i> 成功</span>
             <span v-else style="color: red"><i class="el-icon-error"></i> 失败</span>
           </el-col>
@@ -159,7 +159,7 @@
 </template>
 
 <script>
-import { listCluster, getCluster, delCluster, addCluster, updateCluster, testZK } from "@/api/dbz/cluster";
+import { listCluster, getCluster, delCluster, addCluster, updateCluster, testZK , testKafka , testConnect } from "@/api/dbz/cluster";
 
 export default {
   name: "Cluster",
@@ -311,9 +311,16 @@ export default {
     testKafka() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.isKafkaValid = 1;
-          console.log(this.form.zkHost);
-          console.log(this.form.zkPort);
+          testKafka(this.form).then(response => {
+            console.log(response);
+            if (response.data.good) {
+              this.isKafkaValid = 1;
+              this.$message.success("连接成功")
+            } else {
+              this.isKafkaValid = 0;
+              this.$message.error("连接失败: " + response.data.msg);
+            }
+          });
         }
       });
     },
@@ -324,20 +331,28 @@ export default {
             console.log(response);
             if (response.data.good) {
               this.isZookeeperValid = 1;
-              this.$modal.msgSuccess("连接成功")
+              this.$message.success("连接成功")
             } else {
               this.isZookeeperValid = 0;
-              this.$modal.msgError("连接失败: " + response.data.msg);
+              this.$message.error("连接失败: " + response.data.msg);
             }
           });
-
         }
       });
     },
     testConnect() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.isConnectValid = 1;
+          testConnect(this.form).then(response => {
+            console.log(response);
+            if (response.data.good) {
+              this.isConnectValid = 1;
+              this.$message.success("连接成功")
+            } else {
+              this.isConnectValid = 0;
+              this.$message.error("连接失败: " + response.data.msg);
+            }
+          });
         }
       });
     },
