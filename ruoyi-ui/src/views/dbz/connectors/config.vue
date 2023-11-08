@@ -5,7 +5,6 @@
       <el-tabs v-model="activeName" @tab-click="handleClick">
 
         <el-tab-pane label="概览" name="first">
-
           <div style="margin-top: 25px">
             <el-row :gutter="50">
               <el-col :span="4">
@@ -39,47 +38,87 @@
             </el-row>
           </div>
 
+          <br/>
+
+          <el-descriptions title="">
+            <el-descriptions-item label="名称">{{connector.name}}</el-descriptions-item>
+            <el-descriptions-item label="状态">
+              <el-tag size="small">{{connector.state}}</el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="worker">{{connector.workerId}}</el-descriptions-item>
+            <el-descriptions-item label="类型">
+              <el-tag size="small">{{connector.type}}</el-tag>
+            </el-descriptions-item>
+          </el-descriptions>
+
           <el-table v-loading="loading" :data="taskList" style="margin-top: 25px">
+            <el-table-column type="expand">
+              <template #default="props">
+                <!--<div>
+                  <p>报错堆栈: {{ props.row.trace }}</p>
+                </div>-->
+                <code class="hljs" v-html="highlightedCode(props.row.trace, 'java')"></code>
+              </template>
+            </el-table-column>
+            <el-table-column label="ID" align="center" prop="id" />
             <el-table-column label="状态" align="center" prop="state" />
             <el-table-column label="任务ID" align="center" prop="workerId" />
+            <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+              <template slot-scope="scope">
+                <el-button
+                  size="mini"
+                  type="text"
+                  icon="el-icon-refresh"
+                  @click="handleRestartWork(scope.row)"
+                  v-hasPermi="['dbz:config:edit']"
+                >重启</el-button>
+              </template>
+            </el-table-column>
           </el-table>
 
         </el-tab-pane>
 
         <el-tab-pane label="配置" name="second">
 
-
-          <el-steps :active="step" finish-status="success">
+          <el-steps :active="step">
             <el-step title="Edit connection"></el-step>
             <el-step title="Test and verify"></el-step>
           </el-steps>
 
-          <el-form ref="form" label-position="top" :model="form" label-width="100px" style="margin-top: 25px">
-
-            <div v-for="(value, key) in configMap" :key="key">
-              <el-row>
-                <el-col :span="8" :offset="2">
-                  <el-form-item :label="key" label-width="auto">
-                    <el-input v-bind:value="value"></el-input>
+          <el-form ref="form" label-position="left" :model="form" size="small" label-width="300px" style="margin-top: 25px">
+            <div v-show="step == 0">
+              <div v-for="(value, key) in configMap" :key="key">
+                  <el-form-item :label="key">
+                    <el-input v-bind:value="value" />
                   </el-form-item>
-                </el-col>
-              </el-row>
+              </div>
+
+              <el-form-item
+                v-for="(domain, index) in form.domains"
+                :label="'域名' + index"
+                :key="domain.key"
+                :prop="'domains.' + index + '.value'"
+                :rules="{
+                  required: true, message: '属性名不能为空', trigger: 'blur'
+                }">
+                <el-input v-model="domain.value"></el-input>
+                <el-button @click.prevent="removeDomain(domain)">删除</el-button>
+              </el-form-item>
+              <el-form-item>
+                <el-button @click="addDomain(name)">新增属性</el-button>
+                <el-input v-model="newPropertyName" placeholder="请输入要新增的属性名" />
+              </el-form-item>
             </div>
 
-            <el-form-item
-              v-for="(domain, index) in form.domains"
-              :label="'域名' + index"
-              :key="domain.key"
-              :prop="'domains.' + index + '.value'"
-              :rules="{
-                required: true, message: '域名不能为空', trigger: 'blur'
-              }">
-              <el-input v-model="domain.value"></el-input>
-              <el-button @click.prevent="removeDomain(domain)">删除</el-button>
-            </el-form-item>
-            <el-form-item>
-              <el-button @click="addDomain">新增域名</el-button>
-            </el-form-item>
+            <div v-show="step == 1">
+<!--              <code class="hljs" v-html="highlightedCode(configJson, 'json')"></code>-->
+              <el-input
+                v-model="configJson"
+                :autosize="{ minRows: 2, maxRows: 50 }"
+                type="textarea"
+                placeholder="Please input"
+              />
+            </div>
           </el-form>
 
           <el-button v-if="step >= 1" type="primary" @click="submitForm">应用</el-button>
@@ -101,6 +140,10 @@
 
 <script>
   import {getInfo, getStatus} from "@/api/dbz/config";
+  import hljs from "highlight.js/lib/highlight";
+  import "highlight.js/styles/github-gist.css";
+  hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
+  // hljs.registerLanguage("json", require("highlight.js/lib/languages/json"));
 
   export default {
       name: "Config",
@@ -108,6 +151,7 @@
           return {
               connectorName: null,
               loading: true,
+              connector: {},
               taskList: [],
               taskStatistics: {
                   totalNum: 0,
@@ -118,12 +162,14 @@
               activeName: "first",
               configMap: {},
               configType: "",
+              configJson: "",
               form: {
                 domains: [{
                   value: ''
                 }],
               },
               step: 0,
+              newPropertyName: "",
           };
       },
       created() {
@@ -139,6 +185,8 @@
                 const keyName = "configMap"
                 this.configMap = response.data[keyName]
                 this.configType = response.data.type
+                this.configJson = JSON.stringify(JSON.parse(response.data.content).config, null, 4)
+                // this.configJson = response.data.content
                 for (const key in this.configMap) {
                   console.log(key)
                   console.log(this.configMap[key])
@@ -148,6 +196,7 @@
             getStatus(this.connectorName).then((response) => {
               if (response.data) {
                 console.log(response.data)
+                this.connector = response.data.connector
                 this.taskStatistics.totalNum = response.data.totalNum
                 this.taskStatistics.runningNum = response.data.runningNum
                 this.taskStatistics.failedNum = response.data.failedNum
@@ -179,12 +228,19 @@
             this.form.domains.splice(index, 1)
           }
         },
-        addDomain() {
+        addDomain(name) {
           this.form.domains.push({
-            value: '',
+            value: name,
             key: Date.now()
           });
-        }
+        },
+        handleRestartWork(row) {
+        },
+        /** 高亮显示 */
+        highlightedCode(code, language) {
+          const result = hljs.highlight(language, code || "", true);
+          return result.value || '&nbsp;';
+        },
       }
   }
 </script>

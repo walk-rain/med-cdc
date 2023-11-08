@@ -19,7 +19,7 @@
         </el-col>
         <el-col :span="4">
           <div>
-            <el-statistic title="失败">
+            <el-statistic title="降级">
               <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.degradedNum}} </template>
             </el-statistic>
           </div>
@@ -50,10 +50,10 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="所属系统名称" prop="systemName">
+      <el-form-item label="所属系统" prop="systemName">
         <el-input
           v-model="queryParams.systemName"
-          placeholder="请输入所属系统名称"
+          placeholder="请输入所属系统"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -248,6 +248,10 @@
                     this.total = response.total;
                     this.loading = false;
                     this.connectorStatistics.totalNum = response.total
+                    this.connectorStatistics.runningNum = 0;
+                    this.connectorStatistics.degradedNum = 0;
+                    this.connectorStatistics.failedNum = 0;
+                    this.connectorStatistics.pausedNum = 0;
                     this.connectorsList.forEach((value)=>{
                         if (value.state === "RUNNING") {
                             this.connectorStatistics.runningNum ++;
@@ -352,9 +356,9 @@
             },
             /** 常看详情 **/
             handleCheck(row) {
-                const connectorName = row.name;
-                console.log(connectorName)
-                this.$router.push("/dbz/connectors-check/config/" + connectorName);
+                const connectorId = row.id;
+                console.log(connectorId)
+                this.$router.push("/dbz/connectors-check/config/" + connectorId);
             }
         }
     };

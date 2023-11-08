@@ -1,10 +1,9 @@
 package com.ruoyi.project.dbz.service.impl;
 
-import com.ruoyi.project.dbz.domain.DbzConfig;
-import com.ruoyi.project.dbz.domain.DbzStatusBO;
-import com.ruoyi.project.dbz.domain.Status;
-import com.ruoyi.project.dbz.domain.Task;
+import com.ruoyi.project.dbz.domain.*;
+import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
 import com.ruoyi.project.dbz.service.IDbzConfigService;
+import com.ruoyi.project.dbz.service.IDbzConnectorsService;
 import com.ruoyi.project.dbz.service.KafkaConnectService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,16 +12,26 @@ import org.springframework.stereotype.Service;
 public class DbzConfigServiceImpl implements IDbzConfigService {
 
   @Autowired
-  KafkaConnectService kafkaConnectService;
+  private IDbzConnectorsService dbzConnectorsService;
 
+  @Autowired
+  private DbzClusterMapper dbzClusterMapper;
   @Override
-  public DbzConfig getInfo(String name) {
-    return kafkaConnectService.getConnectorInfo(name);
+  public DbzConfig getInfo(Long connectorId) {
+    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
+    Long clusterId = connector.getClusterId();
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
+    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
+    return KafkaConnectService.getConnectorInfo(resourceUrl, connector.getName());
   }
 
   @Override
-  public DbzStatusBO getStatus(String name) {
-    Status connectorStatus = kafkaConnectService.getConnectorStatus(name);
+  public DbzStatusBO getStatus(Long connectorId) {
+    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
+    Long clusterId = connector.getClusterId();
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
+    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
+    Status connectorStatus = KafkaConnectService.getConnectorStatus(resourceUrl, connector.getName());
     DbzStatusBO dbzStatus = new DbzStatusBO();
     int totalNum = 0;
     int runningNum = 0;
@@ -38,6 +47,7 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
         pausedNum = pausedNum + 1;
       }
     }
+    dbzStatus.setConnector(connectorStatus.getConnector());
     dbzStatus.setTasks(connectorStatus.getTasks());
     dbzStatus.setTotalNum(totalNum);
     dbzStatus.setRunningNum(runningNum);

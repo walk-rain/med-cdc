@@ -1,12 +1,20 @@
 package com.ruoyi.project.dbz.service.impl;
 
 import java.util.List;
+
+import com.alibaba.fastjson2.JSONArray;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.project.dbz.domain.DbzCluster;
+import com.ruoyi.project.dbz.domain.Status;
+import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
+import com.ruoyi.project.dbz.service.KafkaConnectService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import com.ruoyi.project.dbz.mapper.DbzConnectorsMapper;
 import com.ruoyi.project.dbz.domain.DbzConnectors;
 import com.ruoyi.project.dbz.service.IDbzConnectorsService;
+import org.springframework.web.client.RestTemplate;
 
 /**
  * 同步进程Service业务层处理
@@ -19,6 +27,9 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
 {
   @Autowired
   private DbzConnectorsMapper dbzConnectorsMapper;
+
+  @Autowired
+  private DbzClusterMapper dbzClusterMapper;
 
   /**
    * 查询同步进程
@@ -100,5 +111,19 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   public int deleteDbzConnectorsById(Long id)
   {
     return dbzConnectorsMapper.deleteDbzConnectorsById(id);
+  }
+
+  @Override
+  public void getConnectors(Long clusterId) {
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
+    KafkaConnectService service = new KafkaConnectService();
+    List<Status> allConnectorStatus = service.getAllConnectorStatus(dbzCluster);
+    for (Status status : allConnectorStatus) {
+      DbzConnectors dbzConnectors = new DbzConnectors();
+      dbzConnectors.setName(status.getConnector().getName());
+      dbzConnectors.setState(status.getConnector().getState());
+      dbzConnectors.setType(status.getConnector().getType());
+      insertOrUpdateDbzConnectors(dbzConnectors);
+    }
   }
 }

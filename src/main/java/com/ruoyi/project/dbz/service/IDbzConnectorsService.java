@@ -60,5 +60,7 @@ public interface IDbzConnectorsService
    * @return 结果
    */
   public int deleteDbzConnectorsById(Long id);
+
+  public void getConnectors(Long clusterId);
 }
 

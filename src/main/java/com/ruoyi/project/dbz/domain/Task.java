@@ -5,6 +5,8 @@ public class Task {
   private String state;
   private String workerId;
 
+  private String trace;
+
   public int getId() {
     return id;
   }
@@ -27,6 +29,14 @@ public class Task {
 
   public void setWorkerId(String workerId) {
     this.workerId = workerId;
+  }
+
+  public String getTrace() {
+    return trace;
+  }
+
+  public void setTrace(String trace) {
+    this.trace = trace;
   }
 
   @Override

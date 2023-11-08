@@ -5,7 +5,7 @@ import com.ruoyi.project.dbz.domain.DbzStatusBO;
 
 public interface IDbzConfigService {
 
-  public DbzConfig getInfo(String name);
+  public DbzConfig getInfo(Long connectorId);
 
-  public DbzStatusBO getStatus(String name);
+  public DbzStatusBO getStatus(Long connectorId);
 }

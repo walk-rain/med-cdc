@@ -8,6 +8,8 @@ public class DbzConfig {
 
   private String type;
 
+  private String content;
+
   private HashMap<String, String> configMap;
 
   public String getName() {
@@ -32,5 +34,13 @@ public class DbzConfig {
 
   public void setConfigMap(HashMap<String, String> configMap) {
     this.configMap = configMap;
+  }
+
+  public String getContent() {
+    return content;
+  }
+
+  public void setContent(String content) {
+    this.content = content;
   }
 }

@@ -18,16 +18,16 @@ public class DbzConfigController extends BaseController {
   IDbzConfigService dbzConfigService;
 
   @PreAuthorize("@ss.hasPermi('dbz:config:query')")
-  @GetMapping(value = "/{name}")
-  public AjaxResult getInfo(@PathVariable("name") String name)
+  @GetMapping(value = "/{id}")
+  public AjaxResult getInfo(@PathVariable("id") Long connectorId)
   {
-    return success(dbzConfigService.getInfo(name));
+    return success(dbzConfigService.getInfo(connectorId));
   }
 
   @PreAuthorize("@ss.hasPermi('dbz:config:query')")
-  @GetMapping(value = "/status/{name}")
-  public AjaxResult getStatus(@PathVariable("name") String name)
+  @GetMapping(value = "/status/{id}")
+  public AjaxResult getStatus(@PathVariable("id") Long connectorId)
   {
-    return success(dbzConfigService.getStatus(name));
+    return success(dbzConfigService.getStatus(connectorId));
   }
 }

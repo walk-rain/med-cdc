@@ -44,7 +44,7 @@ public class DbzConnectorsController extends BaseController
   @GetMapping("/list")
   public TableDataInfo list(DbzConnectors dbzConnectors)
   {
-    getAllConnectors();
+    dbzConnectorsService.getConnectors(dbzConnectors.getClusterId());
     startPage();
     List<DbzConnectors> list = dbzConnectorsService.selectDbzConnectorsList(dbzConnectors);
     return getDataTable(list);
@@ -106,23 +106,11 @@ public class DbzConnectorsController extends BaseController
     return toAjax(dbzConnectorsService.deleteDbzConnectorsByIds(ids));
   }
 
-  private void getAllConnectors() {
-    KafkaConnectService service = new KafkaConnectService();
-    List<Status> allConnectorStatus = service.getAllConnectorStatus();
-    for (Status status : allConnectorStatus) {
-      DbzConnectors dbzConnectors = new DbzConnectors();
-      dbzConnectors.setName(status.getConnector().getName());
-      dbzConnectors.setState(status.getConnector().getState());
-      dbzConnectors.setType(status.getConnector().getType());
-      dbzConnectorsService.insertOrUpdateDbzConnectors(dbzConnectors);
-    }
-  }
-
   @PreAuthorize("@ss.hasPermi('dbz:connectors:list')")
   @GetMapping("/listByClusterId/{id}")
   public TableDataInfo list(@PathVariable Long id)
   {
-    getAllConnectors();
+    dbzConnectorsService.getConnectors(id);
     startPage();
     DbzConnectors dbzConnectors = new DbzConnectors();
     dbzConnectors.setClusterId(id);

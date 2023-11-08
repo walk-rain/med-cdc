@@ -7,6 +7,7 @@ public class DbzStatusBO {
   private int runningNum;
   private int failedNum;
   private int pausedNum;
+  private Connector connector;
   private List<Task> tasks;
 
   public int getTotalNum() {
@@ -47,5 +48,13 @@ public class DbzStatusBO {
 
   public void setTasks(List<Task> tasks) {
     this.tasks = tasks;
+  }
+
+  public Connector getConnector() {
+    return connector;
+  }
+
+  public void setConnector(Connector connector) {
+    this.connector = connector;
   }
 }
