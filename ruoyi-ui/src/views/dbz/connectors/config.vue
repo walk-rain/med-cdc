@@ -80,33 +80,39 @@
 
         <el-tab-pane label="配置" name="second">
 
-          <el-steps :active="step">
+          <el-steps :active="step" space="100px" simple>
             <el-step title="Edit connection"></el-step>
             <el-step title="Test and verify"></el-step>
           </el-steps>
 
-          <el-form ref="form" label-position="left" :model="form" size="small" label-width="300px" style="margin-top: 25px">
+          <el-form ref="form" label-position="right" :model="form" size="small" label-width="300px" style="margin-top: 25px">
             <div v-show="step == 0">
-              <div v-for="(value, key) in configMap" :key="key">
-                  <el-form-item :label="key">
-                    <el-input v-bind:value="value" />
-                  </el-form-item>
-              </div>
-
-              <el-form-item
-                v-for="(domain, index) in form.domains"
-                :label="'域名' + index"
-                :key="domain.key"
-                :prop="'domains.' + index + '.value'"
-                :rules="{
-                  required: true, message: '属性名不能为空', trigger: 'blur'
-                }">
-                <el-input v-model="domain.value"></el-input>
-                <el-button @click.prevent="removeDomain(domain)">删除</el-button>
+              <el-form-item v-for="(value, key) in form.properties"
+                            :key="key" :label="key">
+                <el-row :gutter="10">
+                  <el-col :span="12">
+                    <el-input v-model="form.properties[key]" />
+                  </el-col>
+                  <el-col :span="4">
+                    <el-button
+                      size="mini"
+                      type="text"
+                      icon="el-icon-delete"
+                      @click="handleDeleteProperty(key)"
+                    >删除</el-button>
+                  </el-col>
+                </el-row>
               </el-form-item>
+
               <el-form-item>
-                <el-button @click="addDomain(name)">新增属性</el-button>
-                <el-input v-model="newPropertyName" placeholder="请输入要新增的属性名" />
+                <el-row>
+                  <el-col :span="2">
+                    <el-button @click="addDomain">新增属性</el-button>
+                  </el-col>
+                  <el-col :span="10">
+                    <el-input v-model="newPropertyName" placeholder="请输入要新增的属性名" />
+                  </el-col>
+                </el-row>
               </el-form-item>
             </div>
 
@@ -167,6 +173,7 @@
                 domains: [{
                   value: ''
                 }],
+                properties: {},
               },
               step: 0,
               newPropertyName: "",
@@ -184,6 +191,8 @@
                 // this.configMap = response.data.configMap
                 const keyName = "configMap"
                 this.configMap = response.data[keyName]
+                this.form.properties = this.configMap
+                // this.configMap = new Map(Object.entries(response.data[keyName]))
                 this.configType = response.data.type
                 this.configJson = JSON.stringify(JSON.parse(response.data.content).config, null, 4)
                 // this.configJson = response.data.content
@@ -222,17 +231,13 @@
         submitForm() {
           this.activeName = "first"
         },
-        removeDomain(item) {
-          const index = this.form.domains.indexOf(item);
-          if (index !== -1) {
-            this.form.domains.splice(index, 1)
+        addDomain() {
+          if (typeof this.newPropertyName  == 'string' && this.newPropertyName.length > 0) {
+            // this.form.properties[this.newPropertyName] = ""
+            this.$set(this.form.properties, this.newPropertyName, "")
+            this.$forceUpdate()
+            console.log(this.form.properties)
           }
-        },
-        addDomain(name) {
-          this.form.domains.push({
-            value: name,
-            key: Date.now()
-          });
         },
         handleRestartWork(row) {
         },
@@ -241,6 +246,10 @@
           const result = hljs.highlight(language, code || "", true);
           return result.value || '&nbsp;';
         },
+        handleDeleteProperty(key) {
+          delete this.form.properties[key]
+          this.$forceUpdate()
+        }
       }
   }
 </script>
