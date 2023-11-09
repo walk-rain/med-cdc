@@ -5,6 +5,7 @@ import java.util.List;
 public class Status {
   private Connector connector;
   private List<Task> tasks;
+  private String state;
 
   public Connector getConnector() {
     return connector;
@@ -20,6 +21,14 @@ public class Status {
 
   public void setTasks(List<Task> tasks) {
     this.tasks = tasks;
+  }
+
+  public String getState() {
+    return state;
+  }
+
+  public void setState(String state) {
+    this.state = state;
   }
 
   @Override

@@ -13,6 +13,7 @@ import org.springframework.web.client.RestTemplate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class KafkaConnectService {
 //  RestTemplate restTemplate = new RestTemplate();
@@ -141,9 +142,17 @@ public class KafkaConnectService {
       task.setTrace(taskJsonObject.getString("trace"));
       taskList.add(task);
     });
+    String state = "RUNNING";
+    for (Task task : taskList) {
+      if (!"RUNNING".equalsIgnoreCase(task.getState())) {
+        state = task.getState();
+        break;
+      }
+    }
     Status status = new Status();
     status.setConnector(connector);
     status.setTasks(taskList);
+    status.setState(state);
     System.out.println(status);
     return status;
   }

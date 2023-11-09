@@ -81,8 +81,10 @@
         <el-tab-pane label="配置" name="second">
 
           <el-steps :active="step" space="100px" simple>
-            <el-step title="Edit connection"></el-step>
-            <el-step title="Test and verify"></el-step>
+            <el-step title="编辑配置"></el-step>
+            <el-step title="测试&确认"></el-step>
+<!--            <el-step title="Edit connection"></el-step>-->
+<!--            <el-step title="Test and verify"></el-step>-->
           </el-steps>
 
           <el-form ref="form" label-position="right" :model="form" size="small" label-width="300px" style="margin-top: 25px">
@@ -119,7 +121,7 @@
             <div v-show="step == 1">
 <!--              <code class="hljs" v-html="highlightedCode(configJson, 'json')"></code>-->
               <el-input
-                v-model="configJson"
+                v-model="form.json"
                 :autosize="{ minRows: 2, maxRows: 50 }"
                 type="textarea"
                 placeholder="Please input"
@@ -130,7 +132,7 @@
           <el-button v-if="step >= 1" type="primary" @click="submitForm">应用</el-button>
           <el-button v-else style="margin-top: 12px;" @click="next">下一步</el-button>
           <el-button v-if="step >= 1" style="margin-top: 12px;" @click="prev">上一步</el-button>
-          <el-button v-else @click="cancel">取消</el-button>
+          <el-button @click="cancel">取消</el-button>
 
         </el-tab-pane>
 
@@ -170,10 +172,8 @@
               configType: "",
               configJson: "",
               form: {
-                domains: [{
-                  value: ''
-                }],
                 properties: {},
+                json: ""
               },
               step: 0,
               newPropertyName: "",
@@ -182,26 +182,11 @@
       created() {
           this.connectorName = this.$route.params && this.$route.params.name;
           this.getList();
+          this.getConnectorConfig();
       },
       methods: {
         getList() {
           if (this.connectorName) {
-            getInfo(this.connectorName).then((response) => {
-              if (response.data) {
-                // this.configMap = response.data.configMap
-                const keyName = "configMap"
-                this.configMap = response.data[keyName]
-                this.form.properties = this.configMap
-                // this.configMap = new Map(Object.entries(response.data[keyName]))
-                this.configType = response.data.type
-                this.configJson = JSON.stringify(JSON.parse(response.data.content).config, null, 4)
-                // this.configJson = response.data.content
-                for (const key in this.configMap) {
-                  console.log(key)
-                  console.log(this.configMap[key])
-                }
-              }
-            });
             getStatus(this.connectorName).then((response) => {
               if (response.data) {
                 console.log(response.data)
@@ -211,22 +196,28 @@
                 this.taskStatistics.failedNum = response.data.failedNum
                 this.taskStatistics.pausedNum = response.data.pausedNum
                 this.taskList = response.data.tasks
-              };
+              }
               this.loading = false;
             });
           }
         },
         handleClick(tab, event) {
           // console.log(tab, event);
+          // if (tab.name === 'second') {
+          //
+          // }
         },
         next() {
+          this.form.json = JSON.stringify(this.form.properties, null, 4)
           if (this.step++ > 1) this.step = 0;
         },
         prev() {
+          this.form.properties = JSON.parse(this.form.json);
           this.step--;
         },
         cancel() {
           this.activeName = "first"
+          this.reSetConfig()
         },
         submitForm() {
           this.activeName = "first"
@@ -249,6 +240,30 @@
         handleDeleteProperty(key) {
           delete this.form.properties[key]
           this.$forceUpdate()
+        },
+        getConnectorConfig() {
+          if (this.connectorName) {
+            getInfo(this.connectorName).then((response) => {
+              if (response.data) {
+                const keyName = "configMap"
+                this.configMap = response.data[keyName]
+                this.configJson = JSON.stringify(JSON.parse(response.data.content).config, null, 4)
+                this.form.properties = this.configMap
+                this.form.json = this.configJson
+                // this.configMap = new Map(Object.entries(response.data[keyName]))
+                this.configType = response.data.type
+                // this.configJson = response.data.content
+                // for (const key in this.configMap) {
+                //   console.log(key)
+                //   console.log(this.configMap[key])
+                // }
+              }
+            });
+          }
+        },
+        reSetConfig() {
+          this.form.json = this.configJson
+          this.form.properties = JSON.parse(this.form.json)
         }
       }
   }

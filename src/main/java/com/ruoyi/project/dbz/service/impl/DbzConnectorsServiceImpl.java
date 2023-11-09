@@ -72,7 +72,6 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   public int insertOrUpdateDbzConnectors(DbzConnectors dbzConnectors)
   {
     dbzConnectors.setCreateTime(DateUtils.getNowDate());
-    dbzConnectors.setClusterId(17l);
     return dbzConnectorsMapper.insertOrUpdateDbzConnectors(dbzConnectors);
   }
 
@@ -120,8 +119,9 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
     List<Status> allConnectorStatus = service.getAllConnectorStatus(dbzCluster);
     for (Status status : allConnectorStatus) {
       DbzConnectors dbzConnectors = new DbzConnectors();
+      dbzConnectors.setClusterId(clusterId);
       dbzConnectors.setName(status.getConnector().getName());
-      dbzConnectors.setState(status.getConnector().getState());
+      dbzConnectors.setState(status.getState());
       dbzConnectors.setType(status.getConnector().getType());
       insertOrUpdateDbzConnectors(dbzConnectors);
     }
