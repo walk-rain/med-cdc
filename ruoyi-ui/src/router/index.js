@@ -169,7 +169,7 @@ export const dynamicRoutes = [
     permissions: ['dbz:connectors:edit'],
     children: [
       {
-        path: 'config/:name',
+        path: 'config/:id',
         component: () => import('@/views/dbz/connectors/config'),
         name: 'Config',
         meta: { title: '详细信息', activeMenu: '/dbz/connectors' }

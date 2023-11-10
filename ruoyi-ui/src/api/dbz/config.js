@@ -15,3 +15,11 @@ export function getStatus(name) {
     method: 'get'
   })
 }
+
+export function restart(query) {
+  return request({
+    url: '/dbz/config/restart',
+    method: 'get',
+    params: query
+  })
+}

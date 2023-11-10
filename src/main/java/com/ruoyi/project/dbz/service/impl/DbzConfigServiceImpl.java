@@ -55,4 +55,15 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
     dbzStatus.setPausedNum(pausedNum);
     return dbzStatus;
   }
+
+  @Override
+  public DbzResponse restartTask(Long connectorId, int taskId) {
+    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
+    if (connector == null) return null;
+    Long clusterId = connector.getClusterId();
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
+    if (dbzCluster == null) return null;
+    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
+    return KafkaConnectService.restartTask(resourceUrl, connector.getName(), taskId);
+  }
 }

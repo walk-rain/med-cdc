@@ -147,9 +147,10 @@
 </template>
 
 <script>
-  import {getInfo, getStatus} from "@/api/dbz/config";
+  import {getInfo, getStatus , restart } from "@/api/dbz/config";
   import hljs from "highlight.js/lib/highlight";
   import "highlight.js/styles/github-gist.css";
+  import {delDept} from "@/api/system/dept";
   hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
   // hljs.registerLanguage("json", require("highlight.js/lib/languages/json"));
 
@@ -157,7 +158,7 @@
       name: "Config",
       data() {
           return {
-              connectorName: null,
+              connectorId: null,
               loading: true,
               connector: {},
               taskList: [],
@@ -180,14 +181,14 @@
           };
       },
       created() {
-          this.connectorName = this.$route.params && this.$route.params.name;
+          this.connectorId = this.$route.params && this.$route.params.id;
           this.getList();
           this.getConnectorConfig();
       },
       methods: {
         getList() {
-          if (this.connectorName) {
-            getStatus(this.connectorName).then((response) => {
+          if (this.connectorId) {
+            getStatus(this.connectorId).then((response) => {
               if (response.data) {
                 console.log(response.data)
                 this.connector = response.data.connector
@@ -231,6 +232,14 @@
           }
         },
         handleRestartWork(row) {
+          const connectorId = this.connectorId
+          this.$modal.confirm('是否确认重启任务' + row.id).then(function() {
+            return restart({ id: connectorId, taskId: row.id});
+          }).then((response) => {
+            console.log(response)
+            this.getList();
+            this.$modal.msgSuccess("重启成功");
+          }).catch(() => {});
         },
         /** 高亮显示 */
         highlightedCode(code, language) {
@@ -242,8 +251,8 @@
           this.$forceUpdate()
         },
         getConnectorConfig() {
-          if (this.connectorName) {
-            getInfo(this.connectorName).then((response) => {
+          if (this.connectorId) {
+            getInfo(this.connectorId).then((response) => {
               if (response.data) {
                 const keyName = "configMap"
                 this.configMap = response.data[keyName]

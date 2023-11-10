@@ -227,6 +227,26 @@ public class KafkaConnectService {
     return statusList;
   }
 
+  public static DbzResponse restartTask(String resourceUrl, String connectorName, int taskId) {
+    RestTemplate restTemplate = new RestTemplate();
+    HttpHeaders headers = new HttpHeaders();
+    HttpEntity<String> request = new HttpEntity<>("", headers);
+    headers.setContentType(MediaType.APPLICATION_JSON);
+    ResponseEntity<String> response
+            = restTemplate.postForEntity(resourceUrl + "/" + connectorName + "/tasks/" + taskId + "/restart", request, String.class);
+    System.out.println("重启返回code: " + response.getStatusCode());
+    System.out.println("重启返回body：" + response.getBody());
+    DbzResponse result = new DbzResponse();
+    result.setCode(response.getStatusCode().toString());
+    result.setMsg(response.getBody());
+    if ("204 NO_CONTENT".equalsIgnoreCase(result.getCode())) {
+      result.setGood(true);
+    } else {
+      result.setGood(false);
+    }
+    return result;
+  }
+
   public static void main(String[] args) {
 //    KafkaConnectService service = new KafkaConnectService();
 //    service.createConnector();
