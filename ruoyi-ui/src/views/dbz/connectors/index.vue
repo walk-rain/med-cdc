@@ -305,8 +305,9 @@
             /** 新增按钮操作 */
             handleAdd() {
                 this.reset();
-                this.open = true;
-                this.title = "添加同步进程";
+                // this.open = true;
+                // this.title = "添加同步进程";
+                this.$router.push("/dbz/connectors-check/create");
             },
             /** 修改按钮操作 */
             handleUpdate(row) {

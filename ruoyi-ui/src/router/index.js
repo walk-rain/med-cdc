@@ -173,6 +173,12 @@ export const dynamicRoutes = [
         component: () => import('@/views/dbz/connectors/config'),
         name: 'Config',
         meta: { title: '详细信息', activeMenu: '/dbz/connectors' }
+      },
+      {
+        path: 'create',
+        component: () => import('@/views/dbz/connectors/create'),
+        name: 'Create',
+        meta: { title: '创建进程', activeMenu: '/dbz/connectors' }
       }
     ]
   },

@@ -138,19 +138,23 @@
 
       </el-tabs>
 
-      <el-button size='mini' style='position: absolute;right:220px;top:5px;'>暂停</el-button>
-      <el-button size='mini' style='position: absolute;right:150px;top:5px;'>恢复</el-button>
-      <el-button size='mini' style='position: absolute;right:80px;top:5px;'>重启</el-button>
-      <el-button size='mini' style='position: absolute;right:10px;top:5px;'>删除</el-button>
+      <el-button v-if="connector.state === 'RUNNING'" size='mini' style='position: absolute;right:150px;top:5px;'
+                 @click="handleStop(connectorId)">停止</el-button>
+      <el-button v-else size='mini' style='position: absolute;right:150px;top:5px;'
+                 @click="handleStart(connectorId)">启动</el-button>
+      <el-button size='mini' style='position: absolute;right:80px;top:5px;' :disabled="connector.state !== 'RUNNING'"
+                 @click="handleRestart(connectorId)">重启</el-button>
+      <el-button size='mini' style='position: absolute;right:10px;top:5px;' type="danger"
+                 @click="handleDelete(connectorId)">删除</el-button>
     </div>
   </div>
 </template>
 
 <script>
-  import {getInfo, getStatus , restart } from "@/api/dbz/config";
+  import {getInfo, getStatus , restartWorker, start, stop, restart, update } from "@/api/dbz/config";
   import hljs from "highlight.js/lib/highlight";
   import "highlight.js/styles/github-gist.css";
-  import {delDept} from "@/api/system/dept";
+
   hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
   // hljs.registerLanguage("json", require("highlight.js/lib/languages/json"));
 
@@ -221,7 +225,16 @@
           this.reSetConfig()
         },
         submitForm() {
-          this.activeName = "first"
+          const connectorId = this.connectorId
+          const configJson = this.form.json
+          this.$modal.confirm('是否确认更新').then(function() {
+            return update({id: connectorId, configJson: configJson});
+          }).then((response) => {
+            this.$modal.msgSuccess("更新成功");
+            this.getList();
+            this.getConnectorConfig();
+            this.activeName = "first"
+          }).catch(() => {});
         },
         addDomain() {
           if (typeof this.newPropertyName  == 'string' && this.newPropertyName.length > 0) {
@@ -234,7 +247,7 @@
         handleRestartWork(row) {
           const connectorId = this.connectorId
           this.$modal.confirm('是否确认重启任务' + row.id).then(function() {
-            return restart({ id: connectorId, taskId: row.id});
+            return restartWorker({ id: connectorId, taskId: row.id});
           }).then((response) => {
             console.log(response)
             this.getList();
@@ -273,6 +286,33 @@
         reSetConfig() {
           this.form.json = this.configJson
           this.form.properties = JSON.parse(this.form.json)
+        },
+        handleStop(id) {
+          this.$modal.confirm('是否确认停止').then(function() {
+            return stop(id);
+          }).then((response) => {
+            this.getList();
+            this.$modal.msgSuccess("停止成功");
+          }).catch(() => {});
+        },
+        handleStart(id) {
+          this.$modal.confirm('是否确认启动').then(function() {
+            return start(id);
+          }).then((response) => {
+            this.getList();
+            this.$modal.msgSuccess("启动成功");
+          }).catch(() => {});
+        },
+        handleRestart(id) {
+          this.$modal.confirm('是否确认重启').then(function() {
+            return restart(id);
+          }).then((response) => {
+            this.getList();
+            this.$modal.msgSuccess("重启成功");
+          }).catch(() => {});
+        },
+        handleDelete(id) {
+
         }
       }
   }

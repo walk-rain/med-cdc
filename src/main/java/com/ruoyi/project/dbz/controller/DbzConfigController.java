@@ -29,10 +29,38 @@ public class DbzConfigController extends BaseController {
   }
 
   @PreAuthorize("@ss.hasPermi('dbz:config:query')")
-  @GetMapping(value = "/restart")
+  @GetMapping(value = "/restartWorker")
   public AjaxResult restartTask(@RequestParam("id") Long connectorId, @RequestParam("taskId") int taskId)
   {
     System.out.println("restart: " + connectorId + " " + taskId);
-    return success(dbzConfigService.restartTask(connectorId, taskId));
+    return success(dbzConfigService.restartWorker(connectorId, taskId));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:config:query')")
+  @GetMapping(value = "/start/{id}")
+  public AjaxResult start(@PathVariable("id") Long connectorId)
+  {
+    return success(dbzConfigService.start(connectorId));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:config:query')")
+  @GetMapping(value = "/stop/{id}")
+  public AjaxResult stop(@PathVariable("id") Long connectorId)
+  {
+    return success(dbzConfigService.stop(connectorId));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:config:query')")
+  @GetMapping(value = "/restart/{id}")
+  public AjaxResult restart(@PathVariable("id") Long connectorId)
+  {
+    return success(dbzConfigService.restart(connectorId));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:config:query')")
+  @GetMapping(value = "/update")
+  public AjaxResult update(@RequestParam("id") Long connectorId, @RequestParam("configJson") String configJson)
+  {
+    return success(dbzConfigService.updateConfig(connectorId, configJson));
   }
 }

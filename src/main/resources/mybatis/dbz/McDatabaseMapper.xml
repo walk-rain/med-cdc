@@ -6,6 +6,7 @@
 
     <resultMap type="McDatabase" id="McDatabaseResult">
         <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
         <result property="systemId"    column="system_id"    />
         <result property="dbType"    column="db_type"    />
         <result property="ipAddr"    column="ip_addr"    />
@@ -30,7 +31,7 @@
     </resultMap>
 
     <sql id="selectMcDatabaseVo">
-        select d.id, d.system_id, d.db_type, d.ip_addr, d.db_port, d.jdbc_url, d.jdbc_driver, d.username, d.password,
+        select d.id, d.name, d.system_id, d.db_type, d.ip_addr, d.db_port, d.jdbc_url, d.jdbc_driver, d.username, d.password,
                d.create_by, d.create_time, d.update_by, d.update_time,
                s.system_code, s.system_name, s.launch_date, s.manufacturer
         from mc_database d
@@ -40,6 +41,7 @@
     <select id="selectMcDatabaseList" parameterType="McDatabase" resultMap="McDatabaseResult">
         <include refid="selectMcDatabaseVo"/>
         <where>
+            <if test="name != null  and name != ''"> and `name` like concat('%', #{name}, '%')</if>
             <if test="systemId != null "> and system_id = #{systemId}</if>
             <if test="dbType != null  and dbType != ''"> and db_type = #{dbType}</if>
             <if test="ipAddr != null  and ipAddr != ''"> and ip_addr = #{ipAddr}</if>
@@ -59,6 +61,7 @@
     <insert id="insertMcDatabase" parameterType="McDatabase" useGeneratedKeys="true" keyProperty="id">
         insert into mc_database
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">`name`,</if>
             <if test="systemId != null">system_id,</if>
             <if test="dbType != null and dbType != ''">db_type,</if>
             <if test="ipAddr != null and ipAddr != ''">ip_addr,</if>
@@ -73,6 +76,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
             <if test="systemId != null">#{systemId},</if>
             <if test="dbType != null and dbType != ''">#{dbType},</if>
             <if test="ipAddr != null and ipAddr != ''">#{ipAddr},</if>
@@ -91,6 +95,7 @@
     <update id="updateMcDatabase" parameterType="McDatabase">
         update mc_database
         <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null">`name` = #{name},</if>
             <if test="systemId != null">system_id = #{systemId},</if>
             <if test="dbType != null and dbType != ''">db_type = #{dbType},</if>
             <if test="ipAddr != null and ipAddr != ''">ip_addr = #{ipAddr},</if>

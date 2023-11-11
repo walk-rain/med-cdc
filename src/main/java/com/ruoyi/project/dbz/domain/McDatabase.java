@@ -18,6 +18,9 @@ public class McDatabase extends BaseEntity
     /** 主键 */
     private Long id;
 
+    @Excel(name = "名称")
+    private String name;
+
     /** 系统id */
     @Excel(name = "系统id")
     private Long systemId;
@@ -140,6 +143,14 @@ public class McDatabase extends BaseEntity
     public String getPassword()
     {
         return password;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     @Override

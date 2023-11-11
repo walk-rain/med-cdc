@@ -16,9 +16,38 @@ export function getStatus(name) {
   })
 }
 
-export function restart(query) {
+export function restartWorker(query) {
   return request({
-    url: '/dbz/config/restart',
+    url: '/dbz/config/restartWorker',
+    method: 'get',
+    params: query
+  })
+}
+
+export function start(id) {
+  return request({
+    url: '/dbz/config/start/' + id,
+    method: 'get'
+  })
+}
+
+export function stop(id) {
+  return request({
+    url: '/dbz/config/stop/' + id,
+    method: 'get'
+  })
+}
+
+export function restart(id) {
+  return request({
+    url: '/dbz/config/restart/' + id,
+    method: 'get'
+  })
+}
+
+export function update(query) {
+  return request({
+    url: '/dbz/config/update',
     method: 'get',
     params: query
   })

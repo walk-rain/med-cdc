@@ -1,6 +1,14 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="名称" prop="name">
+        <el-input
+          v-model="queryParams.name"
+          placeholder="请输入名称"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="所属系统" prop="systemId">
         <el-select
           v-model="queryParams.systemId"
@@ -79,7 +87,8 @@
     <el-table v-loading="loading" :data="databaseList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="主键" align="center" prop="id" v-if="false"/>
-      <el-table-column label="系统名称" align="center" prop="system.systemName" />
+      <el-table-column label="名称" align="center" prop="name"/>
+      <el-table-column label="所属系统" align="center" prop="system.systemName" />
       <el-table-column label="数据库类型" align="center" prop="dbType" />
       <el-table-column label="ip地址" align="center" prop="ipAddr" />
       <el-table-column label="端口号" align="center" prop="dbPort" />
@@ -125,6 +134,9 @@
     <!-- 添加或修改数据库连接信息对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="700px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-form-item label="名称" prop="name">
+          <el-input v-model="form.name" placeholder="请输入名称" />
+        </el-form-item>
         <el-form-item label="所属系统">
           <el-select v-model="form.systemId" placeholder="请选择系统">
             <el-option
@@ -239,6 +251,9 @@ export default {
       form: {},
       // 表单校验
       rules: {
+        name: [
+          { required: true, message: "名称不能为空", trigger: "blur" }
+        ],
         dbType: [
           { required: true, message: "数据库类型不能为空", trigger: "change" }
         ],

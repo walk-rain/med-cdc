@@ -3,10 +3,7 @@ package com.ruoyi.project.dbz.service;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.project.dbz.domain.*;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 
@@ -227,23 +224,83 @@ public class KafkaConnectService {
     return statusList;
   }
 
-  public static DbzResponse restartTask(String resourceUrl, String connectorName, int taskId) {
+  public static DbzResponse restartWorker(String resourceUrl, String connectorName, int taskId) {
     RestTemplate restTemplate = new RestTemplate();
     HttpHeaders headers = new HttpHeaders();
     HttpEntity<String> request = new HttpEntity<>("", headers);
     headers.setContentType(MediaType.APPLICATION_JSON);
     ResponseEntity<String> response
             = restTemplate.postForEntity(resourceUrl + "/" + connectorName + "/tasks/" + taskId + "/restart", request, String.class);
+    System.out.println("重启worker返回code: " + response.getStatusCode());
+    System.out.println("重启worker返回body：" + response.getBody());
+    DbzResponse result = new DbzResponse();
+    result.setCode(response.getStatusCode().toString());
+    result.setMsg(response.getBody());
+    result.setGood("204 NO_CONTENT".equalsIgnoreCase(result.getCode()));
+    return result;
+  }
+
+  public static DbzResponse start(String resourceUrl, String connectorName) {
+    RestTemplate restTemplate = new RestTemplate();
+    ResponseEntity<String> resultEntity = restTemplate.exchange(resourceUrl + "/" + connectorName + "/resume",
+            HttpMethod.PUT, null, String.class);
+    //202 ACCEPTED
+    System.out.println("启动返回code: " + resultEntity.getStatusCode());
+    System.out.println("启动返回body：" + resultEntity.getBody());
+    DbzResponse result = new DbzResponse();
+    result.setCode(resultEntity.getStatusCode().toString());
+    result.setMsg(resultEntity.getBody());
+    result.setGood("202 ACCEPTED".equalsIgnoreCase(result.getCode()));
+    return result;
+  }
+
+  public static DbzResponse stop(String resourceUrl, String connectorName) {
+    RestTemplate restTemplate = new RestTemplate();
+    ResponseEntity<String> resultEntity = restTemplate.exchange(resourceUrl + "/" + connectorName + "/stop",
+            HttpMethod.PUT, null, String.class);
+    //204 NO_CONTENT
+    System.out.println(resultEntity.getStatusCode());
+    System.out.println(resultEntity.getBody());
+    System.out.println("停止返回code: " + resultEntity.getStatusCode());
+    System.out.println("停止返回body：" + resultEntity.getBody());
+    DbzResponse result = new DbzResponse();
+    result.setCode(resultEntity.getStatusCode().toString());
+    result.setMsg(resultEntity.getBody());
+    result.setGood("204 NO_CONTENT".equalsIgnoreCase(result.getCode()));
+    return result;
+  }
+
+  public static DbzResponse restart(String resourceUrl, String connectorName) {
+    //restart?includeTasks=true&onlyFailed=false
+    RestTemplate restTemplate = new RestTemplate();
+    HttpHeaders headers = new HttpHeaders();
+    HttpEntity<String> request = new HttpEntity<>("", headers);
+    headers.setContentType(MediaType.APPLICATION_JSON);
+    ResponseEntity<String> response
+            = restTemplate.postForEntity(resourceUrl + "/" + connectorName +
+            "/restart?includeTasks=true&onlyFailed=false", request, String.class);
     System.out.println("重启返回code: " + response.getStatusCode());
     System.out.println("重启返回body：" + response.getBody());
     DbzResponse result = new DbzResponse();
     result.setCode(response.getStatusCode().toString());
     result.setMsg(response.getBody());
-    if ("204 NO_CONTENT".equalsIgnoreCase(result.getCode())) {
-      result.setGood(true);
-    } else {
-      result.setGood(false);
-    }
+    result.setGood("202 ACCEPTED".equalsIgnoreCase(result.getCode()));
+    return result;
+  }
+
+  public static DbzResponse updateConfig(String resourceUrl, String connectorName, String configJson) {
+    RestTemplate restTemplate = new RestTemplate();
+    HttpHeaders headers = new HttpHeaders();
+    headers.setContentType(MediaType.APPLICATION_JSON);
+    HttpEntity<String> request = new HttpEntity<>(configJson, headers);
+    ResponseEntity<String> response = restTemplate.exchange(resourceUrl + "/" + connectorName + "/config",
+            HttpMethod.PUT, request, String.class);
+    System.out.println("更新配置返回code: " + response.getStatusCode());
+    System.out.println("更新配置返回body：" + response.getBody());
+    DbzResponse result = new DbzResponse();
+    result.setCode(response.getStatusCode().toString());
+    result.setMsg(response.getBody());
+    result.setGood("200 OK".equalsIgnoreCase(result.getCode()));
     return result;
   }
 
@@ -252,6 +309,8 @@ public class KafkaConnectService {
 //    service.createConnector();
 //    service.listConnectors();
 //    service.getConnectorStatus("source_mysql_test1");
-    listConnectors("192.168.230.128","8083");
+//    listConnectors("192.168.230.128","8083");
+
+    start("http://192.168.230.128:8083/connectors", "sink_argodb_test1");
   }
 }

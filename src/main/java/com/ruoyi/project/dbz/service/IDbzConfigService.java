@@ -10,5 +10,15 @@ public interface IDbzConfigService {
 
   public DbzStatusBO getStatus(Long connectorId);
 
-  public DbzResponse restartTask(Long connectorId, int taskId);
+  public DbzResponse restartWorker(Long connectorId, int taskId);
+
+  public DbzResponse start(Long connectorId);
+
+  public DbzResponse stop(Long connectorId);
+
+  public DbzResponse restart(Long connectorId);
+
+  public DbzResponse delete(Long connectorId);
+
+  public DbzResponse updateConfig(Long connectorId, String configJson);
 }

@@ -57,13 +57,62 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
   }
 
   @Override
-  public DbzResponse restartTask(Long connectorId, int taskId) {
+  public DbzResponse restartWorker(Long connectorId, int taskId) {
     DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
     if (connector == null) return null;
     Long clusterId = connector.getClusterId();
     DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
     if (dbzCluster == null) return null;
     String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
-    return KafkaConnectService.restartTask(resourceUrl, connector.getName(), taskId);
+    return KafkaConnectService.restartWorker(resourceUrl, connector.getName(), taskId);
+  }
+
+  @Override
+  public DbzResponse start(Long connectorId) {
+    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
+    if (connector == null) return null;
+    Long clusterId = connector.getClusterId();
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
+    if (dbzCluster == null) return null;
+    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
+    return KafkaConnectService.start(resourceUrl, connector.getName());
+  }
+
+  @Override
+  public DbzResponse stop(Long connectorId) {
+    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
+    if (connector == null) return null;
+    Long clusterId = connector.getClusterId();
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
+    if (dbzCluster == null) return null;
+    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
+    return KafkaConnectService.stop(resourceUrl, connector.getName());
+  }
+
+  @Override
+  public DbzResponse restart(Long connectorId) {
+    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
+    if (connector == null) return null;
+    Long clusterId = connector.getClusterId();
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
+    if (dbzCluster == null) return null;
+    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
+    return KafkaConnectService.restart(resourceUrl, connector.getName());
+  }
+
+  @Override
+  public DbzResponse delete(Long connectorId) {
+    return null;
+  }
+
+  @Override
+  public DbzResponse updateConfig(Long connectorId, String configJson) {
+    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
+    if (connector == null) return null;
+    Long clusterId = connector.getClusterId();
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
+    if (dbzCluster == null) return null;
+    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
+    return KafkaConnectService.updateConfig(resourceUrl, connector.getName(), configJson);
   }
 }
