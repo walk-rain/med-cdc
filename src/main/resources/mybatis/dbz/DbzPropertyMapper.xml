@@ -12,6 +12,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="valueType"    column="value_type"    />
         <result property="defaultValue"    column="default_value"    />
         <result property="description"    column="description"    />
+        <result property="isRequired"    column="is_required"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -19,7 +20,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectDbzPropertyVo">
-        select id, pid, `key`, class, value_type, default_value, description, create_by, create_time, update_by, update_time from dbz_property
+        select id, pid, `key`, class, value_type, default_value, description, is_required, create_by, create_time, update_by, update_time from dbz_property
     </sql>
 
     <select id="selectDbzPropertyList" parameterType="DbzProperty" resultMap="DbzPropertyResult">
@@ -31,6 +32,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="valueType != null  and valueType != ''"> and value_type = #{valueType}</if>
             <if test="defaultValue != null  and defaultValue != ''"> and default_value = #{defaultValue}</if>
             <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="isRequired != null  and isRequired != ''"> and is_required = #{isRequired}</if>
         </where>
     </select>
     
@@ -48,6 +50,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="valueType != null">value_type,</if>
             <if test="defaultValue != null">default_value,</if>
             <if test="description != null">description,</if>
+            <if test="isRequired != null">is_required,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -60,6 +63,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="valueType != null">#{valueType},</if>
             <if test="defaultValue != null">#{defaultValue},</if>
             <if test="description != null">#{description},</if>
+            <if test="isRequired != null">#{isRequired},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -76,6 +80,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="valueType != null">value_type = #{valueType},</if>
             <if test="defaultValue != null">default_value = #{defaultValue},</if>
             <if test="description != null">description = #{description},</if>
+            <if test="isRequired != null">is_required = #{isRequired},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>

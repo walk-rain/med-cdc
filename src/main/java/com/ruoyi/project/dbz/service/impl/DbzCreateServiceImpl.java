@@ -1,0 +1,72 @@
+package com.ruoyi.project.dbz.service.impl;
+
+import com.ruoyi.project.dbz.domain.*;
+import com.ruoyi.project.dbz.mapper.DbzPluginMapper;
+import com.ruoyi.project.dbz.mapper.DbzPropertyMapper;
+import com.ruoyi.project.dbz.mapper.McDatabaseMapper;
+import com.ruoyi.project.dbz.service.IDbzCreateService;
+import com.ruoyi.project.dbz.v1.DatabaseDialect;
+import com.ruoyi.project.dbz.v1.MySqlDatabaseDialect;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class DbzCreateServiceImpl implements IDbzCreateService {
+    protected final Logger logger = LoggerFactory.getLogger(this.getClass());
+    @Autowired
+    private McDatabaseMapper mcDatabaseMapper;
+    @Autowired
+    private DbzPropertyMapper dbzPropertyMapper;
+    @Override
+    public List<DbTables> listAllTables(Long dbId) {
+        McDatabase mcDatabase = mcDatabaseMapper.selectMcDatabaseById(dbId);
+        List<DbTables> list = new ArrayList<>();
+        try {
+            Class.forName(mcDatabase.getJdbcDriver());
+            int d = 0, t = 100;
+            try(Connection conn = DriverManager.getConnection(mcDatabase.getJdbcUrl(),
+                    mcDatabase.getUsername(), mcDatabase.getPassword())) {
+                DatabaseDialect dialect = new MySqlDatabaseDialect();
+                List<String> databaseList = dialect.getDatabaseList(conn);
+                for (String database : databaseList) {
+                    DbTables dbTables = new DbTables(d++, database);
+                    List<String> tableList = dialect.getTableList(conn, database);
+                    for (String table : tableList) {
+                        dbTables.addTable(new DbTables(t++, table));
+                    }
+                    list.add(dbTables);
+                }
+            } catch (SQLException e) {
+                logger.error("Error Message: ", e);
+            }
+        } catch (ClassNotFoundException e) {
+            logger.error("Error Message: ", e);
+        }
+        return list;
+    }
+
+    @Override
+    public DbzCreateResponse listProperties(DbzCreateRequest request) {
+        DbzCreateResponse response = new DbzCreateResponse();
+        if (request.getPluginId() != null) {
+            List<DbzProperty> properties = dbzPropertyMapper.getDbzPropertyByPid(request.getPluginId());
+            for (DbzProperty prop : properties) {
+                if (prop.getIsRequired() == 1) {
+                    response.addProperty(prop.getKey(), prop.getDefaultValue());
+                    response.setRequired(prop.getKey(), true);
+                } else {
+                    response.addOthers(prop.getKey(), prop.getDefaultValue());
+                }
+            }
+        }
+        return response;
+    }
+}

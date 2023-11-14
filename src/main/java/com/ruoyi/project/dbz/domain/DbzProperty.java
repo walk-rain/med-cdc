@@ -42,6 +42,18 @@ public class DbzProperty extends BaseEntity
     @Excel(name = "说明")
     private String description;
 
+    /** 是否必填 */
+    @Excel(name = "是否必填")
+    private int isRequired;
+
+    public int getIsRequired() {
+        return isRequired;
+    }
+
+    public void setIsRequired(int isRequired) {
+        this.isRequired = isRequired;
+    }
+
     public void setId(Long id)
     {
         this.id = id;

@@ -1,14 +1,6 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="插件id" prop="pid">
-        <el-input
-          v-model="queryParams.connector"
-          placeholder="请输入插件id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="配置名称" prop="key">
         <el-input
           v-model="queryParams.key"
@@ -21,22 +13,6 @@
         <el-input
           v-model="queryParams.class"
           placeholder="请输入配置分类"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="默认值" prop="defaultValue">
-        <el-input
-          v-model="queryParams.defaultValue"
-          placeholder="请输入默认值"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="说明" prop="description">
-        <el-input
-          v-model="queryParams.description"
-          placeholder="请输入说明"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -95,13 +71,14 @@
 
     <el-table v-loading="loading" :data="propertyList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="类型" align="center" prop="pid" />
+      <el-table-column label="id" align="center" prop="id" v-if="false" />
+      <el-table-column label="插件id" align="center" prop="pid" v-if="false" />
       <el-table-column label="配置名称" align="center" prop="key" />
       <el-table-column label="配置分类" align="center" prop="configClass" />
+      <el-table-column label="是否必填" align="center" prop="isRequired" />
       <el-table-column label="值类型" align="center" prop="valueType" />
       <el-table-column label="默认值" align="center" prop="defaultValue" />
-      <el-table-column label="说明" align="center" prop="description" />
+      <el-table-column label="说明" align="center" prop="description" :show-overflow-tooltip="true"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -133,20 +110,20 @@
     <!-- 添加或修改同步配置对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="插件id" prop="pid">
-          <el-input v-model="form.pid" placeholder="请输入插件id" />
-        </el-form-item>
         <el-form-item label="配置名称" prop="key">
           <el-input v-model="form.key" placeholder="请输入配置名称" />
         </el-form-item>
         <el-form-item label="配置分类" prop="class">
           <el-input v-model="form.class" placeholder="请输入配置分类" />
         </el-form-item>
+        <el-form-item label="是否必填" prop="description">
+          <el-input v-model="form.isRequired" placeholder="请输入说明" />
+        </el-form-item>
         <el-form-item label="默认值" prop="defaultValue">
           <el-input v-model="form.defaultValue" placeholder="请输入默认值" />
         </el-form-item>
         <el-form-item label="说明" prop="description">
-          <el-input v-model="form.description" placeholder="请输入说明" />
+          <el-input type="textarea" v-model="form.description"></el-input>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -265,6 +242,7 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
+      this.form.pid = this.queryParams.pid
       this.open = true;
       this.title = "添加同步配置";
     },

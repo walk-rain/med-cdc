@@ -7,7 +7,7 @@
     </el-steps>
 
     <el-form ref="form" label-position="right" :model="form" :rules="rules"
-             size="small" label-width="100px" style="margin-top: 25px">
+             size="small" :label-width="getLabelWidth()" style="margin-top: 25px">
       <div v-show="step == 0">
         <el-row>
           <el-col :span="12">
@@ -33,7 +33,8 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="数据源" prop="datasource">
-              <el-select v-model="form.datasource" placeholder="请选择插件" clearable>
+              <el-select v-model="form.datasource" placeholder="请选择插件" clearable
+                         @change="handleDatasourceChange">
                 <el-option
                   v-for="item in databaseList"
                   :key="item.id"
@@ -50,8 +51,13 @@
               <el-checkbox v-model="itemExpand" @change="handleCheckedTreeExpand($event)">展开/折叠</el-checkbox>
               <el-checkbox v-model="itemNodeAll" @change="handleCheckedTreeNodeAll($event)">全选/全不选</el-checkbox>
               <el-checkbox v-model="form.checkStrictly" @change="handleCheckedTreeConnect($event)">父子联动</el-checkbox>
+              <el-input
+                placeholder="输入关键字进行过滤"
+                v-model="filterText">
+              </el-input>
               <el-tree
                 class="tree-border"
+                max-height="300px"
                 :data="itemOptions"
                 show-checkbox
                 ref="item"
@@ -59,18 +65,71 @@
                 :check-strictly="!form.checkStrictly"
                 empty-text="加载中，请稍候"
                 :props="defaultProps"
+                @node-click="handleNodeClick"
+                :filter-node-method="filterNode"
               ></el-tree>
             </el-form-item>
           </el-col>
         </el-row>
       </div>
+
+      <div v-show="step == 1">
+        <el-form-item v-for="(value, key) in form.properties" prop="properties"
+                      :key="key" :label="key" :required="form.isRequiredMap[key]">
+<!--          :rules="[{ required: true, message: '名称不能为空', trigger: 'blur' }]"-->
+          <el-row :gutter="10">
+            <el-col :span="12">
+              <el-input clearable v-model="form.properties[key]"/>
+            </el-col>
+            <el-col :span="4">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDeleteProperty(key)"
+              >删除</el-button>
+            </el-col>
+          </el-row>
+        </el-form-item>
+
+        <el-form-item>
+          <el-row>
+            <el-col :span="2">
+              <el-button @click="addDomain">新增属性</el-button>
+            </el-col>
+            <el-col :span="10">
+              <el-select v-model="form.newPropertyName"
+                         placeholder="请选择或输入要新增的属性名"
+                         clearable
+                         filterable
+                         allow-create>
+                <el-option
+                  v-for="(value, key) in form.others"
+                  :key="key"
+                  :label="key"
+                  :value="key"
+                />
+              </el-select>
+            </el-col>
+          </el-row>
+        </el-form-item>
+      </div>
+
     </el-form>
+    <div slot="footer" class="dialog-footer">
+
+      <el-button v-if="step >= 1" @click="prev">上一步</el-button>
+      <el-button v-if="step < 2" @click="next">下一步</el-button>
+      <el-button v-else type="primary" @click="submit">确 定</el-button>
+      <el-button @click="cancel">取 消</el-button>
+    </div>
   </div>
 </template>
 
 <script>
 import { listPlugin } from "@/api/dbz/plugin";
 import { listDatabase } from "@/api/dbz/mcdatabase";
+import { listAllTables , listProperties } from "@/api/dbz/create"
 
 export default {
   name: "Create",
@@ -87,10 +146,15 @@ export default {
       // 表单参数
       form: {
         name: "",
-        checkStrictly: true
+        checkStrictly: true,
+        properties: {},
+        others: new Map(),
+        newPropertyName: "",
+        isRequiredMap: ""
       },
+      filterText: '',
       defaultProps: {
-        children: "children",
+        children: "tables",
         label: "label"
       },
       // 表单校验
@@ -104,14 +168,24 @@ export default {
         datasource: [
           { required: true, message: "数据源不能为空", trigger: "change" }
         ],
+      },
+      queryParams: {
+        name: "",
+        pluginId: "",
+        datasourceId: "",
+        databases: [],
+        tables: []
       }
     }
   },
   created() {
     this.getPlugins();
     this.getDatabases();
-    this.itemOptions = [{ id: 1, label: 'db1', children: [{id: 10, label: 'table1'},{id:11, label: 'table2'}]},
-      { id: 2, label: 'db2', children: [{id: 12, label: 'table3'},{id:13, label: 'table4'}]}]
+  },
+  watch: {
+    filterText(val) {
+      this.$refs.item.filter(val);
+    }
   },
   methods: {
     getPlugins() {
@@ -123,6 +197,25 @@ export default {
       listDatabase().then(response => {
         this.databaseList = response.rows;
       });
+    },
+    getLabelWidth() {
+      if (this.step === 1) {
+        return "300px";
+      } else {
+        return "100px";
+      }
+    },
+    filterNode(value, data) {
+      if (!value) return true;
+      return data.label.indexOf(value) !== -1;
+    },
+    handleDatasourceChange() {
+      if (this.form.datasource) {
+        listAllTables(this.form.datasource).then(response => {
+          console.log(response)
+          this.itemOptions = response.data
+        });
+      }
     },
     // 树权限（展开/折叠）
     handleCheckedTreeExpand(value) {
@@ -139,6 +232,99 @@ export default {
     handleCheckedTreeConnect(value) {
       this.item.checkStrictly = value ? true: false;
     },
+    // 所有节点数据
+    getAllCheckedKeys() {
+      // 目前被选中的节点
+      // let checkedKeys = this.$refs.item.getCheckedKeys();
+      let nodes = this.$refs.item.getCheckedNodes();
+      nodes.forEach(value => {
+        // console.log(value.isLeaf)
+        let self = this.$refs.item.getNode(value.id);
+        // console.log(self.parent)
+        if (self.parent && self.parent.label) {
+          // console.log(self.parent.label + "." + self.label)
+          this.queryParams.tables.push(self.parent.label + "." + self.label)
+        } else {
+          this.queryParams.databases.push(self.label)
+        }
+        //
+      })
+
+      // 半选中的节点
+      // let halfCheckedKeys = this.$refs.item.getHalfCheckedKeys();
+      // console.log(halfCheckedKeys)
+      // checkedKeys.unshift.apply(checkedKeys, halfCheckedKeys);
+      // console.log(checkedKeys)
+      // console.log(halfCheckedKeys.concat(checkedKeys))
+      let halfCheckedNodes = this.$refs.item.getHalfCheckedNodes();
+      halfCheckedNodes.forEach(value => {
+        let self = this.$refs.item.getNode(value.id);
+        if (self.parent && self.parent.label) {
+        } else {
+          this.queryParams.databases.push(self.label)
+        }
+      })
+    },
+    // 点击节点的时候触发事件
+    handleNodeClick(nodes, node, self) {
+      console.log(node)
+      console.log(node.parent)
+      // 如果不是根节点
+      if (node.parent) {
+        console.log(node.parent)
+      }
+    },
+    submit() {
+      // this.getAllCheckedKeys();
+    },
+    cancel() {
+
+    },
+    next() {
+      if (this.step === 0) {
+        this.getProperties();
+      }
+      if (this.step++ > 2) this.step = 0;
+    },
+    prev() {
+      this.step--;
+    },
+    handleDeleteProperty(key) {
+      delete this.form.properties[key]
+      this.$forceUpdate()
+    },
+    addDomain() {
+      if (typeof this.form.newPropertyName  == 'string' && this.form.newPropertyName.length > 0) {
+        this.$set(this.form.properties, this.form.newPropertyName, "")
+        this.$forceUpdate()
+        console.log(this.form.properties)
+      }
+    },
+    resetQueryParam() {
+      this.queryParams = {
+        name: "",
+        pluginId: "",
+        datasourceId: "",
+        databases: [],
+        tables: []
+      }
+    },
+    getProperties() {
+      this.resetQueryParam()
+      this.queryParams.name = this.form.name;
+      this.queryParams.pluginId = this.form.plugin;
+      this.queryParams.datasourceId = this.form.datasource;
+      this.getAllCheckedKeys();
+      console.log(this.queryParams);
+      listProperties(this.queryParams).then(response => {
+        const map = response.data.propertyMap;
+        for(const key in map) {
+          this.$set(this.form.properties, key, map[key])
+        }
+        this.form.others = response.data.othersMap;
+        this.form.isRequiredMap = response.data.isRequiredMap
+      });
+    }
   }
 }
 </script>

@@ -113,7 +113,11 @@
       <el-table-column label="集群id" align="center" prop="clusterId" v-if="false"/>
       <el-table-column label="名称" align="center" prop="name" />
       <el-table-column label="所属系统" align="center" prop="systemName" />
-      <el-table-column label="运行状态" align="center" prop="state" />
+      <el-table-column label="运行状态" align="center" prop="state">
+        <template slot-scope="scope">
+          <el-tag size="small" :type="scope.row.state === 'RUNNING' ? 'success' : 'danger'">{{scope.row.state}}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="同步类型" align="center" prop="type" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">

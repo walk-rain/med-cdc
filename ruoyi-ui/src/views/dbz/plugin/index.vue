@@ -9,22 +9,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="类名称" prop="className">
-        <el-input
-          v-model="queryParams.className"
-          placeholder="请输入类名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="配置名称" prop="key">
-        <el-input
-          v-model="queryParams.key"
-          placeholder="请输入配置名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -79,9 +63,13 @@
 
     <el-table v-loading="loading" :data="pluginList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="id" align="center" prop="id" />
+      <el-table-column label="id" align="center" prop="id" v-if="false" />
       <el-table-column label="名称" align="center" prop="name" />
-      <el-table-column label="同步类型" align="center" prop="type" />
+      <el-table-column label="类型" align="center" prop="type" >
+        <template slot-scope="scope">
+          <el-tag size="small">{{scope.row.type}}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="类名称" align="center" prop="className" />
       <el-table-column label="配置名称" align="center" prop="key" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -129,7 +117,7 @@
           <el-input v-model="form.type" placeholder="请输入同步类型" />
         </el-form-item>
         <el-form-item label="类名称" prop="className">
-          <el-input v-model="form.className" placeholder="请输入类名称" />
+          <el-input type="textarea" v-model="form.className"></el-input>
         </el-form-item>
         <el-form-item label="配置名称" prop="key">
           <el-input v-model="form.key" placeholder="请输入配置名称" />
