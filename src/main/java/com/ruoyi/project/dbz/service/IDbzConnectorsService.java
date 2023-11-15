@@ -19,6 +19,8 @@ public interface IDbzConnectorsService
    */
   public DbzConnectors selectDbzConnectorsById(Long id);
 
+  public DbzConnectors selectDbzConnectorsByName(String name);
+
   /**
    * 查询同步进程列表
    *
@@ -60,6 +62,10 @@ public interface IDbzConnectorsService
    * @return 结果
    */
   public int deleteDbzConnectorsById(Long id);
+
+  public int deleteDbzConnectorsByName(String name);
+
+  public int deleteDbzConnectorsNameExcept(String[] names);
 
   public void getConnectors(Long clusterId);
 }

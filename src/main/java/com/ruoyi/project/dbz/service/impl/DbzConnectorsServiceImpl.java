@@ -1,6 +1,9 @@
 package com.ruoyi.project.dbz.service.impl;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.ruoyi.common.utils.DateUtils;
@@ -41,6 +44,11 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   public DbzConnectors selectDbzConnectorsById(Long id)
   {
     return dbzConnectorsMapper.selectDbzConnectorsById(id);
+  }
+
+  @Override
+  public DbzConnectors selectDbzConnectorsByName(String name) {
+    return dbzConnectorsMapper.selectDbzConnectorsByName(name);
   }
 
   /**
@@ -113,17 +121,37 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   }
 
   @Override
+  public int deleteDbzConnectorsByName(String name) {
+    return dbzConnectorsMapper.deleteDbzConnectorsByName(name);
+  }
+
+  @Override
+  public int deleteDbzConnectorsNameExcept(String[] names) {
+    return dbzConnectorsMapper.deleteDbzConnectorsNameExcept(names);
+  }
+
+  @Override
   public void getConnectors(Long clusterId) {
     DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
     KafkaConnectService service = new KafkaConnectService();
     List<Status> allConnectorStatus = service.getAllConnectorStatus(dbzCluster);
+    Set<String> names = new HashSet<>();
     for (Status status : allConnectorStatus) {
       DbzConnectors dbzConnectors = new DbzConnectors();
       dbzConnectors.setClusterId(clusterId);
       dbzConnectors.setName(status.getConnector().getName());
       dbzConnectors.setState(status.getState());
       dbzConnectors.setType(status.getConnector().getType());
-      insertOrUpdateDbzConnectors(dbzConnectors);
+//      insertOrUpdateDbzConnectors(dbzConnectors);
+      DbzConnectors dbc = selectDbzConnectorsByName(dbzConnectors.getName());
+      if (dbc == null) {
+        insertDbzConnectors(dbzConnectors);
+      } else {
+        dbzConnectors.setId(dbc.getId());
+        updateDbzConnectors(dbzConnectors);
+      }
+      names.add(dbzConnectors.getName());
     }
+    deleteDbzConnectorsNameExcept(names.toArray(new String[0]));
   }
 }

@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.project.dbz.domain.*;
 import org.springframework.http.*;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 
@@ -139,7 +140,10 @@ public class KafkaConnectService {
       task.setTrace(taskJsonObject.getString("trace"));
       taskList.add(task);
     });
-    String state = "RUNNING";
+    String state = connector.getState();
+    if (!taskList.isEmpty()) {
+      state = "RUNNING";
+    }
     for (Task task : taskList) {
       if (!"RUNNING".equalsIgnoreCase(task.getState())) {
         state = task.getState();
@@ -304,6 +308,52 @@ public class KafkaConnectService {
     return result;
   }
 
+  public static DbzResponse createConfig(String resourceUrl, String configJson) {
+    DbzResponse result = new DbzResponse();
+    try {
+      RestTemplate restTemplate = new RestTemplate();
+      HttpHeaders headers = new HttpHeaders();
+      headers.setContentType(MediaType.APPLICATION_JSON);
+      HttpEntity<String> request = new HttpEntity<>(configJson, headers);
+      ResponseEntity<String> response
+              = restTemplate.postForEntity(resourceUrl, request, String.class);
+      System.out.println("新增配置返回code: " + response.getStatusCode());
+      System.out.println("新增配置返回body：" + response.getBody());
+      result.setCode(response.getStatusCode().toString());
+      result.setMsg(response.getBody());
+      result.setGood("201 CREATED".equalsIgnoreCase(result.getCode()));
+    } catch (Exception e) {
+      result.setGood(false);
+      if (e instanceof HttpClientErrorException.BadRequest) {
+        result.setCode(String.valueOf(((HttpClientErrorException.BadRequest) e).getStatusCode()));
+        result.setMsg(((HttpClientErrorException.BadRequest) e).getResponseBodyAsString());
+      }
+    }
+    return result;
+  }
+
+  public static DbzResponse delete(String resourceUrl, String connectorName) {
+    DbzResponse result = new DbzResponse();
+    try {
+      RestTemplate restTemplate = new RestTemplate();
+      ResponseEntity<String> response = restTemplate.exchange(resourceUrl + "/" + connectorName,
+              HttpMethod.DELETE, null, String.class);
+      System.out.println("删除返回code: " + response.getStatusCode());
+      System.out.println("删除返回body：" + response.getBody());
+
+      result.setCode(response.getStatusCode().toString());
+      result.setMsg(response.getBody());
+      result.setGood("204 NO_CONTENT".equalsIgnoreCase(result.getCode()));
+    } catch (Exception e) {
+      result.setGood(false);
+      if (e instanceof HttpClientErrorException.NotFound) {
+        result.setCode(String.valueOf(((HttpClientErrorException.NotFound) e).getStatusCode()));
+        result.setMsg(((HttpClientErrorException.NotFound) e).getResponseBodyAsString());
+      }
+    }
+    return result;
+  }
+
   public static void main(String[] args) {
 //    KafkaConnectService service = new KafkaConnectService();
 //    service.createConnector();
@@ -311,6 +361,6 @@ public class KafkaConnectService {
 //    service.getConnectorStatus("source_mysql_test1");
 //    listConnectors("192.168.230.128","8083");
 
-    start("http://192.168.230.128:8083/connectors", "sink_argodb_test1");
+    delete("http://192.168.230.128:8083/connectors", "test01");
   }
 }

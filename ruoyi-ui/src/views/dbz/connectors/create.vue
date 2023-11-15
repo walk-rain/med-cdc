@@ -19,14 +19,29 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="插件" prop="plugin">
-              <el-select v-model="form.plugin" placeholder="请选择插件" clearable>
+              <el-select v-model="form.plugin" placeholder="请选择插件" clearable
+                         @change="handlePluginChange">
                 <el-option
                   v-for="item in pluginList"
                   :key="item.id"
                   :label="item.name"
                   :value="item.id"
+                  :item="item"
                 ></el-option>
               </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="类型" prop="type">
+              <el-radio-group v-model="form.type" :disabled="!!this.form.plugin">
+                <el-radio
+                  v-for="type in typeList"
+                  :key="type.value"
+                  :label="type.value"
+                >{{type.value}}</el-radio>
+              </el-radio-group>
             </el-form-item>
           </el-col>
         </el-row>
@@ -47,7 +62,7 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="采集范围">
+            <el-form-item label="采集范围" v-if="form.type === 'source'">
               <el-checkbox v-model="itemExpand" @change="handleCheckedTreeExpand($event)">展开/折叠</el-checkbox>
               <el-checkbox v-model="itemNodeAll" @change="handleCheckedTreeNodeAll($event)">全选/全不选</el-checkbox>
               <el-checkbox v-model="form.checkStrictly" @change="handleCheckedTreeConnect($event)">父子联动</el-checkbox>
@@ -75,7 +90,7 @@
 
       <div v-show="step == 1">
         <el-form-item v-for="(value, key) in form.properties" prop="properties"
-                      :key="key" :label="key" :required="form.isRequiredMap[key]">
+                      :key="key" :label="key" :required="form.isRequiredMap && form.isRequiredMap[key]">
 <!--          :rules="[{ required: true, message: '名称不能为空', trigger: 'blur' }]"-->
           <el-row :gutter="10">
             <el-col :span="12">
@@ -115,13 +130,29 @@
         </el-form-item>
       </div>
 
-    </el-form>
-    <div slot="footer" class="dialog-footer">
+      <div v-show="step == 2">
+        <!--              <code class="hljs" v-html="highlightedCode(configJson, 'json')"></code>-->
+        <el-input
+          v-model="form.json"
+          :autosize="{ minRows: 2, maxRows: 50 }"
+          type="textarea"
+          placeholder="Please input"
+        />
+      </div>
 
+    </el-form>
+    <div slot="footer" class="dialog-footer" style="margin-top: 12px;">
       <el-button v-if="step >= 1" @click="prev">上一步</el-button>
-      <el-button v-if="step < 2" @click="next">下一步</el-button>
+      <el-button v-if="step < 2" style="margin-top: 12px;" @click="next">下一步</el-button>
       <el-button v-else type="primary" @click="submit">确 定</el-button>
       <el-button @click="cancel">取 消</el-button>
+    </div>
+    <div v-show="step == 2" v-if="responseBody" style="margin-top: 12px;">
+      <el-input
+        v-model="responseBody"
+        :autosize="{ minRows: 2, maxRows: 50 }"
+        type="textarea"
+      />
     </div>
   </div>
 </template>
@@ -130,27 +161,34 @@
 import { listPlugin } from "@/api/dbz/plugin";
 import { listDatabase } from "@/api/dbz/mcdatabase";
 import { listAllTables , listProperties } from "@/api/dbz/create"
+import {create, update} from "@/api/dbz/config";
 
 export default {
   name: "Create",
   data() {
     return {
       step: 0,
+      clusterId: "",
       // 插件列表
       pluginList: [],
+      // 被选中的插件
+      selectedPlugin: {},
       // 数据源列表
       databaseList:[],
       itemExpand: false,
       itemNodeAll: false,
       itemOptions: [],
+      typeList: [{ value: "source" } , { value: "sink" }],
       // 表单参数
       form: {
         name: "",
+        type: "",
         checkStrictly: true,
         properties: {},
         others: new Map(),
         newPropertyName: "",
-        isRequiredMap: ""
+        isRequiredMap: "",
+        json: ""
       },
       filterText: '',
       defaultProps: {
@@ -175,10 +213,15 @@ export default {
         datasourceId: "",
         databases: [],
         tables: []
-      }
+      },
+      responseBody: null
     }
   },
   created() {
+    const clusterId = this.$route.params && this.$route.params.id;
+    if (clusterId) {
+      this.clusterId = clusterId;
+    }
     this.getPlugins();
     this.getDatabases();
   },
@@ -210,7 +253,7 @@ export default {
       return data.label.indexOf(value) !== -1;
     },
     handleDatasourceChange() {
-      if (this.form.datasource) {
+      if ((this.form.datasource) && (this.form.type === "source")) {
         listAllTables(this.form.datasource).then(response => {
           console.log(response)
           this.itemOptions = response.data
@@ -236,34 +279,36 @@ export default {
     getAllCheckedKeys() {
       // 目前被选中的节点
       // let checkedKeys = this.$refs.item.getCheckedKeys();
-      let nodes = this.$refs.item.getCheckedNodes();
-      nodes.forEach(value => {
-        // console.log(value.isLeaf)
-        let self = this.$refs.item.getNode(value.id);
-        // console.log(self.parent)
-        if (self.parent && self.parent.label) {
-          // console.log(self.parent.label + "." + self.label)
-          this.queryParams.tables.push(self.parent.label + "." + self.label)
-        } else {
-          this.queryParams.databases.push(self.label)
-        }
-        //
-      })
+      if (this.$refs.item) {
+        let nodes = this.$refs.item.getCheckedNodes();
+        nodes.forEach(value => {
+          // console.log(value.isLeaf)
+          let self = this.$refs.item.getNode(value.id);
+          // console.log(self.parent)
+          if (self.parent && self.parent.label) {
+            // console.log(self.parent.label + "." + self.label)
+            this.queryParams.tables.push(self.parent.label + "." + self.label)
+          } else {
+            this.queryParams.databases.push(self.label)
+          }
+          //
+        })
 
-      // 半选中的节点
-      // let halfCheckedKeys = this.$refs.item.getHalfCheckedKeys();
-      // console.log(halfCheckedKeys)
-      // checkedKeys.unshift.apply(checkedKeys, halfCheckedKeys);
-      // console.log(checkedKeys)
-      // console.log(halfCheckedKeys.concat(checkedKeys))
-      let halfCheckedNodes = this.$refs.item.getHalfCheckedNodes();
-      halfCheckedNodes.forEach(value => {
-        let self = this.$refs.item.getNode(value.id);
-        if (self.parent && self.parent.label) {
-        } else {
-          this.queryParams.databases.push(self.label)
-        }
-      })
+        // 半选中的节点
+        // let halfCheckedKeys = this.$refs.item.getHalfCheckedKeys();
+        // console.log(halfCheckedKeys)
+        // checkedKeys.unshift.apply(checkedKeys, halfCheckedKeys);
+        // console.log(checkedKeys)
+        // console.log(halfCheckedKeys.concat(checkedKeys))
+        let halfCheckedNodes = this.$refs.item.getHalfCheckedNodes();
+        halfCheckedNodes.forEach(value => {
+          let self = this.$refs.item.getNode(value.id);
+          if (self.parent && self.parent.label) {
+          } else {
+            this.queryParams.databases.push(self.label)
+          }
+        })
+      }
     },
     // 点击节点的时候触发事件
     handleNodeClick(nodes, node, self) {
@@ -275,18 +320,41 @@ export default {
       }
     },
     submit() {
-      // this.getAllCheckedKeys();
+      this.responseBody = null
+      const clusterId = this.clusterId
+      const configJson = this.form.json
+      this.$modal.confirm('是否确认新增').then(function() {
+        return create({ id: clusterId, configJson: configJson });
+      }).then((response) => {
+        if (response.data.good) {
+          this.$modal.msgSuccess("新增成功");
+          this.$store.dispatch("tagsView/delView", this.$route);
+          this.$router.push("/dbz/cluster-check/connectors/" + this.clusterId);
+        } else {
+          this.$modal.msgError("新增失败：" + response.data.code)
+        }
+        // this.$router.push("/dbz/cluster-check/connectors/" + clusterId);
+        console.log(response)
+        this.responseBody = JSON.stringify(JSON.parse(response.data.msg), null, 4)
+      }).catch(() => {});
     },
     cancel() {
-
+      this.$store.dispatch("tagsView/delView", this.$route);
+      this.$router.push("/dbz/cluster-check/connectors/" + this.clusterId);
     },
     next() {
       if (this.step === 0) {
         this.getProperties();
+      } else if (this.step === 1) {
+        this.form.json = JSON.stringify({ name: this.form.properties.name, config: this.form.properties }, null, 4)
+        this.responseBody = null
       }
       if (this.step++ > 2) this.step = 0;
     },
     prev() {
+      if (this.step === 2) {
+        this.form.properties = JSON.parse(this.form.json).config;
+      }
       this.step--;
     },
     handleDeleteProperty(key) {
@@ -324,6 +392,13 @@ export default {
         this.form.others = response.data.othersMap;
         this.form.isRequiredMap = response.data.isRequiredMap
       });
+    },
+    handlePluginChange(value) {
+      const selectedPlugin = this.pluginList.find(item => item.id === value);
+      if (selectedPlugin) {
+        this.selectedPlugin = selectedPlugin
+        this.form.type = this.selectedPlugin.type
+      }
     }
   }
 }

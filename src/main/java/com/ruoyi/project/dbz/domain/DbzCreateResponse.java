@@ -21,6 +21,13 @@ public class DbzCreateResponse {
         othersMap.put(key, value);
     }
 
+    public void addOthersIfExists(String key, String value) {
+        if (othersMap == null) {
+            othersMap = new HashMap<>();
+        }
+        othersMap.put(key, value);
+    }
+
     public void setRequired(String key, Boolean isRequired) {
         if (isRequiredMap == null) {
             isRequiredMap = new HashMap<>();

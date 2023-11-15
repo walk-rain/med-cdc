@@ -151,7 +151,7 @@
 </template>
 
 <script>
-  import {getInfo, getStatus , restartWorker, start, stop, restart, update } from "@/api/dbz/config";
+  import {getInfo, getStatus , restartWorker, start, stop, restart, update , deleteConfig } from "@/api/dbz/config";
   import hljs from "highlight.js/lib/highlight";
   import "highlight.js/styles/github-gist.css";
 
@@ -162,6 +162,7 @@
       name: "Config",
       data() {
           return {
+              clusterId: null,
               connectorId: null,
               loading: true,
               connector: {},
@@ -185,11 +186,12 @@
           };
       },
       created() {
-          this.connectorId = this.$route.params && this.$route.params.id;
+          this.clusterId = this.$route.params.clusterId;
+          this.connectorId = this.$route.params.connectorId;
           this.getList();
           this.getConnectorConfig();
       },
-      methods: {
+    methods: {
         getList() {
           if (this.connectorId) {
             getStatus(this.connectorId).then((response) => {
@@ -312,7 +314,14 @@
           }).catch(() => {});
         },
         handleDelete(id) {
-
+          this.$modal.confirm('是否确认删除').then(function() {
+            return deleteConfig(id);
+          }).then((response) => {
+            this.$modal.msgSuccess("删除成功");
+            console.log(response)
+            this.$store.dispatch("tagsView/delView", this.$route);
+            this.$router.push("/dbz/cluster-check/connectors/" + this.clusterId);
+          }).catch(() => {});
         }
       }
   }

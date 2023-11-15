@@ -19,6 +19,8 @@ public interface DbzConnectorsMapper
    */
   public DbzConnectors selectDbzConnectorsById(Long id);
 
+  public DbzConnectors selectDbzConnectorsByName(String name);
+
   /**
    * 查询同步进程列表
    *
@@ -52,6 +54,10 @@ public interface DbzConnectorsMapper
    * @return 结果
    */
   public int deleteDbzConnectorsById(Long id);
+
+  public int deleteDbzConnectorsByName(String name);
+
+  public int deleteDbzConnectorsNameExcept(String[] names);
 
   /**
    * 批量删除同步进程

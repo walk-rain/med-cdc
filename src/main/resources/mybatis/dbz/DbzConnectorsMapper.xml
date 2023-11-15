@@ -37,6 +37,11 @@
         where id = #{id}
     </select>
 
+    <select id="selectDbzConnectorsByName" parameterType="String" resultMap="DbzConnectorsResult">
+        <include refid="selectDbzConnectorsVo"/>
+        where name = #{name}
+    </select>
+
     <insert id="insertDbzConnectors" parameterType="DbzConnectors" useGeneratedKeys="true" keyProperty="id">
         insert into dbz_connectors
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -117,10 +122,21 @@
         delete from dbz_connectors where id = #{id}
     </delete>
 
+    <delete id="deleteDbzConnectorsByName" parameterType="String">
+        delete from dbz_connectors where name = #{name}
+    </delete>
+
     <delete id="deleteDbzConnectorsByIds" parameterType="String">
         delete from dbz_connectors where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteDbzConnectorsNameExcept" parameterType="String">
+        delete from dbz_connectors where name not in
+        <foreach item="name" collection="array" open="(" separator="," close=")">
+            #{name}
         </foreach>
     </delete>
 </mapper>

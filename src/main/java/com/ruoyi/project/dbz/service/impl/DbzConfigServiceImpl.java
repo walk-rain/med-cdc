@@ -102,7 +102,13 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
 
   @Override
   public DbzResponse delete(Long connectorId) {
-    return null;
+    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
+    if (connector == null) return null;
+    Long clusterId = connector.getClusterId();
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
+    if (dbzCluster == null) return null;
+    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
+    return KafkaConnectService.delete(resourceUrl, connector.getName());
   }
 
   @Override
@@ -114,5 +120,13 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
     if (dbzCluster == null) return null;
     String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
     return KafkaConnectService.updateConfig(resourceUrl, connector.getName(), configJson);
+  }
+
+  @Override
+  public DbzResponse createConfig(Long clusterId, String configJson) {
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
+    if (dbzCluster == null) return null;
+    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
+    return KafkaConnectService.createConfig(resourceUrl, configJson);
   }
 }

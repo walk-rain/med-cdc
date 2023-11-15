@@ -45,9 +45,24 @@ export function restart(id) {
   })
 }
 
+export function deleteConfig(id) {
+  return request({
+    url: '/dbz/config/delete/' + id,
+    method: 'get'
+  })
+}
+
 export function update(query) {
   return request({
     url: '/dbz/config/update',
+    method: 'get',
+    params: query
+  })
+}
+
+export function create(query) {
+  return request({
+    url: '/dbz/config/create',
     method: 'get',
     params: query
   })

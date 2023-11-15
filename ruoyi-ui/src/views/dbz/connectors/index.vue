@@ -59,12 +59,19 @@
         />
       </el-form-item>
       <el-form-item label="运行状态" prop="state">
-        <el-input
+        <el-select
           v-model="queryParams.state"
-          placeholder="请输入运行状态"
+          placeholder="请选择运行状态"
           clearable
-          @keyup.enter.native="handleQuery"
-        />
+          style="width: 240px"
+        >
+          <el-option
+            v-for="item in stateList"
+            :key="item.code"
+            :label="item.code"
+            :value="item.code"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -175,6 +182,7 @@
         name: "Connectors",
         data() {
             return {
+                clusterId: "",
                 // 遮罩层
                 loading: true,
                 // 选中数组
@@ -214,59 +222,47 @@
                 form: {},
                 // 表单校验
                 rules: {
-                }
+                },
+              stateList: [{code: "RUNNING"},
+                {code: "DEGRADED"},
+                {code: "FAILED"},
+                {code: "PAUSED"},
+                {code: "STOPPED"}]
             };
         },
         created() {
           const clusterId = this.$route.params && this.$route.params.id;
           if (clusterId) {
+            this.clusterId = clusterId;
             this.queryParams.clusterId = clusterId;
-            this.loading = true;
-            listConnectorsByClusterId(clusterId).then(response => {
-              this.connectorsList = response.rows;
-              this.total = response.total;
-              this.loading = false;
-              this.connectorStatistics.totalNum = response.total
-              this.connectorsList.forEach((value)=>{
-                if (value.state === "RUNNING") {
-                  this.connectorStatistics.runningNum ++;
-                } else if (value.state === "DEGRADED") {
-                  this.connectorStatistics.degradedNum ++;
-                } else if (value.state === "FAILED") {
-                  this.connectorStatistics.failedNum ++;
-                } else if (value.state === "PAUSED") {
-                  this.connectorStatistics.pausedNum ++;
-                }
-              })
-            });
-          } else {
-            this.getList();
           }
+          this.getList();
         },
         methods: {
             /** 查询同步进程列表 */
             getList() {
                 this.loading = true;
                 listConnectors(this.queryParams).then(response => {
-                    this.connectorsList = response.rows;
-                    this.total = response.total;
-                    this.loading = false;
-                    this.connectorStatistics.totalNum = response.total
-                    this.connectorStatistics.runningNum = 0;
-                    this.connectorStatistics.degradedNum = 0;
-                    this.connectorStatistics.failedNum = 0;
-                    this.connectorStatistics.pausedNum = 0;
-                    this.connectorsList.forEach((value)=>{
-                        if (value.state === "RUNNING") {
-                            this.connectorStatistics.runningNum ++;
-                        } else if (value.state === "DEGRADED") {
-                            this.connectorStatistics.degradedNum ++;
-                        } else if (value.state === "FAILED") {
-                            this.connectorStatistics.failedNum ++;
-                        } else if (value.state === "PAUSED") {
-                            this.connectorStatistics.pausedNum ++;
-                        }
-                    })
+                  console.log(response)
+                  this.connectorsList = response.rows;
+                  this.total = response.total;
+                  this.loading = false;
+                  this.connectorStatistics.totalNum = response.total
+                  this.connectorStatistics.runningNum = 0;
+                  this.connectorStatistics.degradedNum = 0;
+                  this.connectorStatistics.failedNum = 0;
+                  this.connectorStatistics.pausedNum = 0;
+                  this.connectorsList.forEach((value)=>{
+                      if (value.state === "RUNNING") {
+                          this.connectorStatistics.runningNum ++;
+                      } else if (value.state === "DEGRADED") {
+                          this.connectorStatistics.degradedNum ++;
+                      } else if (value.state === "FAILED") {
+                          this.connectorStatistics.failedNum ++;
+                      } else if (value.state === "PAUSED" || value.state === "STOPPED") {
+                          this.connectorStatistics.pausedNum ++;
+                      }
+                  })
                 });
             },
             // 取消按钮
@@ -278,7 +274,7 @@
             reset() {
                 this.form = {
                     id: null,
-                    clusterId: null,
+                    clusterId: this.clusterId,
                     name: null,
                     systemName: null,
                     state: null,
@@ -311,7 +307,9 @@
                 this.reset();
                 // this.open = true;
                 // this.title = "添加同步进程";
-                this.$router.push("/dbz/connectors-check/create");
+                // this.$router.push("/dbz/connectors-check/create");
+                const clusterId = this.clusterId;
+                this.$router.push("/dbz/connectors-check/create/" + clusterId);
             },
             /** 修改按钮操作 */
             handleUpdate(row) {
@@ -362,8 +360,15 @@
             /** 常看详情 **/
             handleCheck(row) {
                 const connectorId = row.id;
-                console.log(connectorId)
-                this.$router.push("/dbz/connectors-check/config/" + connectorId);
+                const clusterId = this.clusterId
+                this.$router.push({
+                  path: "/dbz/connectors-check/config",
+                  name: 'Config',
+                  params: {
+                    clusterId: clusterId,
+                    connectorId: connectorId
+                  }
+                });
             }
         }
     };

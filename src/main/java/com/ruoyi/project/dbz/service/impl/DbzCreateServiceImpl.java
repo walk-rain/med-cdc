@@ -25,6 +25,8 @@ public class DbzCreateServiceImpl implements IDbzCreateService {
     private McDatabaseMapper mcDatabaseMapper;
     @Autowired
     private DbzPropertyMapper dbzPropertyMapper;
+    @Autowired
+    private DbzPluginMapper dbzPluginMapper;
     @Override
     public List<DbTables> listAllTables(Long dbId) {
         McDatabase mcDatabase = mcDatabaseMapper.selectMcDatabaseById(dbId);
@@ -67,6 +69,32 @@ public class DbzCreateServiceImpl implements IDbzCreateService {
                 }
             }
         }
+        String name = request.getName();
+        if (!name.isEmpty()) {
+            response.addProperty("name", name);
+        }
+        Long datasourceId = request.getDatasourceId();
+        McDatabase mcDatabase = mcDatabaseMapper.selectMcDatabaseById(datasourceId);
+        DbzPlugin dbzPlugin = dbzPluginMapper.selectDbzPluginById(request.getPluginId());
+        String type = "";
+        if (dbzPlugin != null) {
+            type = dbzPlugin.getType();
+            response.addProperty("connector.class", dbzPlugin.getClassName());
+        }
+        if (mcDatabase != null) {
+            if ("source".equalsIgnoreCase(type)) {
+                response.addProperty("database.hostname", mcDatabase.getIpAddr());
+                response.addProperty("database.port", mcDatabase.getDbPort());
+                response.addProperty("database.user", mcDatabase.getUsername());
+                response.addProperty("database.password", mcDatabase.getPassword());
+                response.addProperty("database.include.list", String.join(",", request.getDatabases()));
+                response.addProperty("table.include.list", String.join(",", request.getTables()));
+            } else if ("sink".equalsIgnoreCase(type)) {
+                response.addProperty("connection.url",mcDatabase.getJdbcDriver());
+            }
+
+        }
+        List<String> databases = request.getDatabases();
         return response;
     }
 }

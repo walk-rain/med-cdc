@@ -58,9 +58,23 @@ public class DbzConfigController extends BaseController {
   }
 
   @PreAuthorize("@ss.hasPermi('dbz:config:query')")
+  @GetMapping(value = "/delete/{id}")
+  public AjaxResult delete(@PathVariable("id") Long connectorId)
+  {
+    return success(dbzConfigService.delete(connectorId));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:config:query')")
   @GetMapping(value = "/update")
   public AjaxResult update(@RequestParam("id") Long connectorId, @RequestParam("configJson") String configJson)
   {
     return success(dbzConfigService.updateConfig(connectorId, configJson));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:config:query')")
+  @GetMapping(value = "/create")
+  public AjaxResult create(@RequestParam("id") Long clusterId, @RequestParam("configJson") String configJson)
+  {
+    return success(dbzConfigService.createConfig(clusterId, configJson));
   }
 }
