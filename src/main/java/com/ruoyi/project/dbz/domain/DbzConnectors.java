@@ -26,8 +26,8 @@ public class DbzConnectors extends BaseEntity
   private String name;
 
   /** 所属系统名称 */
-  @Excel(name = "所属系统名称")
-  private String systemName;
+  @Excel(name = "所属系统Id")
+  private Long systemId;
 
   /** 运行状态 */
   @Excel(name = "运行状态")
@@ -64,15 +64,15 @@ public class DbzConnectors extends BaseEntity
   {
     return name;
   }
-  public void setSystemName(String systemName)
-  {
-    this.systemName = systemName;
+
+  public Long getSystemId() {
+    return systemId;
   }
 
-  public String getSystemName()
-  {
-    return systemName;
+  public void setSystemId(Long systemId) {
+    this.systemId = systemId;
   }
+
   public void setState(String state)
   {
     this.state = state;
@@ -98,7 +98,7 @@ public class DbzConnectors extends BaseEntity
             .append("id", getId())
             .append("clusterId", getClusterId())
             .append("name", getName())
-            .append("systemName", getSystemName())
+            .append("systemId", getSystemId())
             .append("state", getState())
             .append("type", getType())
             .append("createBy", getCreateBy())

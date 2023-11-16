@@ -50,13 +50,20 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="所属系统" prop="systemName">
-        <el-input
-          v-model="queryParams.systemName"
-          placeholder="请输入所属系统"
+      <el-form-item label="所属系统" prop="systemId">
+        <el-select
+          v-model="queryParams.systemId"
+          placeholder="请选择所属系统"
           clearable
-          @keyup.enter.native="handleQuery"
-        />
+          style="width: 240px"
+        >
+          <el-option
+            v-for="item in systemList"
+            :key="item.id"
+            :label="item.systemName"
+            :value="item.id"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="运行状态" prop="state">
         <el-select
@@ -119,7 +126,11 @@
       <el-table-column label="id" align="center" prop="id" v-if="false"/>
       <el-table-column label="集群id" align="center" prop="clusterId" v-if="false"/>
       <el-table-column label="名称" align="center" prop="name" />
-      <el-table-column label="所属系统" align="center" prop="systemName" />
+      <el-table-column label="所属系统" align="center" prop="systemId" >
+        <template slot-scope="scope">
+          {{ getSystemName(scope.row.systemId) }}
+        </template>
+      </el-table-column>
       <el-table-column label="运行状态" align="center" prop="state">
         <template slot-scope="scope">
           <el-tag size="small" :type="scope.row.state === 'RUNNING' ? 'success' : 'danger'">{{scope.row.state}}</el-tag>
@@ -160,8 +171,20 @@
         <el-form-item label="名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入名称" />
         </el-form-item>
-        <el-form-item label="所属系统" prop="systemName">
-          <el-input v-model="form.systemName" placeholder="请输入所属系统" />
+        <el-form-item label="所属系统" prop="systemId">
+          <el-select
+            v-model="form.systemId"
+            placeholder="请选择所属系统"
+            clearable
+            style="width: 240px"
+          >
+            <el-option
+              v-for="item in systemList"
+              :key="item.id"
+              :label="item.systemName"
+              :value="item.id"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="运行状态" prop="state">
           <el-input v-model="form.state" placeholder="请输入运行状态" />
@@ -177,6 +200,8 @@
 
 <script>
     import { listConnectors, getConnectors, delConnectors, addConnectors, updateConnectors, listConnectorsByClusterId } from "@/api/dbz/connectors";
+    import { listPlugin } from "@/api/dbz/plugin";
+    import { listSystem } from "@/api/dbz/mcsystem"
 
     export default {
         name: "Connectors",
@@ -185,6 +210,8 @@
                 clusterId: "",
                 // 遮罩层
                 loading: true,
+                // 系统列表
+                systemList: [],
                 // 选中数组
                 ids: [],
                 // 非单个禁用
@@ -214,7 +241,7 @@
                     pageSize: 10,
                     clusterId: null,
                     name: null,
-                    systemName: null,
+                    systemId: null,
                     state: null,
                     type: null,
                 },
@@ -236,9 +263,15 @@
             this.clusterId = clusterId;
             this.queryParams.clusterId = clusterId;
           }
+          this.getSystems();
           this.getList();
         },
         methods: {
+            getSystems() {
+              listSystem().then(response => {
+                this.systemList = response.rows;
+              });
+            },
             /** 查询同步进程列表 */
             getList() {
                 this.loading = true;
@@ -276,7 +309,7 @@
                     id: null,
                     clusterId: this.clusterId,
                     name: null,
-                    systemName: null,
+                    systemId: null,
                     state: null,
                     type: null,
                     createBy: null,
@@ -369,7 +402,11 @@
                     connectorId: connectorId
                   }
                 });
-            }
+            },
+            getSystemName(systemId) {
+              const system = this.systemList.find(sys => sys.id === systemId);
+              return system ? system.systemName : '未知系统';
+            },
         }
     };
 </script>
