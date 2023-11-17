@@ -15,7 +15,8 @@ public class TaskTimeRepository {
     public static List<String> typeList;
     static {
         typeMap = new HashMap<>(); typeList = new ArrayList<>();
-        typeMap.put("dup_task", 0); typeList.add("dup_task");
+//        typeMap.put("dup_task", 0); typeList.add("dup_task");
+        typeMap.put("dup_task_v2", 0); typeList.add("dup_task_v2");
         typeMap.put("table_count", 1); typeList.add("table_count");
         typeMap.put("rule_task", 2); typeList.add("rule_task");
         typeMap.put("rule_after_task", 3); typeList.add("rule_after_task");
@@ -27,7 +28,7 @@ public class TaskTimeRepository {
     }
     public List<TaskTimePerBatch> getTaskTimeByType(String taskMode, String taskType) {
         if (taskType == null || "".equals(taskType)) {
-            taskType = "dup_task";
+            taskType = "dup_task_v2";
         }
 //        Connection conn = getConnection("10.152.160.66", "59923", "ruoyi-demo", "db_admin", "UQ8r=M=50P=C");
         Connection conn = getConnection("127.0.0.1", "3306", "ruoyi-demo", "root", "123456");
@@ -88,8 +89,10 @@ public class TaskTimeRepository {
             while(rs.next()) {
                 String durationStr = rs.getString("duration");
                 String taskName = rs.getString("task_name");
-                int i = typeMap.get(taskName);
-                taskTimeList.set(i, Long.parseLong(durationStr));
+                if (typeMap.containsKey(taskName)) {
+                    int i = typeMap.get(taskName);
+                    taskTimeList.set(i, Long.parseLong(durationStr));
+                }
             }
         } catch (SQLException e) {
             e.printStackTrace();

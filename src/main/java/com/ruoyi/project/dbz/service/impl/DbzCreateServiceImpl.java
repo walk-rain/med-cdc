@@ -6,6 +6,7 @@ import com.ruoyi.project.dbz.mapper.DbzPropertyMapper;
 import com.ruoyi.project.dbz.mapper.McDatabaseMapper;
 import com.ruoyi.project.dbz.service.IDbzCreateService;
 import com.ruoyi.project.dbz.v1.DatabaseDialect;
+import com.ruoyi.project.dbz.v1.MsSqlDatabaseDialect;
 import com.ruoyi.project.dbz.v1.MySqlDatabaseDialect;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,15 +37,22 @@ public class DbzCreateServiceImpl implements IDbzCreateService {
             int d = 0, t = 100;
             try(Connection conn = DriverManager.getConnection(mcDatabase.getJdbcUrl(),
                     mcDatabase.getUsername(), mcDatabase.getPassword())) {
-                DatabaseDialect dialect = new MySqlDatabaseDialect();
-                List<String> databaseList = dialect.getDatabaseList(conn);
-                for (String database : databaseList) {
-                    DbTables dbTables = new DbTables(d++, database);
-                    List<String> tableList = dialect.getTableList(conn, database);
-                    for (String table : tableList) {
-                        dbTables.addTable(new DbTables(t++, table));
+                DatabaseDialect dialect = null;
+                if ("MySQL".equalsIgnoreCase(mcDatabase.getDbType())) {
+                    dialect = new MySqlDatabaseDialect();
+                } else if ("SQLServer".equalsIgnoreCase(mcDatabase.getDbType())) {
+                    dialect = new MsSqlDatabaseDialect();
+                }
+                if (dialect != null) {
+                    List<String> databaseList = dialect.getDatabaseList(conn);
+                    for (String database : databaseList) {
+                        DbTables dbTables = new DbTables(d++, database);
+                        List<String> tableList = dialect.getTableList(conn, database);
+                        for (String table : tableList) {
+                            dbTables.addTable(new DbTables(t++, table));
+                        }
+                        list.add(dbTables);
                     }
-                    list.add(dbTables);
                 }
             } catch (SQLException e) {
                 logger.error("Error Message: ", e);

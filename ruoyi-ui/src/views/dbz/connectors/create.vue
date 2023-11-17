@@ -49,7 +49,8 @@
           <el-col :span="12">
             <el-form-item label="数据源" prop="datasource">
               <el-select v-model="form.datasource" placeholder="请选择插件" clearable
-                         @change="handleDatasourceChange">
+                         @change="handleDatasourceChange"
+                         @clear="handleDatasourceClear">
                 <el-option
                   v-for="item in databaseList"
                   :key="item.id"
@@ -259,6 +260,9 @@ export default {
           this.itemOptions = response.data
         });
       }
+    },
+    handleDatasourceClear() {
+      this.itemOptions = [];
     },
     // 树权限（展开/折叠）
     handleCheckedTreeExpand(value) {

@@ -83,7 +83,7 @@
             type="text"
             icon="el-icon-check"
             @click="handleCheck(scope.row)"
-            v-hasPermi="['dbz:cluster:check']"
+            v-hasPermi="['dbz:cluster:edit']"
           >查看</el-button>
         </template>
       </el-table-column>
