@@ -276,7 +276,6 @@
             getList() {
                 this.loading = true;
                 listConnectors(this.queryParams).then(response => {
-                  console.log(response)
                   this.connectorsList = response.rows;
                   this.total = response.total;
                   this.loading = false;

@@ -312,7 +312,6 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           testKafka(this.form).then(response => {
-            console.log(response);
             if (response.data.good) {
               this.isKafkaValid = 1;
               this.$message.success("连接成功")
@@ -328,7 +327,6 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           testZK(this.form).then(response => {
-            console.log(response);
             if (response.data.good) {
               this.isZookeeperValid = 1;
               this.$message.success("连接成功")
@@ -344,7 +342,6 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           testConnect(this.form).then(response => {
-            console.log(response);
             if (response.data.good) {
               this.isConnectValid = 1;
               this.$message.success("连接成功")
@@ -358,7 +355,6 @@ export default {
     },
     handleCheck(row) {
       const id = row.id;
-      console.log(id)
       this.$router.push("/dbz/cluster-check/connectors/" + id);
     }
   }

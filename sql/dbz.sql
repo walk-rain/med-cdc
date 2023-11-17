@@ -1,226 +1,222 @@
-drop table if exists dbz_connectors;
-create table dbz_connectors (
-  id                bigint(20)      not null auto_increment    comment 'id',
-  cluster_id        bigint(20)      not null                   comment '集群id',
-  name              varchar(50)     default ''                 comment '名称',
-  system_name       varchar(50)     default ''                 comment '所属系统名称',
-  state             varchar(20)     default null               comment '运行状态',
-  type              varchar(10)     default null               comment '同步类型',
-  create_by         varchar(64)     default ''                 comment '创建者',
-  create_time 	    datetime                                   comment '创建时间',
-  update_by         varchar(64)     default ''                 comment '更新者',
-  update_time       datetime                                   comment '更新时间',
-  primary key (`id`),
-  CONSTRAINT `dbz_connectors_FK` foreign key (`cluster_id`) references dbz_cluster (`id`)
-) engine=innodb auto_increment=200 comment = '同步进程表';
-ALTER TABLE `dbz_connectors` ADD UNIQUE (`name`);
+/*
+ Navicat Premium Data Transfer
 
-drop table if exists dbz_plugin;
-CREATE TABLE `dbz_plugin` (
-`id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'id',
-`name` varchar(50) default '' comment '名称',
-`type` varchar(10) default null comment '同步类型',
-`class_name` varchar(50) DEFAULT '' COMMENT '类名称',
-`key` varchar(50) DEFAULT '' COMMENT '配置名称',
-`create_by` varchar(64) DEFAULT '' COMMENT '创建者',
-`create_time` datetime DEFAULT NULL COMMENT '创建时间',
-`update_by` varchar(64) DEFAULT '' COMMENT '更新者',
-`update_time` datetime DEFAULT NULL COMMENT '更新时间',
-PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8 COMMENT='同步插件表';
+ Source Server         : LOCAL
+ Source Server Type    : MySQL
+ Source Server Version : 80034
+ Source Host           : localhost:3306
+ Source Schema         : ry-vue
 
-drop table if exists dbz_property;
-CREATE TABLE `dbz_property` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'id',
-  `pid` bigint(20) NOT NULL COMMENT '插件id',
-  `key` varchar(50) DEFAULT '' COMMENT '配置名称',
-  `class` varchar(50) DEFAULT '' COMMENT '配置分类',
-  `value_type` varchar(50) DEFAULT '' COMMENT '值类型',
-  `default_value` varchar(50) DEFAULT '' COMMENT '默认值',
-  `description` varchar(50) DEFAULT '' COMMENT '说明',
-  `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
-  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-  `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
-  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-  PRIMARY KEY (`id`),
-  CONSTRAINT `dbz_property_FK` foreign key (`pid`) references dbz_plugin (`id`),
-  UNIQUE KEY `connector_key` (`pid`, `key`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8 COMMENT='同步配置表';
+ Target Server Type    : MySQL
+ Target Server Version : 80034
+ File Encoding         : 65001
 
--- 菜单 SQL
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('同步插件', '2000', '1', 'plugin', 'dbz/plugin/index', 1, 0, 'C', '0', '0', 'dbz:plugin:list', '#', 'admin', sysdate(), '', null, '同步插件菜单');
+ Date: 17/11/2023 12:25:36
+*/
 
--- 按钮父菜单ID
-SELECT @parentId := LAST_INSERT_ID();
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
 
--- 按钮 SQL
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('同步插件查询', @parentId, '1',  '#', '', 1, 0, 'F', '0', '0', 'dbz:plugin:query',        '#', 'admin', sysdate(), '', null, '');
+-- ----------------------------
+-- Table structure for dbz_cluster
+-- ----------------------------
+DROP TABLE IF EXISTS `dbz_cluster`;
+CREATE TABLE `dbz_cluster`  (
+    `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'id',
+    `cluster_name` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '集群名称',
+    `zk_host` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT 'zookeeper主机名',
+    `zk_port` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT 'zookeeper端口',
+    `bootstrap_servers` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT 'kafka连接',
+    `connect_servers` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT 'kafaka connect连接',
+    `create_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '创建者',
+    `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '更新者',
+    `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+    PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '集群配置表';
 
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('同步插件新增', @parentId, '2',  '#', '', 1, 0, 'F', '0', '0', 'dbz:plugin:add',          '#', 'admin', sysdate(), '', null, '');
+-- ----------------------------
+-- Table structure for dbz_connectors
+-- ----------------------------
+DROP TABLE IF EXISTS `dbz_connectors`;
+CREATE TABLE `dbz_connectors`  (
+    `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'id',
+    `name` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '名称',
+    `system_id` bigint NULL DEFAULT NULL COMMENT '所属系统',
+    `state` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '运行状态',
+    `type` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '同步类型',
+    `create_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '创建者',
+    `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '更新者',
+    `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+    `cluster_id` bigint NOT NULL,
+    PRIMARY KEY (`id`) USING BTREE,
+    UNIQUE INDEX `name`(`name` ASC) USING BTREE,
+    INDEX `dbz_connectors_FK`(`cluster_id` ASC) USING BTREE,
+    INDEX `FK_system_id`(`system_id` ASC) USING BTREE,
+    CONSTRAINT `dbz_connectors_FK` FOREIGN KEY (`cluster_id`) REFERENCES `dbz_cluster` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT `FK_system_id` FOREIGN KEY (`system_id`) REFERENCES `mc_system` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '同步进程表';
 
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('同步插件修改', @parentId, '3',  '#', '', 1, 0, 'F', '0', '0', 'dbz:plugin:edit',         '#', 'admin', sysdate(), '', null, '');
+-- ----------------------------
+-- Table structure for dbz_plugin
+-- ----------------------------
+DROP TABLE IF EXISTS `dbz_plugin`;
+CREATE TABLE `dbz_plugin`  (
+    `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'id',
+    `name` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '名称',
+    `type` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '同步类型',
+    `class_name` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '类名称',
+    `key` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '配置名称',
+    `create_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '创建者',
+    `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '更新者',
+    `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+    PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '同步插件表';
 
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('同步插件删除', @parentId, '4',  '#', '', 1, 0, 'F', '0', '0', 'dbz:plugin:remove',       '#', 'admin', sysdate(), '', null, '');
+-- ----------------------------
+-- Table structure for dbz_property
+-- ----------------------------
+DROP TABLE IF EXISTS `dbz_property`;
+CREATE TABLE `dbz_property`  (
+     `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'id',
+     `pid` bigint NOT NULL COMMENT '插件id',
+     `key` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '配置名称',
+     `class` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '配置分类',
+     `value_type` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '值类型',
+     `default_value` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '默认值',
+     `description` varchar(2000) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '说明',
+     `create_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '创建者',
+     `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+     `update_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '更新者',
+     `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+     `is_required` tinyint NOT NULL COMMENT '是否必填（1：是，0：否）',
+     PRIMARY KEY (`id`) USING BTREE,
+     UNIQUE INDEX `connector_key`(`pid` ASC, `key` ASC) USING BTREE,
+     CONSTRAINT `dbz_property_FK` FOREIGN KEY (`pid`) REFERENCES `dbz_plugin` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '同步配置表';
 
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('同步插件导出', @parentId, '5',  '#', '', 1, 0, 'F', '0', '0', 'dbz:plugin:export',       '#', 'admin', sysdate(), '', null, '');
+-- ----------------------------
+-- Table structure for mc_database
+-- ----------------------------
+DROP TABLE IF EXISTS `mc_database`;
+CREATE TABLE `mc_database`  (
+    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `system_id` bigint NULL DEFAULT NULL COMMENT '系统id',
+    `db_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '数据库类型',
+    `ip_addr` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'ip地址',
+    `db_port` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '端口号',
+    `jdbc_url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'jdbc连接url',
+    `jdbc_driver` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'jdbc驱动名称',
+    `username` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '数据库登录用户名',
+    `password` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '数据库登录密码',
+    `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '创建者',
+    `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '更新者',
+    `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+    `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '名称',
+    PRIMARY KEY (`id`) USING BTREE,
+    UNIQUE INDEX `idx_name`(`name` ASC) USING BTREE,
+    INDEX `FK_SYSTEM`(`system_id` ASC) USING BTREE,
+    CONSTRAINT `FK_SYSTEM` FOREIGN KEY (`system_id`) REFERENCES `mc_system` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '数据库连接信息表';
 
--- 菜单 SQL
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('同步配置', '2000', '1', 'property', 'dbz/property/index', 1, 0, 'C', '0', '0', 'dbz:property:list', '#', 'admin', sysdate(), '', null, '同步配置菜单');
+-- ----------------------------
+-- Table structure for mc_system
+-- ----------------------------
+DROP TABLE IF EXISTS `mc_system`;
+CREATE TABLE `mc_system`  (
+    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `system_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '系统代码',
+    `system_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '系统名称',
+    `launch_date` date NULL DEFAULT NULL COMMENT '上线日期',
+    `manufacturer` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '厂商名称',
+    `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '创建者',
+    `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '更新者',
+    `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+    PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '系统信息表';
 
--- 按钮父菜单ID
-SELECT @parentId := LAST_INSERT_ID();
+SET FOREIGN_KEY_CHECKS = 1;
 
--- 按钮 SQL
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('同步配置查询', @parentId, '1',  '#', '', 1, 0, 'F', '0', '0', 'dbz:property:query',        '#', 'admin', sysdate(), '', null, '');
-
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('同步配置新增', @parentId, '2',  '#', '', 1, 0, 'F', '0', '0', 'dbz:property:add',          '#', 'admin', sysdate(), '', null, '');
-
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('同步配置修改', @parentId, '3',  '#', '', 1, 0, 'F', '0', '0', 'dbz:property:edit',         '#', 'admin', sysdate(), '', null, '');
-
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('同步配置删除', @parentId, '4',  '#', '', 1, 0, 'F', '0', '0', 'dbz:property:remove',       '#', 'admin', sysdate(), '', null, '');
-
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('同步配置导出', @parentId, '5',  '#', '', 1, 0, 'F', '0', '0', 'dbz:property:export',       '#', 'admin', sysdate(), '', null, '');
-
-drop table if exists dbz_cluster;
-CREATE TABLE `dbz_cluster` (
-`id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'id',
-`cluster_name` varchar(50) DEFAULT '' COMMENT '集群名称',
-`zk_host` varchar(50) DEFAULT '' COMMENT 'zookeeper主机名',
-`zk_port` varchar(50) DEFAULT '' COMMENT 'zookeeper端口',
-`bootstrap_servers` varchar(50) DEFAULT '' COMMENT 'kafka连接',
-`connect_servers` varchar(50) DEFAULT '' COMMENT 'kafaka connect连接',
-`create_by` varchar(64) DEFAULT '' COMMENT '创建者',
-`create_time` datetime DEFAULT NULL COMMENT '创建时间',
-`update_by` varchar(64) DEFAULT '' COMMENT '更新者',
-`update_time` datetime DEFAULT NULL COMMENT '更新时间',
-PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8 COMMENT='集群配置表';
-
--- 菜单 SQL
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('集群配置', '2000', '1', 'cluster', 'dbz/cluster/index', 1, 0, 'C', '0', '0', 'dbz:cluster:list', '#', 'admin', sysdate(), '', null, '集群配置菜单');
-
--- 按钮父菜单ID
-SELECT @parentId := LAST_INSERT_ID();
-
--- 按钮 SQL
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('集群配置查询', @parentId, '1',  '#', '', 1, 0, 'F', '0', '0', 'dbz:cluster:query',        '#', 'admin', sysdate(), '', null, '');
-
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('集群配置新增', @parentId, '2',  '#', '', 1, 0, 'F', '0', '0', 'dbz:cluster:add',          '#', 'admin', sysdate(), '', null, '');
-
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('集群配置修改', @parentId, '3',  '#', '', 1, 0, 'F', '0', '0', 'dbz:cluster:edit',         '#', 'admin', sysdate(), '', null, '');
-
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('集群配置删除', @parentId, '4',  '#', '', 1, 0, 'F', '0', '0', 'dbz:cluster:remove',       '#', 'admin', sysdate(), '', null, '');
-
-insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('集群配置导出', @parentId, '5',  '#', '', 1, 0, 'F', '0', '0', 'dbz:cluster:export',       '#', 'admin', sysdate(), '', null, '');
 
 -- 菜单 SQL
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('数据采集', 0, 5, 'dbz', NULL, NULL, 1, 0, 'M', '0', '0', NULL, 'example', 'admin', '2023-08-09 21:53:17', '', NULL, '');
+VALUES ('连接管理', 0, 5, 'mc', NULL, NULL, 1, 0, 'M', '0', '0', NULL, 'link', 'admin', sysdate(), '', NULL, '');
+-- 按钮父菜单ID
+SELECT @parentId0 := LAST_INSERT_ID();
+
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('系统信息', @parentId0, 1, 'dbz', 'dbz/connections/system', 1, 0, 'C', '0', '0', 'dbz:system:list', 'code', 'admin', sysdate(), '', null, '系统信息菜单');
+SELECT @parentId := LAST_INSERT_ID();
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('系统信息查询', @parentId, 1,  '#', '', 1, 0, 'F', '0', '0', 'dbz:system:query',        '#', 'admin', sysdate(), '', null, '');
+
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('系统信息新增', @parentId, 2,  '#', '', 1, 0, 'F', '0', '0', 'dbz:system:add',          '#', 'admin', sysdate(), '', null, '');
+
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('系统信息修改', @parentId, 3,  '#', '', 1, 0, 'F', '0', '0', 'dbz:system:edit',         '#', 'admin', sysdate(), '', null, '');
+
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('系统信息删除', @parentId, 4,  '#', '', 1, 0, 'F', '0', '0', 'dbz:system:remove',       '#', 'admin', sysdate(), '', null, '');
+
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('系统信息导出', @parentId, 5,  '#', '', 1, 0, 'F', '0', '0', 'dbz:system:export',       '#', 'admin', sysdate(), '', null, '');
+
+
+-- 菜单 SQL
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('数据库连接', @parentId0, 2, 'database', 'dbz/connections/database', 1, 0, 'C', '0', '0', 'dbz:database:list', 'list', 'admin', sysdate(), '', null, '数据库连接菜单');
+SELECT @parentId := LAST_INSERT_ID();
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('数据库连接查询', @parentId, 1,  '#', '', 1, 0, 'F', '0', '0', 'dbz:database:query',        '#', 'admin', sysdate(), '', null, '');
+
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('数据库连接新增', @parentId, 2,  '#', '', 1, 0, 'F', '0', '0', 'dbz:database:add',          '#', 'admin', sysdate(), '', null, '');
+
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('数据库连接修改', @parentId, 3,  '#', '', 1, 0, 'F', '0', '0', 'dbz:database:edit',         '#', 'admin', sysdate(), '', null, '');
+
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('数据库连接删除', @parentId, 4,  '#', '', 1, 0, 'F', '0', '0', 'dbz:database:remove',       '#', 'admin', sysdate(), '', null, '');
+
+insert into `ry-vue`.`sys_menu`cd (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('数据库连接导出', @parentId, 5,  '#', '', 1, 0, 'F', '0', '0', 'dbz:database:export',       '#', 'admin', sysdate(), '', null, '');
+
+
+-- 菜单 SQL
+INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES ('数据采集', 0, 6, 'dbz', NULL, NULL, 1, 0, 'M', '0', '0', NULL, 'example', 'admin', '2023-08-09 21:53:17', '', NULL, '');
 -- 按钮父菜单ID
 SELECT @parentId0 := LAST_INSERT_ID();
 
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步进程', @parentId0, 1, 'connectors', 'dbz/connectors/index', NULL, 1, 0, 'C', '0', '0', 'dbz:connectors:list', 'cascader', 'admin', '2023-08-09 21:53:48', 'admin', '2023-08-09 21:58:35', '同步进程菜单');
+VALUES ('插件管理', @parentId0, 1, 'plugin', 'dbz/plugin/index', NULL, 1, 0, 'C', '0', '0', 'dbz:plugin:list', 'build', 'admin', sysdate(), 'admin', sysdate(), '同步插件菜单');
 SELECT @parentId := LAST_INSERT_ID();
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步进程查询', @parentId, 1, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:connectors:query', '#', 'admin', '2023-08-09 21:53:48', 'admin', '2023-08-09 21:57:15', '');
+VALUES ('同步插件查询', @parentId, 1, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:plugin:query', '#', 'admin', sysdate(), '', NULL, '');
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步进程新增', @parentId, 2, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:connectors:add', '#', 'admin', '2023-08-09 21:53:48', 'admin', '2023-08-09 21:57:20', '');
+VALUES ('同步插件新增', @parentId, 2, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:plugin:add', '#', 'admin', sysdate(), '', NULL, '');
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步进程修改', @parentId, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:connectors:edit', '#', 'admin', '2023-08-09 21:53:48', 'admin', '2023-08-09 21:57:26', '');
+VALUES ('同步插件修改', @parentId, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:plugin:edit', '#', 'admin', sysdate(), '', NULL, '');
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步进程删除', @parentId, 4, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:connectors:remove', '#', 'admin', '2023-08-09 21:53:48', 'admin', '2023-08-09 21:57:31', '');
+VALUES ('同步插件删除', @parentId, 4, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:plugin:remove', '#', 'admin', sysdate(), '', NULL, '');
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步进程导出', @parentId, 5, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:connectors:export', '#', 'admin', '2023-08-09 21:53:48', 'admin', '2023-08-09 21:57:36', '');
+VALUES ('同步插件导出', @parentId, 5, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:plugin:export', '#', 'admin', sysdate(), '', NULL, '');
 
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步配置', @parentId0, 1, 'property', 'dbz/property/index', NULL, 1, 0, 'C', '0', '0', 'dbz:property:list', 'documentation', 'admin', '2023-08-26 22:25:20', 'admin', '2023-08-26 22:26:02', '同步配置菜单');
+VALUES ('集群配置', @parentId0, 2, 'cluster', 'dbz/cluster/index', NULL, 1, 0, 'C', '0', '0', 'dbz:cluster:list', 'druid', 'admin', sysdate(), 'admin', sysdate(), '集群配置菜单');
 SELECT @parentId := LAST_INSERT_ID();
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步配置查询', @parentId, 1, '#', '', NULL, 1, 0, 'F', '0', '0', 'system:property:query', '#', 'admin', '2023-08-26 22:25:20', '', NULL, '');
+VALUES ('集群配置查询', @parentId, 1, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:cluster:query', '#', 'admin', sysdate(), '', NULL, '');
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步配置新增', @parentId, 2, '#', '', NULL, 1, 0, 'F', '0', '0', 'system:property:add', '#', 'admin', '2023-08-26 22:25:20', '', NULL, '');
+VALUES ('集群配置新增', @parentId, 2, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:cluster:add', '#', 'admin', sysdate(), '', NULL, '');
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步配置修改', @parentId, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'system:property:edit', '#', 'admin', '2023-08-26 22:25:20', '', NULL, '');
+VALUES ('集群配置修改', @parentId, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:cluster:edit', '#', 'admin', sysdate(), '', NULL, '');
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步配置删除', @parentId, 4, '#', '', NULL, 1, 0, 'F', '0', '0', 'system:property:remove', '#', 'admin', '2023-08-26 22:25:20', '', NULL, '');
+VALUES ('集群配置删除', @parentId, 4, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:cluster:remove', '#', 'admin', sysdate(), '', NULL, '');
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步配置导出', @parentId, 5, '#', '', NULL, 1, 0, 'F', '0', '0', 'system:property:export', '#', 'admin', '2023-08-26 22:25:20', '', NULL, '');
-
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步插件', @parentId0, 1, 'plugin', 'dbz/plugin/index', NULL, 1, 0, 'C', '0', '0', 'dbz:plugin:list', 'build', 'admin', '2023-09-02 22:51:12', 'admin', '2023-09-02 22:57:16', '同步插件菜单');
-SELECT @parentId := LAST_INSERT_ID();
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步插件查询', @parentId, 1, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:plugin:query', '#', 'admin', '2023-09-02 22:51:12', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步插件新增', @parentId, 2, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:plugin:add', '#', 'admin', '2023-09-02 22:51:12', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步插件修改', @parentId, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:plugin:edit', '#', 'admin', '2023-09-02 22:51:12', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步插件删除', @parentId, 4, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:plugin:remove', '#', 'admin', '2023-09-02 22:51:12', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('同步插件导出', @parentId, 5, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:plugin:export', '#', 'admin', '2023-09-02 22:51:12', '', NULL, '');
-
-
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('集群配置', @parentId0, 1, 'cluster', 'dbz/cluster/index', NULL, 1, 0, 'C', '0', '0', 'dbz:cluster:list', 'druid', 'admin', '2023-09-03 21:55:12', 'admin', '2023-09-03 21:55:52', '集群配置菜单');
-SELECT @parentId := LAST_INSERT_ID();
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('集群配置查询', @parentId, 1, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:cluster:query', '#', 'admin', '2023-09-03 21:55:12', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('集群配置新增', @parentId, 2, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:cluster:add', '#', 'admin', '2023-09-03 21:55:12', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('集群配置修改', @parentId, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:cluster:edit', '#', 'admin', '2023-09-03 21:55:12', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('集群配置删除', @parentId, 4, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:cluster:remove', '#', 'admin', '2023-09-03 21:55:12', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('集群配置导出', @parentId, 5, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:cluster:export', '#', 'admin', '2023-09-03 21:55:12', '', NULL, '');
-
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('耗时统计', @parentId0, 2, 'dqc', 'dqc/index', NULL, 1, 0, 'C', '0', '0', 'dqc:list', 'chart', 'admin', '2023-09-10 20:10:22', 'admin', '2023-09-16 22:35:39', '');
-
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('任务记录', @parentId0, 1, 'info', 'dqc/batch/index', NULL, 1, 0, 'C', '0', '0', 'system:info:list', 'build', 'admin', '2023-09-16 22:24:44', 'admin', '2023-09-16 22:34:50', '数据质量-任务执行批次记录菜单');
-SELECT @parentId := LAST_INSERT_ID();
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('数据质量-任务执行批次记录查询', @parentId, 1, '#', '', NULL, 1, 0, 'F', '0', '0', 'dqc:batch:query', '#', 'admin', '2023-09-16 22:24:44', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('数据质量-任务执行批次记录新增', @parentId, 2, '#', '', NULL, 1, 0, 'F', '0', '0', 'dqc:batch:add', '#', 'admin', '2023-09-16 22:24:44', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('数据质量-任务执行批次记录修改', @parentId, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'dqc:batch:edit', '#', 'admin', '2023-09-16 22:24:45', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('数据质量-任务执行批次记录删除', @parentId, 4, '#', '', NULL, 1, 0, 'F', '0', '0', 'dqc:batch:remove', '#', 'admin', '2023-09-16 22:24:45', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('数据质量-任务执行批次记录导出', @parentId, 5, '#', '', NULL, 1, 0, 'F', '0', '0', 'dqc:batch:export', '#', 'admin', '2023-09-16 22:24:45', '', NULL, '');
-
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('任务详细', @parentId0, 1, 'log', 'dqc/batch/log', NULL, 1, 0, 'C', '0', '0', 'dqc:log:list', 'excel', 'admin', '2023-09-17 20:25:40', 'admin', '2023-09-17 20:31:04', '数据质量-任务执行记录菜单');
-SELECT @parentId := LAST_INSERT_ID();
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('数据质量-任务执行记录查询', @parentId, 1, '#', '', NULL, 1, 0, 'F', '0', '0', 'dqc:log:query', '#', 'admin', '2023-09-17 20:25:40', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('数据质量-任务执行记录新增', @parentId, 2, '#', '', NULL, 1, 0, 'F', '0', '0', 'dqc:log:add', '#', 'admin', '2023-09-17 20:25:40', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('数据质量-任务执行记录修改', @parentId, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'dqc:log:edit', '#', 'admin', '2023-09-17 20:25:40', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('数据质量-任务执行记录删除', @parentId, 4, '#', '', NULL, 1, 0, 'F', '0', '0', 'dqc:log:remove', '#', 'admin', '2023-09-17 20:25:40', '', NULL, '');
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('数据质量-任务执行记录导出', @parentId, 5, '#', '', NULL, 1, 0, 'F', '0', '0', 'dqc:log:export', '#', 'admin', '2023-09-17 20:25:40', '', NULL, '');
+VALUES ('集群配置导出', @parentId, 5, '#', '', NULL, 1, 0, 'F', '0', '0', 'dbz:cluster:export', '#', 'admin', sysdate(), '', NULL, '');

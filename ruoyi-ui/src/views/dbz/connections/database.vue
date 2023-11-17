@@ -368,7 +368,6 @@ export default {
       this.$refs["form"].validate(valid => {
           if (valid) {
             test(this.form).then(response => {
-              console.log(response)
               this.dbTestResult = response.msg;
             })
           }

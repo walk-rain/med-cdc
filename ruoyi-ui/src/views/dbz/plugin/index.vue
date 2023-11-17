@@ -71,7 +71,7 @@
         </template>
       </el-table-column>
       <el-table-column label="类名称" align="center" prop="className" />
-      <el-table-column label="配置名称" align="center" prop="key" />
+<!--      <el-table-column label="配置名称" align="center" prop="key" />-->
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -114,14 +114,21 @@
           <el-input v-model="form.name" placeholder="请输入名称" />
         </el-form-item>
         <el-form-item label="同步类型" prop="type">
-          <el-input v-model="form.type" placeholder="请输入同步类型" />
+          <el-select v-model="form.type" placeholder="请选择同步类型">
+            <el-option
+              v-for="item in typeList"
+              :key="item.key"
+              :label="item.key"
+              :value="item.key"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="类名称" prop="className">
           <el-input type="textarea" v-model="form.className"></el-input>
         </el-form-item>
-        <el-form-item label="配置名称" prop="key">
-          <el-input v-model="form.key" placeholder="请输入配置名称" />
-        </el-form-item>
+<!--        <el-form-item label="配置名称" prop="key">-->
+<!--          <el-input v-model="form.key" placeholder="请输入配置名称" />-->
+<!--        </el-form-item>-->
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -169,7 +176,8 @@ export default {
       form: {},
       // 表单校验
       rules: {
-      }
+      },
+      typeList: [{key: "source"}, {key:"sink"}]
     };
   },
   created() {
@@ -276,7 +284,6 @@ export default {
     /** 常看配置项 **/
     handleCheck(row) {
       const id = row.id;
-      console.log(id)
       this.$router.push("/dbz/plugin-check/property/" + id);
     }
   }

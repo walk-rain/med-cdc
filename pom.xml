@@ -7,7 +7,7 @@
     <groupId>com.dhcc</groupId>
     <artifactId>med-cdc</artifactId>
     <version>1.0-SNAPSHOT</version>
-    <packaging>jar</packaging>
+    <packaging>war</packaging>
 
     <name>ruoyi</name>
     <url>http://www.ruoyi.vip</url>

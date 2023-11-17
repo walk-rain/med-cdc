@@ -75,7 +75,12 @@
       <el-table-column label="插件id" align="center" prop="pid" v-if="false" />
       <el-table-column label="配置名称" align="center" prop="key" />
       <el-table-column label="配置分类" align="center" prop="configClass" />
-      <el-table-column label="是否必填" align="center" prop="isRequired" />
+      <el-table-column label="是否必填" align="center" prop="isRequired" >
+        <template slot-scope="scope">
+          <el-tag size="small" :type="scope.row.isRequired === 1 ? 'primary' : 'warning'">
+            {{scope.row.isRequired === 1 ? '是' : '否'}}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="值类型" align="center" prop="valueType" />
       <el-table-column label="默认值" align="center" prop="defaultValue" />
       <el-table-column label="说明" align="center" prop="description" :show-overflow-tooltip="true"/>
@@ -116,8 +121,14 @@
         <el-form-item label="配置分类" prop="class">
           <el-input v-model="form.class" placeholder="请输入配置分类" />
         </el-form-item>
-        <el-form-item label="是否必填" prop="description">
-          <el-input v-model="form.isRequired" placeholder="请输入说明" />
+        <el-form-item label="是否必填" prop="isRequired">
+          <el-radio-group v-model="form.isRequired">
+            <el-radio
+              v-for="item in yesNoOptions"
+              :key="item.id"
+              :label="item.id"
+            >{{item.label}}</el-radio>
+          </el-radio-group>
         </el-form-item>
         <el-form-item label="默认值" prop="defaultValue">
           <el-input v-model="form.defaultValue" placeholder="请输入默认值" />
@@ -174,7 +185,8 @@ export default {
       form: {},
       // 表单校验
       rules: {
-      }
+      },
+      yesNoOptions: [{id: 1, label: '是'}, {id: 0, label: '否'}],
     };
   },
   created() {
@@ -182,7 +194,6 @@ export default {
     if (pid) {
       this.queryParams.pid = pid;
       getPropertyByPid(pid).then(response => {
-        console.log(response)
         this.propertyList = response.rows;
         this.total = response.total;
         this.loading = false;

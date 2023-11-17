@@ -196,7 +196,6 @@
           if (this.connectorId) {
             getStatus(this.connectorId).then((response) => {
               if (response.data) {
-                console.log(response.data)
                 this.connector = response.data.connector
                 this.taskStatistics.totalNum = response.data.totalNum
                 this.taskStatistics.runningNum = response.data.runningNum
@@ -243,7 +242,6 @@
             // this.form.properties[this.newPropertyName] = ""
             this.$set(this.form.properties, this.newPropertyName, "")
             this.$forceUpdate()
-            console.log(this.form.properties)
           }
         },
         handleRestartWork(row) {
@@ -251,7 +249,6 @@
           this.$modal.confirm('是否确认重启任务' + row.id).then(function() {
             return restartWorker({ id: connectorId, taskId: row.id});
           }).then((response) => {
-            console.log(response)
             this.getList();
             this.$modal.msgSuccess("重启成功");
           }).catch(() => {});
@@ -318,7 +315,6 @@
             return deleteConfig(id);
           }).then((response) => {
             this.$modal.msgSuccess("删除成功");
-            console.log(response)
             this.$store.dispatch("tagsView/delView", this.$route);
             this.$router.push("/dbz/cluster-check/connectors/" + this.clusterId);
           }).catch(() => {});

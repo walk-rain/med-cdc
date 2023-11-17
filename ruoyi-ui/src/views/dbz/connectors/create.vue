@@ -256,7 +256,6 @@ export default {
     handleDatasourceChange() {
       if ((this.form.datasource) && (this.form.type === "source")) {
         listAllTables(this.form.datasource).then(response => {
-          console.log(response)
           this.itemOptions = response.data
         });
       }
@@ -316,12 +315,10 @@ export default {
     },
     // 点击节点的时候触发事件
     handleNodeClick(nodes, node, self) {
-      console.log(node)
-      console.log(node.parent)
       // 如果不是根节点
-      if (node.parent) {
-        console.log(node.parent)
-      }
+      // if (node.parent) {
+      //   console.log(node.parent)
+      // }
     },
     submit() {
       this.responseBody = null
@@ -338,7 +335,6 @@ export default {
           this.$modal.msgError("新增失败：" + response.data.code)
         }
         // this.$router.push("/dbz/cluster-check/connectors/" + clusterId);
-        console.log(response)
         this.responseBody = JSON.stringify(JSON.parse(response.data.msg), null, 4)
       }).catch(() => {});
     },
@@ -369,7 +365,6 @@ export default {
       if (typeof this.form.newPropertyName  == 'string' && this.form.newPropertyName.length > 0) {
         this.$set(this.form.properties, this.form.newPropertyName, "")
         this.$forceUpdate()
-        console.log(this.form.properties)
       }
     },
     resetQueryParam() {
@@ -387,7 +382,6 @@ export default {
       this.queryParams.pluginId = this.form.plugin;
       this.queryParams.datasourceId = this.form.datasource;
       this.getAllCheckedKeys();
-      console.log(this.queryParams);
       listProperties(this.queryParams).then(response => {
         const map = response.data.propertyMap;
         for(const key in map) {
