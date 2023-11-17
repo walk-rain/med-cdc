@@ -49,3 +49,10 @@ export function listConnectorsByClusterId(id) {
     method: 'get'
   })
 }
+
+export function getCountByClusterId(id) {
+  return request({
+    url: '/dbz/connectors/getCountByClusterId/' + id,
+    method: 'get'
+  })
+}

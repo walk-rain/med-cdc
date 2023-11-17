@@ -19,13 +19,6 @@
         </el-col>
         <el-col :span="4">
           <div>
-            <el-statistic title="降级">
-              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.degradedNum}} </template>
-            </el-statistic>
-          </div>
-        </el-col>
-        <el-col :span="4">
-          <div>
             <el-statistic title="失败">
               <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.failedNum}} </template>
             </el-statistic>
@@ -33,8 +26,15 @@
         </el-col>
         <el-col :span="4">
           <div>
-            <el-statistic title="暂停">
-              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.pausedNum}} </template>
+            <el-statistic title="停止">
+              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.stoppedNum}} </template>
+            </el-statistic>
+          </div>
+        </el-col>
+        <el-col :span="4">
+          <div>
+            <el-statistic title="其他">
+              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.otherNum}} </template>
             </el-statistic>
           </div>
         </el-col>
@@ -199,7 +199,7 @@
 </template>
 
 <script>
-    import { listConnectors, getConnectors, delConnectors, addConnectors, updateConnectors, listConnectorsByClusterId } from "@/api/dbz/connectors";
+    import { listConnectors, getConnectors, delConnectors, addConnectors, updateConnectors, listConnectorsByClusterId, getCountByClusterId} from "@/api/dbz/connectors";
     import { listPlugin } from "@/api/dbz/plugin";
     import { listSystem } from "@/api/dbz/mcsystem"
 
@@ -227,9 +227,9 @@
                 connectorStatistics: {
                     totalNum: 0,
                     runningNum: 0,
-                    degradedNum: 0,
                     failedNum: 0,
-                    pausedNum: 0
+                    stoppedNum: 0,
+                    otherNum: 0,
                 },
                 // 弹出层标题
                 title: "",
@@ -278,23 +278,37 @@
                 listConnectors(this.queryParams).then(response => {
                   this.connectorsList = response.rows;
                   this.total = response.total;
-                  this.loading = false;
-                  this.connectorStatistics.totalNum = response.total
+                  this.connectorStatistics.totalNum = 0;
                   this.connectorStatistics.runningNum = 0;
-                  this.connectorStatistics.degradedNum = 0;
                   this.connectorStatistics.failedNum = 0;
-                  this.connectorStatistics.pausedNum = 0;
-                  this.connectorsList.forEach((value)=>{
-                      if (value.state === "RUNNING") {
-                          this.connectorStatistics.runningNum ++;
-                      } else if (value.state === "DEGRADED") {
-                          this.connectorStatistics.degradedNum ++;
-                      } else if (value.state === "FAILED") {
-                          this.connectorStatistics.failedNum ++;
-                      } else if (value.state === "PAUSED" || value.state === "STOPPED") {
-                          this.connectorStatistics.pausedNum ++;
+                  this.connectorStatistics.stoppedNum = 0;
+                  this.connectorStatistics.otherNum = 0;
+                  // this.connectorsList.forEach((value)=>{
+                  //     if (value.state === "RUNNING") {
+                  //         this.connectorStatistics.runningNum ++;
+                  //     } else if (value.state === "DEGRADED") {
+                  //         this.connectorStatistics.degradedNum ++;
+                  //     } else if (value.state === "FAILED") {
+                  //         this.connectorStatistics.failedNum ++;
+                  //     } else if (value.state === "PAUSED" || value.state === "STOPPED") {
+                  //         this.connectorStatistics.pausedNum ++;
+                  //     }
+                  // })
+                  getCountByClusterId(this.clusterId).then(response => {
+                    this.connectorStatistics.totalNum = response.data.total
+                    response.data.stateCounts.forEach((item)=>{
+                      if (item.state === "RUNNING") {
+                        this.connectorStatistics.runningNum = item.count;
+                      } else if (item.state === "FAILED") {
+                        this.connectorStatistics.failedNum = item.count;
+                      } else if (item.state === "PAUSED" || item.state === "STOPPED") {
+                        this.connectorStatistics.stoppedNum = item.count;
+                      } else {
+                        this.connectorStatistics.otherNum += item.count;
                       }
-                  })
+                    })
+                  });
+                  this.loading = false;
                 });
             },
             // 取消按钮

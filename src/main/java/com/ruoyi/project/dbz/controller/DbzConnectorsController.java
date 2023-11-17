@@ -117,4 +117,11 @@ public class DbzConnectorsController extends BaseController
     List<DbzConnectors> list = dbzConnectorsService.selectDbzConnectorsList(dbzConnectors);
     return getDataTable(list);
   }
+
+  @PreAuthorize("@ss.hasPermi('dbz:connectors:list')")
+  @GetMapping("/getCountByClusterId/{id}")
+  public AjaxResult getCountByClusterId(@PathVariable Long id)
+  {
+    return success(dbzConnectorsService.getStateCountByClusterId(id));
+  }
 }

@@ -1,13 +1,11 @@
 package com.ruoyi.project.dbz.service.impl;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.project.dbz.domain.DbzCluster;
+import com.ruoyi.project.dbz.domain.DbzConnectorsCount;
 import com.ruoyi.project.dbz.domain.Status;
 import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
 import com.ruoyi.project.dbz.service.KafkaConnectService;
@@ -18,6 +16,7 @@ import com.ruoyi.project.dbz.mapper.DbzConnectorsMapper;
 import com.ruoyi.project.dbz.domain.DbzConnectors;
 import com.ruoyi.project.dbz.service.IDbzConnectorsService;
 import org.springframework.web.client.RestTemplate;
+import scala.Int;
 
 /**
  * 同步进程Service业务层处理
@@ -153,5 +152,29 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
       names.add(dbzConnectors.getName());
     }
     deleteDbzConnectorsNameExcept(names.toArray(new String[0]));
+  }
+
+  @Override
+  public DbzConnectorsCount getStateCountByClusterId(Long clusterId) {
+    List<Map<String, Object>> stateCounts = dbzConnectorsMapper.getStateCountByClusterId(clusterId);
+    HashMap<String, Integer> countsMap = new HashMap<>();
+    int totalCount = 0;
+    for (Map<String, Object> stateCount : stateCounts) {
+      String state = "";
+      int count = 0;
+      for (String key : stateCount.keySet()) {
+        if ("state".equalsIgnoreCase(key)) {
+          state = String.valueOf(stateCount.get(key));
+        } else if ("count".equalsIgnoreCase(key)) {
+          count = Integer.parseInt(String.valueOf(stateCount.get(key)));
+        }
+      }
+      countsMap.put(state, count);
+      totalCount += count;
+    }
+    DbzConnectorsCount connectorsCount = new DbzConnectorsCount();
+    connectorsCount.setTotal(totalCount);
+    connectorsCount.setStateCounts(stateCounts);
+    return connectorsCount;
   }
 }
