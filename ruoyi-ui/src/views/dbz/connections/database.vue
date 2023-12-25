@@ -401,10 +401,17 @@ export default {
     },
     // 查看数据库详情
     handleView(row) {
-      check(row).then(response => {
-        this.properties = response.rows
-        this.openView = true;
+      this.$router.push({
+        path: "/dbz/database-check/detail",
+        name: 'DbDetail',
+        params: {
+          dbId: row.id
+        }
       });
+      // check(row).then(response => {
+      //   this.properties = response.rows
+      //   this.openView = true;
+      // });
     }
   },
 };

@@ -7,7 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MsSqlDatabaseDialect implements DatabaseDialect {
+public class MsSqlDatabaseDialect extends GeneralDatabaseDialect {
     protected final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Override
@@ -42,5 +42,10 @@ public class MsSqlDatabaseDialect implements DatabaseDialect {
             }
         }
         return list;
+    }
+
+    @Override
+    public Version getVersion(Connection conn) {
+        return null;
     }
 }

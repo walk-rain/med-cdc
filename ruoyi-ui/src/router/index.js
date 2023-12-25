@@ -184,6 +184,21 @@ export const dynamicRoutes = [
     ]
   },
   {
+    path: '/dbz/database-check',
+    component: Layout,
+    hidden: true,
+    permissions: ['dbz:connections:query'],
+    children: [
+      {
+        path: 'detail',
+        component: () => import('@/views/dbz/connections/detail'),
+        name: 'DbDetail',
+        meta: { title: '详细信息', activeMenu: '/dbz/connections' },
+        props: true
+      }
+    ]
+  },
+  {
     path: '/dbz/plugin-check',
     component: Layout,
     hidden: true,

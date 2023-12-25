@@ -5,6 +5,6 @@ import java.util.List;
 
 public interface DatabaseDialect {
     List<String> getDatabaseList(Connection conn);
-
     List<String> getTableList(Connection conn, String database);
+    Version getVersion(Connection conn);
 }

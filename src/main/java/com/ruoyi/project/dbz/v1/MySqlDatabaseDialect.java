@@ -7,7 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MySqlDatabaseDialect implements DatabaseDialect {
+public class MySqlDatabaseDialect extends GeneralDatabaseDialect {
     protected final Logger logger = LoggerFactory.getLogger(this.getClass());
     @Override
     public List<String> getDatabaseList(Connection conn) {
@@ -59,6 +59,11 @@ public class MySqlDatabaseDialect implements DatabaseDialect {
             }
         }
         return list;
+    }
+
+    @Override
+    public Version getVersion(Connection conn) {
+        return null;
     }
 
     public static void main(String[] args) {
