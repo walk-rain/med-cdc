@@ -24,15 +24,36 @@
         </div>
       </el-card>
     </div>
+    <div>
+      <el-row>
+        <el-card>
+          <div slot="header" class="clearfix">
+            <span>日志配置</span>
+          </div>
+          <div>
+            <el-table v-loading="loading" :data="logConfig">
+              <el-table-column label="归档模式" align="center" prop="logMode"/>
+              <el-table-column label="最小附加日志" align="center" prop="logMin"/>
+              <el-table-column label="附加日志(主键)" align="center" prop="logPK" />
+              <el-table-column label="附加日志(唯一键)" align="center" prop="logUI" />
+              <el-table-column label="附加日志(外键)" align="center" prop="logFK" />
+              <el-table-column label="附加日志(所有列)" align="center" prop="logALL" />
+            </el-table>
+          </div>
+        </el-card>
+      </el-row>
+    </div>
   </div>
 </template>
 <script>
-import { getVersion } from "@/api/dbz/databaseinfo"
+import { getVersion, getConfig } from "@/api/dbz/databaseinfo"
 import {listSystem} from "@/api/dbz/mcsystem";
   export default {
     name: "DbDetail",
     data() {
       return {
+        loading: true,
+        logConfig: [],
         dbId: null,
         oracleInfo: {
           dbType: "",
@@ -47,6 +68,7 @@ import {listSystem} from "@/api/dbz/mcsystem";
       listSystem().then(response => {
         this.systemList = response.rows
       })
+      this.fetchOracleLogConfig();
     },
     methods: {
       fetchOracleVersion() {
@@ -57,6 +79,14 @@ import {listSystem} from "@/api/dbz/mcsystem";
           });
         }
       },
+      fetchOracleLogConfig() {
+        if (this.dbId) {
+          getConfig(this.dbId).then(response => {
+            this.logConfig.push(response.data)
+            this.loading = false;
+          });
+        }
+      }
     },
   }
 </script>

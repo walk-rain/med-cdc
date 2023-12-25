@@ -1,5 +1,6 @@
 package com.ruoyi.project.dbz.v1;
 
+import com.ruoyi.project.dbz.v1.oracle.LogConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,6 +33,37 @@ public class OracleDatabaseDialect extends GeneralDatabaseDialect {
             }
         } catch (SQLException e) {
             logger.error("Failed to retrieve Oracle Database version.", e);
+        }
+        return null;
+    }
+
+    public LogConfig getLogConfig(Connection conn) {
+        String query = "SELECT LOG_MODE, supplemental_log_data_min min,\n" +
+                "       supplemental_log_data_pk pk,\n" +
+                "       supplemental_log_data_ui ui,\n" +
+                "       supplemental_log_data_fk fk,\n" +
+                "       supplemental_log_data_all allc\n" +
+                " FROM v$database";
+        try (Statement statement = conn.createStatement();
+             ResultSet resultSet = statement.executeQuery(query)) {
+
+            if (resultSet.next()) {
+                String logMode = resultSet.getString("LOG_MODE");
+                logger.info("Oracle Database log mode: " + logMode);
+
+                LogConfig logConfig = new LogConfig();
+                logConfig.setLogMode(resultSet.getString("LOG_MODE"));
+                logConfig.setLogMin(resultSet.getString("min"));
+                logConfig.setLogPK(resultSet.getString("pk"));
+                logConfig.setLogUI(resultSet.getString("ui"));
+                logConfig.setLogPK(resultSet.getString("fk"));
+                logConfig.setLogALL(resultSet.getString("allc"));
+                return logConfig;
+            } else {
+                logger.warn("Failed to retrieve Oracle Database log configuration.");
+            }
+        } catch (SQLException e) {
+            logger.error("Failed to retrieve Oracle Database log configuration.", e);
         }
         return null;
     }
