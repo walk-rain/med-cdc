@@ -43,10 +43,63 @@
         </el-card>
       </el-row>
     </div>
+    <div>
+      <el-row>
+        <el-card>
+          <div slot="header" class="clearfix">
+            <span>用户列表</span>
+          </div>
+          <div>
+            <el-table v-loading="userLoading" :data="users">
+              <el-table-column label="用户名称" align="center" prop="userName"/>
+              <el-table-column label="默认表空间" align="center" prop="defaultTablespace"/>
+              <el-table-column label="占用空间(MB)" align="center" prop="usedSpaceMB" />
+            </el-table>
+
+            <pagination
+              v-show="userTotal>0"
+              :total="userTotal"
+              :auto-scroll="false"
+              :page.sync="userQueryParams.pageNum"
+              :limit.sync="userQueryParams.pageSize"
+              @pagination="fetchUsers"
+            />
+          </div>
+        </el-card>
+      </el-row>
+    </div>
+
+    <div>
+      <el-row>
+        <el-card>
+          <div slot="header" class="clearfix">
+            <span>表空间情况</span>
+          </div>
+          <div>
+            <el-table v-loading="dbaFileLoading" :data="dbaFiles">
+              <el-table-column label="物理文件名" align="center" prop="fileName"/>
+              <el-table-column label="表空间名称" align="center" prop="tablespaceName"/>
+              <el-table-column label="大小(MB)" align="center" prop="totalSpaceMB" />
+              <el-table-column label="已使用(MB)" align="center" prop="usedSpaceMB" />
+              <el-table-column label="使用率(%)" align="center" prop="usedPercent" />
+            </el-table>
+
+            <pagination
+              v-show="dbaFileTotal>0"
+              :total="dbaFileTotal"
+              :auto-scroll="false"
+              :page.sync="dbaFileQueryParams.pageNum"
+              :limit.sync="dbaFileQueryParams.pageSize"
+              @pagination="fetchDbaFiles"
+            />
+          </div>
+        </el-card>
+      </el-row>
+    </div>
   </div>
 </template>
 <script>
-import { getVersion, getConfig } from "@/api/dbz/databaseinfo"
+import { getVersion, getConfig, getUsers, getDbaFiles } from "@/api/dbz/databaseinfo"
 import {listSystem} from "@/api/dbz/mcsystem";
   export default {
     name: "DbDetail",
@@ -60,15 +113,33 @@ import {listSystem} from "@/api/dbz/mcsystem";
           shortName: "",
           fullName: ""
         },
+        userTotal: 0,
+        userLoading: true,
+        users: [],
+        userQueryParams: {
+          dbId: null,
+          pageNum: 1,
+          pageSize: 10,
+        },
+        dbaFileTotal: 0,
+        dbaFileLoading: true,
+        dbaFiles: [],
+        dbaFileQueryParams: {
+          dbId: null,
+          pageNum: 1,
+          pageSize: 10,
+        }
       }
     },
     created() {
       this.dbId = this.$route.params.dbId;
+      this.userQueryParams.dbId = this.dbId;
       this.fetchOracleVersion();
       listSystem().then(response => {
         this.systemList = response.rows
       })
       this.fetchOracleLogConfig();
+      this.fetchUsers();
     },
     methods: {
       fetchOracleVersion() {
@@ -85,6 +156,26 @@ import {listSystem} from "@/api/dbz/mcsystem";
             this.logConfig.push(response.data)
             this.loading = false;
           });
+        }
+      },
+      fetchUsers() {
+        if (this.dbId) {
+          this.userLoading = true;
+          getUsers(this.userQueryParams).then(response => {
+            this.users = response.rows
+            this.userTotal = response.total;
+            this.userLoading = false;
+          })
+        }
+      },
+      fetchDbaFiles() {
+        if (this.dbId) {
+          this.dbaFileLoading = true;
+          getDbaFiles(this.userQueryParams).then(response => {
+            this.dbaFiles = response.rows
+            this.dbaFileTotal = response.total;
+            this.dbaFileLoading = false;
+          })
         }
       }
     },

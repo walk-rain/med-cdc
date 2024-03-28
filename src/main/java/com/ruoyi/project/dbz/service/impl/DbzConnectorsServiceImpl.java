@@ -151,7 +151,9 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
       }
       names.add(dbzConnectors.getName());
     }
-    deleteDbzConnectorsNameExcept(names.toArray(new String[0]));
+    if (!names.isEmpty()) {
+      deleteDbzConnectorsNameExcept(names.toArray(new String[0]));
+    }
   }
 
   @Override

@@ -44,6 +44,15 @@
         </div>
       </el-card>
     </el-col>
+
+    <el-col :span="24" class="card-box">
+      <el-card>
+        <div slot="header"><span><i class="el-icon-data-line"></i> 任务耗时统计2</span></div>
+        <div class="el-table el-table--enable-row-hover el-table--medium">
+          <div ref="timeCostTree" style="height: 600px" />
+        </div>
+      </el-card>
+    </el-col>
   </div>
 </template>
 <script>
@@ -85,6 +94,7 @@ export default {
     this.getList();
     this.getList2();
     this.openLoading();
+    this.showTimeCostTree();
   },
   methods: {
     /** 查缓存询信息 */
@@ -177,38 +187,38 @@ export default {
           });
         }
 
-          this.taskPerType = echarts.init(this.$refs.taskPerType);
-          this.taskPerType.setOption( {
-            tooltip: {
-              trigger: 'axis',
-              axisPointer: {
-                // Use axis to trigger tooltip
-                type: 'shadow' // 'shadow' as default; can also be 'line' or 'shadow'
+        this.taskPerType = echarts.init(this.$refs.taskPerType);
+        this.taskPerType.setOption( {
+          tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+              // Use axis to trigger tooltip
+              type: 'shadow' // 'shadow' as default; can also be 'line' or 'shadow'
+            }
+          },
+          legend: {},
+          grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+          },
+          xAxis: {
+            type: 'value',
+            interval: 3600000,
+            axisLabel: {
+              show: true,
+              formatter: (value) => {
+                return (Math.round(value / 36000) / 100)
               }
-            },
-            legend: {},
-            grid: {
-              left: '3%',
-              right: '4%',
-              bottom: '3%',
-              containLabel: true
-            },
-            xAxis: {
-              type: 'value',
-              interval: 3600000,
-              axisLabel: {
-                show: true,
-                formatter: (value) => {
-                  return (Math.round(value / 36000) / 100)
-                }
-              }
-            },
-            yAxis: {
-              type: 'category',
-              data: batchList
-            },
-            series: series
-          });
+            }
+          },
+          yAxis: {
+            type: 'category',
+            data: batchList
+          },
+          series: series
+        });
       });
     },
     // 打开加载层
@@ -226,6 +236,134 @@ export default {
     selectTaskMode2() {
       this.getList2();
       this.openLoading();
+    },
+    showTimeCostTree() {
+      this.$modal.closeLoading();
+      const staticDiskData = [
+        {
+          "value": 40,
+          "name": "Accessibility",
+          "path": "Accessibility"
+        },
+        {
+          "value": 180,
+          "name": "Accounts",
+          "path": "Accounts",
+          "children": [
+            {
+              "value": 76,
+              "name": "Access",
+              "path": "Accounts/Access",
+              "children": [
+                {
+                  "value": 12,
+                  "name": "DefaultAccessPlugin.bundle",
+                  "path": "Accounts/Access/DefaultAccessPlugin.bundle"
+                },
+                {
+                  "value": 28,
+                  "name": "FacebookAccessPlugin.bundle",
+                  "path": "Accounts/Access/FacebookAccessPlugin.bundle"
+                },
+                {
+                  "value": 20,
+                  "name": "LinkedInAccessPlugin.bundle",
+                  "path": "Accounts/Access/LinkedInAccessPlugin.bundle"
+                },
+                {
+                  "value": 16,
+                  "name": "TencentWeiboAccessPlugin.bundle",
+                  "path": "Accounts/Access/TencentWeiboAccessPlugin.bundle"
+                }
+              ]
+            }
+          ]
+        }
+      ];
+
+      this.timeCostTree = echarts.init(this.$refs.timeCostTree);
+      let option;
+
+      //this.timeCostTree.showLoading();
+      function getLevelOption() {
+        return [
+          {
+            itemStyle: {
+              borderColor: '#777',
+              borderWidth: 0,
+              gapWidth: 1
+            },
+            upperLabel: {
+              show: false
+            }
+          },
+          {
+            itemStyle: {
+              borderColor: '#555',
+              borderWidth: 5,
+              gapWidth: 1
+            },
+            emphasis: {
+              itemStyle: {
+                borderColor: '#ddd'
+              }
+            }
+          },
+          {
+            colorSaturation: [0.35, 0.5],
+            itemStyle: {
+              borderWidth: 5,
+              gapWidth: 1,
+              borderColorSaturation: 0.6
+            }
+          }
+        ];
+      }
+      this.timeCostTree.setOption(
+        (option = {
+          title: {
+            text: 'Disk Usage',
+            left: 'center'
+          },
+          tooltip: {
+            formatter: function (info) {
+              const value = info.value;
+              const treePathInfo = info.treePathInfo;
+              const treePath = [];
+              for (let i = 1; i < treePathInfo.length; i++) {
+                treePath.push(treePathInfo[i].name);
+              }
+              return [
+                '<div class="tooltip-title">' +
+                echarts.format.encodeHTML(treePath.join('/')) +
+                '</div>',
+                'Disk Usage: ' + echarts.format.addCommas(value) + ' KB'
+              ].join('');
+            }
+          },
+          series: [
+            {
+              name: 'Disk Usage',
+              type: 'treemap',
+              visibleMin: 300,
+              label: {
+                show: true,
+                formatter: '{b}'
+              },
+              upperLabel: {
+                show: true,
+                height: 30
+              },
+              itemStyle: {
+                borderColor: '#fff'
+              },
+              levels: getLevelOption(),
+              // 使用静态变量 staticDiskData 作为数据源
+              data: staticDiskData
+            }
+          ]
+        })
+      );
     }
   }
 };

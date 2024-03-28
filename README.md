@@ -305,6 +305,12 @@ update_time         datetime        comment '更新时间',
 4. binlog相关配置
 
 
+## 发现bug
+
+当当前集群没有connector时，同步进程页面会报错
+
+delete dbz_connectors where name not in 报错
+
 
 
 
