@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.ogg.mapper.OggSyncInfoMapper">
+
+    <resultMap type="OggSyncInfo" id="OggSyncInfoResult">
+        <result property="id"    column="id"    />
+        <result property="syncType"    column="sync_type"    />
+        <result property="serverType"    column="server_type"    />
+        <result property="systemId"    column="system_id"    />
+        <result property="serverIp"    column="server_ip"    />
+        <result property="oggManagerPort"    column="ogg_manager_port"    />
+        <result property="oggInstallDir"    column="ogg_install_dir"    />
+        <result property="databaseId"    column="database_id"    />
+        <result property="systemName"    column="system_name"    />
+        <result property="syncInfo"    column="sync_info"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectOggSyncInfoVo">
+        select o.id, o.sync_type, o.server_type, o.system_id, o.server_ip, o.ogg_manager_port, o.ogg_install_dir, o.database_id,
+               s.system_name, concat_ws('_',s.system_name,concat_ws(":",o.server_ip,o.ogg_manager_port),o.sync_type) as sync_info,
+               o.create_by, o.create_time, o.update_by, o.update_time from ogg_sync_info o left join mc_system s on o.system_id = s.id
+    </sql>
+
+    <select id="selectOggSyncInfoList" parameterType="OggSyncInfo" resultMap="OggSyncInfoResult">
+        <include refid="selectOggSyncInfoVo"/>
+        <where>
+            <if test="syncType != null  and syncType != ''"> and sync_type = #{syncType}</if>
+            <if test="serverType != null  and serverType != ''"> and server_type = #{serverType}</if>
+            <if test="systemId != null "> and system_id = #{systemId}</if>
+            <if test="serverIp != null  and serverIp != ''"> and server_ip = #{serverIp}</if>
+            <if test="oggManagerPort != null "> and ogg_manager_port = #{oggManagerPort}</if>
+            <if test="oggInstallDir != null  and oggInstallDir != ''"> and ogg_install_dir = #{oggInstallDir}</if>
+            <if test="databaseId != null "> and database_id = #{databaseId}</if>
+        </where>
+    </select>
+
+    <select id="selectOggSyncInfoById" parameterType="Long" resultMap="OggSyncInfoResult">
+        <include refid="selectOggSyncInfoVo"/>
+        where o.id = #{id}
+    </select>
+
+    <insert id="insertOggSyncInfo" parameterType="OggSyncInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into ogg_sync_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="syncType != null and syncType != ''">sync_type,</if>
+            <if test="serverType != null">server_type,</if>
+            <if test="systemId != null">system_id,</if>
+            <if test="serverIp != null">server_ip,</if>
+            <if test="oggManagerPort != null">ogg_manager_port,</if>
+            <if test="oggInstallDir != null">ogg_install_dir,</if>
+            <if test="databaseId != null">database_id,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="syncType != null and syncType != ''">#{syncType},</if>
+            <if test="serverType != null">#{serverType},</if>
+            <if test="systemId != null">#{systemId},</if>
+            <if test="serverIp != null">#{serverIp},</if>
+            <if test="oggManagerPort != null">#{oggManagerPort},</if>
+            <if test="oggInstallDir != null">#{oggInstallDir},</if>
+            <if test="databaseId != null">#{databaseId},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateOggSyncInfo" parameterType="OggSyncInfo">
+        update ogg_sync_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="syncType != null and syncType != ''">sync_type = #{syncType},</if>
+            <if test="serverType != null">server_type = #{serverType},</if>
+            <if test="systemId != null">system_id = #{systemId},</if>
+            <if test="serverIp != null">server_ip = #{serverIp},</if>
+            <if test="oggManagerPort != null">ogg_manager_port = #{oggManagerPort},</if>
+            <if test="oggInstallDir != null">ogg_install_dir = #{oggInstallDir},</if>
+            <if test="databaseId != null">database_id = #{databaseId},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteOggSyncInfoById" parameterType="Long">
+        delete from ogg_sync_info where id = #{id}
+    </delete>
+
+    <delete id="deleteOggSyncInfoByIds" parameterType="String">
+        delete from ogg_sync_info where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

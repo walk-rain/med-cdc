@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.alert.mapper.ProcessMonitorConfigMapper">
+
+    <resultMap type="ProcessMonitorConfig" id="ProcessMonitorConfigResult">
+        <result property="id"    column="id"    />
+        <result property="syncType"    column="sync_type"    />
+        <result property="oggSyncProcessId"    column="ogg_sync_process_id"    />
+        <result property="dbzConnectorId"    column="dbz_connector_id"    />
+        <result property="monitorSwitch"    column="monitor_switch"    />
+        <result property="statusMonitorSwitch"    column="status_monitor_switch"    />
+        <result property="latencyMonitorSwitch"    column="latency_monitor_switch"    />
+        <result property="latencyThreshold"    column="latency_threshold"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectProcessMonitorConfigVo">
+        select id, sync_type, ogg_sync_process_id, dbz_connector_id, monitor_switch, status_monitor_switch, latency_monitor_switch, latency_threshold, create_by, create_time, update_by, update_time from process_monitor_config
+    </sql>
+
+    <select id="selectProcessMonitorConfigList" parameterType="ProcessMonitorConfig" resultMap="ProcessMonitorConfigResult">
+        <include refid="selectProcessMonitorConfigVo"/>
+        <where>
+            <if test="syncType != null  and syncType != ''"> and sync_type = #{syncType}</if>
+            <if test="oggSyncProcessId != null "> and ogg_sync_process_id = #{oggSyncProcessId}</if>
+            <if test="dbzConnectorId != null "> and dbz_connector_id = #{dbzConnectorId}</if>
+            <if test="monitorSwitch != null  and monitorSwitch != ''"> and monitor_switch = #{monitorSwitch}</if>
+            <if test="statusMonitorSwitch != null  and statusMonitorSwitch != ''"> and status_monitor_switch = #{statusMonitorSwitch}</if>
+            <if test="latencyMonitorSwitch != null  and latencyMonitorSwitch != ''"> and latency_monitor_switch = #{latencyMonitorSwitch}</if>
+            <if test="latencyThreshold != null "> and latency_threshold = #{latencyThreshold}</if>
+        </where>
+    </select>
+
+    <select id="selectProcessMonitorConfigById" parameterType="Long" resultMap="ProcessMonitorConfigResult">
+        <include refid="selectProcessMonitorConfigVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertProcessMonitorConfig" parameterType="ProcessMonitorConfig" useGeneratedKeys="true" keyProperty="id">
+        insert into process_monitor_config
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="syncType != null and syncType != ''">sync_type,</if>
+            <if test="oggSyncProcessId != null">ogg_sync_process_id,</if>
+            <if test="dbzConnectorId != null">dbz_connector_id,</if>
+            <if test="monitorSwitch != null and monitorSwitch != ''">monitor_switch,</if>
+            <if test="statusMonitorSwitch != null and statusMonitorSwitch != ''">status_monitor_switch,</if>
+            <if test="latencyMonitorSwitch != null and latencyMonitorSwitch != ''">latency_monitor_switch,</if>
+            <if test="latencyThreshold != null">latency_threshold,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="syncType != null and syncType != ''">#{syncType},</if>
+            <if test="oggSyncProcessId != null">#{oggSyncProcessId},</if>
+            <if test="dbzConnectorId != null">#{dbzConnectorId},</if>
+            <if test="monitorSwitch != null and monitorSwitch != ''">#{monitorSwitch},</if>
+            <if test="statusMonitorSwitch != null and statusMonitorSwitch != ''">#{statusMonitorSwitch},</if>
+            <if test="latencyMonitorSwitch != null and latencyMonitorSwitch != ''">#{latencyMonitorSwitch},</if>
+            <if test="latencyThreshold != null">#{latencyThreshold},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateProcessMonitorConfig" parameterType="ProcessMonitorConfig">
+        update process_monitor_config
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="syncType != null and syncType != ''">sync_type = #{syncType},</if>
+            <if test="oggSyncProcessId != null">ogg_sync_process_id = #{oggSyncProcessId},</if>
+            <if test="dbzConnectorId != null">dbz_connector_id = #{dbzConnectorId},</if>
+            <if test="monitorSwitch != null and monitorSwitch != ''">monitor_switch = #{monitorSwitch},</if>
+            <if test="statusMonitorSwitch != null and statusMonitorSwitch != ''">status_monitor_switch = #{statusMonitorSwitch},</if>
+            <if test="latencyMonitorSwitch != null and latencyMonitorSwitch != ''">latency_monitor_switch = #{latencyMonitorSwitch},</if>
+            <if test="latencyThreshold != null">latency_threshold = #{latencyThreshold},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProcessMonitorConfigById" parameterType="Long">
+        delete from process_monitor_config where id = #{id}
+    </delete>
+
+    <delete id="deleteProcessMonitorConfigByIds" parameterType="String">
+        delete from process_monitor_config where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

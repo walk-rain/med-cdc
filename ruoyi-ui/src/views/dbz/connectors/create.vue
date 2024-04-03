@@ -162,7 +162,7 @@
 import { listPlugin } from "@/api/dbz/plugin";
 import { listDatabase } from "@/api/dbz/mcdatabase";
 import { listAllTables , listProperties } from "@/api/dbz/create"
-import {create, update} from "@/api/dbz/config";
+import { create, update } from "@/api/dbz/config";
 
 export default {
   name: "Create",

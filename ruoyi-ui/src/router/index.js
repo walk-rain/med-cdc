@@ -240,6 +240,21 @@ export const dynamicRoutes = [
       }
     ]
   },
+  {
+    path: '/ogg/info-check',
+    component: Layout,
+    hidden: true,
+    permissions: ['ogg:info:edit'],
+    children: [
+      {
+        path: 'process/:id',
+        component: () => import('@/views/ogg/process/index'),
+        name: 'Process',
+        meta: { title: '同步进程', activeMenu: '/ogg/info' },
+        props: true
+      },
+    ]
+  },
 ]
 
 // 防止连续点击多次路由报错
