@@ -14,7 +14,6 @@
           ref="syncSelect"
           v-model="queryParams.oggSyncInfoId"
           placeholder="请输入部署信息"
-          :key="selectKey"
           clearable
           style="width: 240px"
         >
@@ -205,7 +204,6 @@ export default {
       oggSyncInfoId: null,
       // 部署信息列表
       syncList: [],
-      selectKey: 0,
       // 进程类型
       processTypeList: [ {value: '未知'}, {value: '抽取'}, {value: '投递'}, {value: '复制'} ],
       // 进程状态
@@ -279,7 +277,9 @@ export default {
     getSyncList() {
       listInfo().then(response => {
         this.syncList = response.rows;
-        this.queryParams.oggSyncInfoId = parseInt(this.oggSyncInfoId, 10);
+        if (this.oggSyncInfoId) {
+          this.queryParams.oggSyncInfoId = parseInt(this.oggSyncInfoId, 10);
+        }
       });
     },
     // 取消按钮

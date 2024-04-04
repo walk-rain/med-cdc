@@ -13,6 +13,8 @@
         <result property="statusMonitorSwitch"    column="status_monitor_switch"    />
         <result property="latencyMonitorSwitch"    column="latency_monitor_switch"    />
         <result property="latencyThreshold"    column="latency_threshold"    />
+        <result property="deployment"    column="deployment"    />
+        <result property="processName"    column="process_name"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -23,8 +25,64 @@
         select id, sync_type, ogg_sync_process_id, dbz_connector_id, monitor_switch, status_monitor_switch, latency_monitor_switch, latency_threshold, create_by, create_time, update_by, update_time from process_monitor_config
     </sql>
 
+    <sql id="selectProcessMonitorConfigVo2">
+        SELECT
+            *
+        FROM
+            (
+                SELECT
+                    t.*,
+                    m.monitor_switch,
+                    m.status_monitor_switch,
+                    m.latency_monitor_switch,
+                    m.latency_threshold,
+                    m.create_by,
+                    m.create_time,
+                    m.update_by,
+                    m.update_time
+                FROM
+                    (
+                        SELECT
+                            'debezium' AS sync_type,
+                            NULL AS ogg_sync_process_id,
+                            t.id AS dbz_connector_id,
+                            c.cluster_name AS deployment,
+                            t.name AS process_name
+                        FROM
+                            dbz_connectors t
+                                LEFT JOIN dbz_cluster c ON t.cluster_id = c.id
+                    ) t
+                        LEFT JOIN process_monitor_config m ON t.dbz_connector_id = m.dbz_connector_id AND t.sync_type = m.sync_type
+                UNION ALL
+                SELECT
+                    t.*,
+                    m.monitor_switch,
+                    m.status_monitor_switch,
+                    m.latency_monitor_switch,
+                    m.latency_threshold,
+                    m.create_by,
+                    m.create_time,
+                    m.update_by,
+                    m.update_time
+                FROM
+                    (
+                        SELECT
+                            'ogg' AS sync_type,
+                            p.id AS ogg_sync_process_id,
+                            NULL AS dbz_connector_id,
+                            CONCAT_WS('_', s.system_name, CONCAT_WS(":", i.server_ip, i.ogg_manager_port), i.sync_type) AS deployment,
+                            p.process_name
+                        FROM
+                            ogg_sync_process p
+                                LEFT JOIN ogg_sync_info i ON p.ogg_sync_info_id = i.id
+                                LEFT JOIN mc_system s ON i.system_id = s.id
+                    ) t
+                        LEFT JOIN process_monitor_config m ON t.ogg_sync_process_id = m.ogg_sync_process_id AND t.sync_type = m.sync_type
+            ) r
+    </sql>
+
     <select id="selectProcessMonitorConfigList" parameterType="ProcessMonitorConfig" resultMap="ProcessMonitorConfigResult">
-        <include refid="selectProcessMonitorConfigVo"/>
+        <include refid="selectProcessMonitorConfigVo2"/>
         <where>
             <if test="syncType != null  and syncType != ''"> and sync_type = #{syncType}</if>
             <if test="oggSyncProcessId != null "> and ogg_sync_process_id = #{oggSyncProcessId}</if>

@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询进程监控配置列表
 export function listConfig(query) {
   return request({
-    url: '/system/config/list',
+    url: '/alert/config/list',
     method: 'get',
     params: query
   })
@@ -12,7 +12,7 @@ export function listConfig(query) {
 // 查询进程监控配置详细
 export function getConfig(id) {
   return request({
-    url: '/system/config/' + id,
+    url: '/alert/config/' + id,
     method: 'get'
   })
 }
@@ -20,7 +20,7 @@ export function getConfig(id) {
 // 新增进程监控配置
 export function addConfig(data) {
   return request({
-    url: '/system/config',
+    url: '/alert/config',
     method: 'post',
     data: data
   })
@@ -29,7 +29,7 @@ export function addConfig(data) {
 // 修改进程监控配置
 export function updateConfig(data) {
   return request({
-    url: '/system/config',
+    url: '/alert/config',
     method: 'put',
     data: data
   })
@@ -38,7 +38,7 @@ export function updateConfig(data) {
 // 删除进程监控配置
 export function delConfig(id) {
   return request({
-    url: '/system/config/' + id,
+    url: '/alert/config/' + id,
     method: 'delete'
   })
 }

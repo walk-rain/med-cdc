@@ -1,26 +1,18 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="ogg同步进程id" prop="oggSyncProcessId">
+      <el-form-item label="部署信息" prop="deployment">
         <el-input
-          v-model="queryParams.oggSyncProcessId"
-          placeholder="请输入ogg同步进程id"
+          v-model="queryParams.deployment"
+          placeholder="请输入部署信息"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="debezium同步id" prop="dbzConnectorId">
+      <el-form-item label="进程名称" prop="processName">
         <el-input
-          v-model="queryParams.dbzConnectorId"
-          placeholder="请输入debezium同步id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="延迟阈值" prop="latencyThreshold">
-        <el-input
-          v-model="queryParams.latencyThreshold"
-          placeholder="请输入延迟阈值"
+          v-model="queryParams.processName"
+          placeholder="请输入进程名称"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -79,14 +71,21 @@
 
     <el-table v-loading="loading" :data="configList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键" align="center" prop="id" />
+      <el-table-column label="主键" align="center" prop="id" v-if="false"/>
       <el-table-column label="同步类型" align="center" prop="syncType" />
-      <el-table-column label="ogg同步进程id" align="center" prop="oggSyncProcessId" />
-      <el-table-column label="debezium同步id" align="center" prop="dbzConnectorId" />
-      <el-table-column label="监控总开关" align="center" prop="monitorSwitch" />
-      <el-table-column label="状态监控开关" align="center" prop="statusMonitorSwitch" />
-      <el-table-column label="延迟监控开关" align="center" prop="latencyMonitorSwitch" />
-      <el-table-column label="延迟阈值" align="center" prop="latencyThreshold" />
+      <el-table-column label="部署信息" align="center" prop="deployment" />
+      <el-table-column label="进程名称" align="center" prop="processName" />
+      <el-table-column label="告警开关" align="center" key="monitorSwitch" >
+        <template slot-scope="scope">
+          <el-switch
+            v-model="scope.row.monitorSwitch"
+            active-value="on"
+            inactive-value="off"
+            @change="handleStatusChange(scope.row)"
+          ></el-switch>
+        </template>
+      </el-table-column>
+      <el-table-column label="更新时间" align="center" prop="updateTime" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -172,6 +171,8 @@ export default {
         statusMonitorSwitch: null,
         latencyMonitorSwitch: null,
         latencyThreshold: null,
+        deployment: null,
+        processName: null
       },
       // 表单参数
       form: {},

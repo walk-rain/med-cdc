@@ -46,6 +46,10 @@ public class ProcessMonitorConfig extends BaseEntity
   @Excel(name = "延迟阈值")
   private Long latencyThreshold;
 
+  private String deployment;
+
+  private String processName;
+
   public void setId(Long id)
   {
     this.id = id;
@@ -117,6 +121,22 @@ public class ProcessMonitorConfig extends BaseEntity
   public Long getLatencyThreshold()
   {
     return latencyThreshold;
+  }
+
+  public String getDeployment() {
+    return deployment;
+  }
+
+  public void setDeployment(String deployment) {
+    this.deployment = deployment;
+  }
+
+  public String getProcessName() {
+    return processName;
+  }
+
+  public void setProcessName(String processName) {
+    this.processName = processName;
   }
 
   @Override
