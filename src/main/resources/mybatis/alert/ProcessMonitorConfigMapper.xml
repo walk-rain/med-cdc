@@ -31,6 +31,7 @@
         FROM
             (
                 SELECT
+                    m.id,
                     t.*,
                     m.monitor_switch,
                     m.status_monitor_switch,
@@ -55,6 +56,7 @@
                         LEFT JOIN process_monitor_config m ON t.dbz_connector_id = m.dbz_connector_id AND t.sync_type = m.sync_type
                 UNION ALL
                 SELECT
+                    m.id,
                     t.*,
                     m.monitor_switch,
                     m.status_monitor_switch,
@@ -91,6 +93,12 @@
             <if test="statusMonitorSwitch != null  and statusMonitorSwitch != ''"> and status_monitor_switch = #{statusMonitorSwitch}</if>
             <if test="latencyMonitorSwitch != null  and latencyMonitorSwitch != ''"> and latency_monitor_switch = #{latencyMonitorSwitch}</if>
             <if test="latencyThreshold != null "> and latency_threshold = #{latencyThreshold}</if>
+            <if test="deployment != null and deployment != ''">
+                AND r.deployment like concat('%', #{deployment}, '%')
+            </if>
+            <if test="processName != null and processName != ''">
+                AND r.process_name like concat('%', #{processName}, '%')
+            </if>
         </where>
     </select>
 

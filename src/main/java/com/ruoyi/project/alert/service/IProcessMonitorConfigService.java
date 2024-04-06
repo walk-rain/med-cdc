@@ -2,6 +2,7 @@ package com.ruoyi.project.alert.service;
 
 import java.util.List;
 import com.ruoyi.project.alert.domain.ProcessMonitorConfig;
+import com.ruoyi.project.system.domain.SysUser;
 
 /**
  * 进程监控配置Service接口
@@ -58,5 +59,7 @@ public interface IProcessMonitorConfigService
    * @return 结果
    */
   public int deleteProcessMonitorConfigById(Long id);
+
+  public int updateAlertStatus(ProcessMonitorConfig processMonitorConfig);
 }
 

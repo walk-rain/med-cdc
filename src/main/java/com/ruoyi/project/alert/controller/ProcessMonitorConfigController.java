@@ -1,7 +1,10 @@
 package com.ruoyi.project.alert.controller;
 
+import java.util.Date;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.project.system.domain.SysUser;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -100,6 +103,22 @@ public class ProcessMonitorConfigController extends BaseController
   public AjaxResult remove(@PathVariable Long[] ids)
   {
     return toAjax(processMonitorConfigService.deleteProcessMonitorConfigByIds(ids));
+  }
+
+  /**
+   * 状态修改
+   */
+  @PreAuthorize("@ss.hasPermi('alert:config:edit')")
+  @Log(title = "进程监控配置", businessType = BusinessType.UPDATE)
+  @PutMapping("/changeStatus")
+  public AjaxResult changeStatus(@RequestBody ProcessMonitorConfig processMonitorConfig)
+  {
+    processMonitorConfig.setUpdateTime(new Date());
+    if (processMonitorConfig.getId() != null) {
+      return toAjax(processMonitorConfigService.updateAlertStatus(processMonitorConfig));
+    } else {
+      return toAjax(processMonitorConfigService.insertProcessMonitorConfig(processMonitorConfig));
+    }
   }
 }
 

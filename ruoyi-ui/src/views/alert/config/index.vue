@@ -117,14 +117,26 @@
     <!-- 添加或修改进程监控配置对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="ogg同步进程id" prop="oggSyncProcessId">
-          <el-input v-model="form.oggSyncProcessId" placeholder="请输入ogg同步进程id" />
+        <el-form-item label="状态告警">
+          <el-radio-group v-model="form.statusMonitorSwitch">
+            <el-radio
+              v-for="dict in statusList"
+              :key="dict.value"
+              :label="dict.value"
+            >{{dict.label}}</el-radio>
+          </el-radio-group>
         </el-form-item>
-        <el-form-item label="debezium同步id" prop="dbzConnectorId">
-          <el-input v-model="form.dbzConnectorId" placeholder="请输入debezium同步id" />
+        <el-form-item label="延迟告警">
+          <el-radio-group v-model="form.latencyMonitorSwitch">
+            <el-radio
+              v-for="dict in statusList"
+              :key="dict.value"
+              :label="dict.value"
+            >{{dict.label}}</el-radio>
+          </el-radio-group>
         </el-form-item>
         <el-form-item label="延迟阈值" prop="latencyThreshold">
-          <el-input v-model="form.latencyThreshold" placeholder="请输入延迟阈值" />
+          <el-input v-model="form.latencyThreshold" placeholder="请输入延迟阈值" /> 秒
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -136,7 +148,7 @@
 </template>
 
 <script>
-import { listConfig, getConfig, delConfig, addConfig, updateConfig } from "@/api/alert/config";
+import { listConfig, getConfig, delConfig, addConfig, updateConfig, changeStatus } from "@/api/alert/config";
 
 export default {
   name: "Config",
@@ -146,6 +158,8 @@ export default {
       loading: true,
       // 选中数组
       ids: [],
+      // 开启状态
+      statusList: [ { value: 'on', label: '开启' }, { value: 'off', label: '关闭' } ],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -254,12 +268,19 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
+      console.log(row)
       const id = row.id || this.ids
-      getConfig(id).then(response => {
-        this.form = response.data;
+      if (row.id != null) {
+        getConfig(id).then(response => {
+          this.form = response.data;
+          this.open = true;
+          this.title = "修改进程监控配置";
+        });
+      } else {
+        this.form = row
         this.open = true;
         this.title = "修改进程监控配置";
-      });
+      }
     },
     /** 提交按钮 */
     submitForm() {
@@ -296,7 +317,17 @@ export default {
       this.download('system/config/export', {
         ...this.queryParams
       }, `config_${new Date().getTime()}.xlsx`)
-    }
+    },
+    handleStatusChange(row) {
+      let text = row.monitorSwitch === "on" ? "开启" : "关闭";
+      this.$modal.confirm('确认要"' + text + '"告警吗？').then(function() {
+        return changeStatus(row);
+      }).then(() => {
+        this.$modal.msgSuccess(text + "成功");
+      }).catch(function() {
+        row.status = row.monitorSwitch === "on" ? "off" : "on";
+      });
+    },
   }
 };
 </script>

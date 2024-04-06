@@ -42,3 +42,11 @@ export function delConfig(id) {
     method: 'delete'
   })
 }
+
+export function changeStatus(data) {
+  return request({
+    url: '/alert/config/changeStatus',
+    method: 'put',
+    data: data
+  })
+}

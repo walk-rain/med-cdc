@@ -93,5 +93,10 @@ public class ProcessMonitorConfigServiceImpl implements IProcessMonitorConfigSer
   {
     return processMonitorConfigMapper.deleteProcessMonitorConfigById(id);
   }
+
+  @Override
+  public int updateAlertStatus(ProcessMonitorConfig processMonitorConfig) {
+    return processMonitorConfigMapper.updateProcessMonitorConfig(processMonitorConfig);
+  }
 }
 
