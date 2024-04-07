@@ -32,6 +32,9 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
     DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
     String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
     Status connectorStatus = KafkaConnectService.getConnectorStatus(resourceUrl, connector.getName());
+    if (connectorStatus == null) {
+      return null;
+    }
     DbzStatusBO dbzStatus = new DbzStatusBO();
     int totalNum = 0;
     int runningNum = 0;

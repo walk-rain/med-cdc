@@ -157,6 +157,14 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   }
 
   @Override
+  public void getConnectors() {
+    List<DbzCluster> dbzClusters = dbzClusterMapper.selectDbzClusterList(null);
+    for (DbzCluster cluster : dbzClusters) {
+      getConnectors(cluster.getId());
+    }
+  }
+
+  @Override
   public DbzConnectorsCount getStateCountByClusterId(Long clusterId) {
     List<Map<String, Object>> stateCounts = dbzConnectorsMapper.getStateCountByClusterId(clusterId);
     HashMap<String, Integer> countsMap = new HashMap<>();

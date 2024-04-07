@@ -130,6 +130,7 @@ public class OggSyncProcessServiceImpl implements IOggSyncProcessService
     }
   }
 
+  @Override
   public void modifyProcess() {
     List<OggSyncInfo> oggSyncInfos = oggSyncInfoMapper.selectOggSyncInfoList(null);
     for (OggSyncInfo sync : oggSyncInfos) {

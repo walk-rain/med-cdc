@@ -15,6 +15,8 @@
         <result property="latencyThreshold"    column="latency_threshold"    />
         <result property="deployment"    column="deployment"    />
         <result property="processName"    column="process_name"    />
+        <result property="state"    column="state"    />
+        <result property="auditTime"    column="audit_time"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -48,7 +50,9 @@
                             NULL AS ogg_sync_process_id,
                             t.id AS dbz_connector_id,
                             c.cluster_name AS deployment,
-                            t.name AS process_name
+                            t.name AS process_name,
+                            t.state,
+                            null as audit_time
                         FROM
                             dbz_connectors t
                                 LEFT JOIN dbz_cluster c ON t.cluster_id = c.id
@@ -73,7 +77,9 @@
                             p.id AS ogg_sync_process_id,
                             NULL AS dbz_connector_id,
                             CONCAT_WS('_', s.system_name, CONCAT_WS(":", i.server_ip, i.ogg_manager_port), i.sync_type) AS deployment,
-                            p.process_name
+                            p.process_name,
+                            p.process_status as state,
+                            p.audit_time
                         FROM
                             ogg_sync_process p
                                 LEFT JOIN ogg_sync_info i ON p.ogg_sync_info_id = i.id

@@ -70,6 +70,8 @@ public interface IDbzConnectorsService
 
   public void getConnectors(Long clusterId);
 
+  public void getConnectors();
+
   public DbzConnectorsCount getStateCountByClusterId(Long clusterId);
 }
 

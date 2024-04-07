@@ -31,6 +31,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
+          disabled="true"
           v-hasPermi="['alert:config:add']"
         >新增</el-button>
       </el-col>
@@ -136,7 +137,8 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="延迟阈值" prop="latencyThreshold">
-          <el-input v-model="form.latencyThreshold" placeholder="请输入延迟阈值" /> 秒
+          <el-input v-model="form.latencyThreshold" placeholder="请输入延迟阈值" type="number"
+                    :disabled="form.latencyMonitorSwitch !== 'on'" style="width: 150px" /> 秒
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">

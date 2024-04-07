@@ -5,6 +5,8 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.framework.aspectj.lang.annotation.Excel;
 import com.ruoyi.framework.web.domain.BaseEntity;
 
+import java.util.Date;
+
 /**
  * 进程监控配置对象 process_monitor_config
  *
@@ -49,6 +51,10 @@ public class ProcessMonitorConfig extends BaseEntity
   private String deployment;
 
   private String processName;
+
+  private String state;
+
+  private Date auditTime;
 
   public void setId(Long id)
   {
@@ -137,6 +143,22 @@ public class ProcessMonitorConfig extends BaseEntity
 
   public void setProcessName(String processName) {
     this.processName = processName;
+  }
+
+  public String getState() {
+    return state;
+  }
+
+  public void setState(String state) {
+    this.state = state;
+  }
+
+  public Date getAuditTime() {
+    return auditTime;
+  }
+
+  public void setAuditTime(Date auditTime) {
+    this.auditTime = auditTime;
   }
 
   @Override

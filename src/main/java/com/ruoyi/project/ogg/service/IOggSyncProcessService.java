@@ -63,5 +63,7 @@ public interface IOggSyncProcessService
   public int deleteOggSyncProcessExcept(OggSyncProcessDeleteParam param);
 
   public void modifyOggSyncProcess(Long id);
+
+  public void modifyProcess();
 }
 
