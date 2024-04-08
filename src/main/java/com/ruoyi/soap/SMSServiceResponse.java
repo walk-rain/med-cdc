@@ -1,23 +1,24 @@
 
-package cn.com.webxml;
+package com.ruoyi.soap;
 
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
+import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlRootElement;
 import javax.xml.bind.annotation.XmlType;
 
 
 /**
- * <p>anonymous complex typeµÄ Java Àà¡£
+ * <p>anonymous complex typeçš„ Java ç±»ã€‚
  * 
- * <p>ÒÔÏÂÄ£Ê½Æ¬¶ÎÖ¸¶¨°üº¬ÔÚ´ËÀàÖĞµÄÔ¤ÆÚÄÚÈİ¡£
+ * <p>ä»¥ä¸‹æ¨¡å¼ç‰‡æ®µæŒ‡å®šåŒ…å«åœ¨æ­¤ç±»ä¸­çš„é¢„æœŸå†…å®¹ã€‚
  * 
  * <pre>
  * &lt;complexType&gt;
  *   &lt;complexContent&gt;
  *     &lt;restriction base="{http://www.w3.org/2001/XMLSchema}anyType"&gt;
  *       &lt;sequence&gt;
- *         &lt;element name="byProvinceName" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
+ *         &lt;element name="SMSServiceResult" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *       &lt;/sequence&gt;
  *     &lt;/restriction&gt;
  *   &lt;/complexContent&gt;
@@ -28,35 +29,36 @@ import javax.xml.bind.annotation.XmlType;
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "", propOrder = {
-    "byProvinceName"
+    "smsServiceResult"
 })
-@XmlRootElement(name = "getSupportCity")
-public class GetSupportCity {
+@XmlRootElement(name = "SMSServiceResponse")
+public class SMSServiceResponse {
 
-    protected String byProvinceName;
+    @XmlElement(name = "SMSServiceResult")
+    protected String smsServiceResult;
 
     /**
-     * »ñÈ¡byProvinceNameÊôĞÔµÄÖµ¡£
+     * è·å–smsServiceResultå±æ€§çš„å€¼ã€‚
      * 
      * @return
      *     possible object is
      *     {@link String }
      *     
      */
-    public String getByProvinceName() {
-        return byProvinceName;
+    public String getSMSServiceResult() {
+        return smsServiceResult;
     }
 
     /**
-     * ÉèÖÃbyProvinceNameÊôĞÔµÄÖµ¡£
+     * è®¾ç½®smsServiceResultå±æ€§çš„å€¼ã€‚
      * 
      * @param value
      *     allowed object is
      *     {@link String }
      *     
      */
-    public void setByProvinceName(String value) {
-        this.byProvinceName = value;
+    public void setSMSServiceResult(String value) {
+        this.smsServiceResult = value;
     }
 
 }

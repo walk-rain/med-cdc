@@ -65,5 +65,7 @@ public interface IOggSyncProcessService
   public void modifyOggSyncProcess(Long id);
 
   public void modifyProcess();
+
+  public Integer[] selectOggSyncProcessIdsByName(OggSyncProcessDeleteParam param);
 }
 

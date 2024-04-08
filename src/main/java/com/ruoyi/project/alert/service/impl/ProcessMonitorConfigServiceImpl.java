@@ -2,6 +2,8 @@ package com.ruoyi.project.alert.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.project.dbz.service.IDbzConnectorsService;
+import com.ruoyi.project.ogg.service.IOggSyncProcessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.project.alert.mapper.ProcessMonitorConfigMapper;
@@ -19,6 +21,12 @@ public class ProcessMonitorConfigServiceImpl implements IProcessMonitorConfigSer
 {
   @Autowired
   private ProcessMonitorConfigMapper processMonitorConfigMapper;
+
+  @Autowired
+  private IOggSyncProcessService oggSyncProcessService;
+
+  @Autowired
+  private IDbzConnectorsService dbzConnectorsService;
 
   /**
    * 查询进程监控配置
@@ -41,6 +49,8 @@ public class ProcessMonitorConfigServiceImpl implements IProcessMonitorConfigSer
   @Override
   public List<ProcessMonitorConfig> selectProcessMonitorConfigList(ProcessMonitorConfig processMonitorConfig)
   {
+    oggSyncProcessService.modifyProcess();
+    dbzConnectorsService.getConnectors();
     return processMonitorConfigMapper.selectProcessMonitorConfigList(processMonitorConfig);
   }
 
@@ -53,8 +63,19 @@ public class ProcessMonitorConfigServiceImpl implements IProcessMonitorConfigSer
   @Override
   public int insertProcessMonitorConfig(ProcessMonitorConfig processMonitorConfig)
   {
-    processMonitorConfig.setCreateTime(DateUtils.getNowDate());
-    return processMonitorConfigMapper.insertProcessMonitorConfig(processMonitorConfig);
+    ProcessMonitorConfig config = null;
+    if ("ogg".equalsIgnoreCase(processMonitorConfig.getSyncType())) {
+      config = processMonitorConfigMapper.selectProcessMonitorConfigByOgg(processMonitorConfig.getOggSyncProcessId());
+    } else if ("debezium".equalsIgnoreCase(processMonitorConfig.getSyncType())) {
+      config = processMonitorConfigMapper.selectProcessMonitorConfigByDebezium(processMonitorConfig.getDbzConnectorId());
+    }
+    if ((config != null) && (config.getId() != null)) {
+      processMonitorConfig.setId(config.getId());
+      return updateProcessMonitorConfig(processMonitorConfig);
+    } else {
+      processMonitorConfig.setCreateTime(DateUtils.getNowDate());
+      return processMonitorConfigMapper.insertProcessMonitorConfig(processMonitorConfig);
+    }
   }
 
   /**
@@ -97,6 +118,16 @@ public class ProcessMonitorConfigServiceImpl implements IProcessMonitorConfigSer
   @Override
   public int updateAlertStatus(ProcessMonitorConfig processMonitorConfig) {
     return processMonitorConfigMapper.updateProcessMonitorConfig(processMonitorConfig);
+  }
+
+  @Override
+  public int deleteProcessMonitorConfigByOgg(Integer[] ids) {
+    return processMonitorConfigMapper.deleteProcessMonitorConfigByOgg(ids);
+  }
+
+  @Override
+  public int deleteProcessMonitorConfigByDebezium(Long[] ids) {
+    return processMonitorConfigMapper.deleteProcessMonitorConfigByDebezium(ids);
   }
 }
 

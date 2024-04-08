@@ -61,5 +61,9 @@ public interface IProcessMonitorConfigService
   public int deleteProcessMonitorConfigById(Long id);
 
   public int updateAlertStatus(ProcessMonitorConfig processMonitorConfig);
+
+  public int deleteProcessMonitorConfigByOgg(Integer[] ids);
+
+  public int deleteProcessMonitorConfigByDebezium(Long[] ids);
 }
 

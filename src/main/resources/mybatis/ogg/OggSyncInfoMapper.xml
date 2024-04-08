@@ -13,6 +13,7 @@
         <result property="oggManagerPort"    column="ogg_manager_port"    />
         <result property="oggInstallDir"    column="ogg_install_dir"    />
         <result property="databaseId"    column="database_id"    />
+        <result property="checkpointTableName"    column="checkpoint_table_name"    />
         <result property="systemName"    column="system_name"    />
         <result property="syncInfo"    column="sync_info"    />
         <result property="createBy"    column="create_by"    />
@@ -22,7 +23,7 @@
     </resultMap>
 
     <sql id="selectOggSyncInfoVo">
-        select o.id, o.sync_type, o.server_type, o.system_id, o.server_ip, o.ogg_manager_port, o.ogg_install_dir, o.database_id,
+        select o.id, o.sync_type, o.server_type, o.system_id, o.server_ip, o.ogg_manager_port, o.ogg_install_dir, o.database_id, o.checkpoint_table_name,
                s.system_name, concat_ws('_',s.system_name,concat_ws(":",o.server_ip,o.ogg_manager_port),o.sync_type) as sync_info,
                o.create_by, o.create_time, o.update_by, o.update_time from ogg_sync_info o left join mc_system s on o.system_id = s.id
     </sql>
@@ -55,6 +56,7 @@
             <if test="oggManagerPort != null">ogg_manager_port,</if>
             <if test="oggInstallDir != null">ogg_install_dir,</if>
             <if test="databaseId != null">database_id,</if>
+            <if test="checkpointTableName != null">checkpoint_table_name,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -68,6 +70,7 @@
             <if test="oggManagerPort != null">#{oggManagerPort},</if>
             <if test="oggInstallDir != null">#{oggInstallDir},</if>
             <if test="databaseId != null">#{databaseId},</if>
+            <if test="checkpointTableName != null">#{checkpointTableName},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -85,6 +88,7 @@
             <if test="oggManagerPort != null">ogg_manager_port = #{oggManagerPort},</if>
             <if test="oggInstallDir != null">ogg_install_dir = #{oggInstallDir},</if>
             <if test="databaseId != null">database_id = #{databaseId},</if>
+            <if test="checkpointTableName != null">checkpoint_table_name = #{checkpointTableName},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>

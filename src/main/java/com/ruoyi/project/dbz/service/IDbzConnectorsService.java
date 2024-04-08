@@ -1,6 +1,8 @@
 package com.ruoyi.project.dbz.service;
 
 import java.util.List;
+
+import com.ruoyi.project.dbz.domain.ConnectorParam;
 import com.ruoyi.project.dbz.domain.DbzConnectors;
 import com.ruoyi.project.dbz.domain.DbzConnectorsCount;
 
@@ -73,5 +75,7 @@ public interface IDbzConnectorsService
   public void getConnectors();
 
   public DbzConnectorsCount getStateCountByClusterId(Long clusterId);
+
+  public Long[] selectDbzConnectorIdsByName(ConnectorParam connectorParam);
 }
 

@@ -18,7 +18,7 @@ public class ProcessMonitorConfig extends BaseEntity
   private static final long serialVersionUID = 1L;
 
   /** 主键 */
-  private Long id;
+  private Integer id;
 
   /** 同步类型 */
   @Excel(name = "同步类型")
@@ -26,7 +26,7 @@ public class ProcessMonitorConfig extends BaseEntity
 
   /** ogg同步进程id */
   @Excel(name = "ogg同步进程id")
-  private Long oggSyncProcessId;
+  private Integer oggSyncProcessId;
 
   /** debezium同步id */
   @Excel(name = "debezium同步id")
@@ -56,12 +56,12 @@ public class ProcessMonitorConfig extends BaseEntity
 
   private Date auditTime;
 
-  public void setId(Long id)
+  public void setId(Integer id)
   {
     this.id = id;
   }
 
-  public Long getId()
+  public Integer getId()
   {
     return id;
   }
@@ -74,12 +74,12 @@ public class ProcessMonitorConfig extends BaseEntity
   {
     return syncType;
   }
-  public void setOggSyncProcessId(Long oggSyncProcessId)
+  public void setOggSyncProcessId(Integer oggSyncProcessId)
   {
     this.oggSyncProcessId = oggSyncProcessId;
   }
 
-  public Long getOggSyncProcessId()
+  public Integer getOggSyncProcessId()
   {
     return oggSyncProcessId;
   }

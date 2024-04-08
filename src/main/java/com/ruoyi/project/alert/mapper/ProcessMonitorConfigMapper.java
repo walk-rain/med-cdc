@@ -58,5 +58,13 @@ public interface ProcessMonitorConfigMapper
    * @return 结果
    */
   public int deleteProcessMonitorConfigByIds(Long[] ids);
+
+  public ProcessMonitorConfig selectProcessMonitorConfigByOgg(Integer id);
+
+  public ProcessMonitorConfig selectProcessMonitorConfigByDebezium(Long id);
+
+  public int deleteProcessMonitorConfigByOgg(Integer[] id);
+
+  public int deleteProcessMonitorConfigByDebezium(Long[] id);
 }
 

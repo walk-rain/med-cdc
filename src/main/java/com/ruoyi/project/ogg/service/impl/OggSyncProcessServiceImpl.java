@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.project.alert.mapper.ProcessMonitorConfigMapper;
 import com.ruoyi.project.database.ConnectionManager;
 import com.ruoyi.project.database.DatabaseConfig;
 import com.ruoyi.project.dbz.domain.McDatabase;
@@ -35,6 +36,9 @@ public class OggSyncProcessServiceImpl implements IOggSyncProcessService
 {
   @Autowired
   private OggSyncProcessMapper oggSyncProcessMapper;
+
+  @Autowired
+  private ProcessMonitorConfigMapper processMonitorConfigMapper;
 
   @Autowired
   private OggSyncInfoMapper oggSyncInfoMapper;
@@ -138,6 +142,11 @@ public class OggSyncProcessServiceImpl implements IOggSyncProcessService
     }
   }
 
+  @Override
+  public Integer[] selectOggSyncProcessIdsByName(OggSyncProcessDeleteParam param) {
+    return oggSyncProcessMapper.selectOggSyncProcessIdsByName(param);
+  }
+
   public void modifyProcess(Long syncInfoId) {
     OggSyncInfo sync = oggSyncInfoMapper.selectOggSyncInfoById(syncInfoId);
     Long databaseId = sync.getDatabaseId();
@@ -152,7 +161,7 @@ public class OggSyncProcessServiceImpl implements IOggSyncProcessService
     Connection connection = ConnectionManager.getConnection(config, 2);
 
     OGGMonitorAPI api = new OGGMonitorAPI();
-    List<CheckPoint> checkpoints = api.getCheckpoints(connection, "test.checkpoint");
+    List<CheckPoint> checkpoints = api.getCheckpoints(connection, sync.getCheckpointTableName());
 
     OggSyncProcessDeleteParam deleteParam = new OggSyncProcessDeleteParam();
     deleteParam.setSyncInfoId(syncInfoId);
@@ -189,9 +198,12 @@ public class OggSyncProcessServiceImpl implements IOggSyncProcessService
     }
     deleteParam.setProcessNames(processNames.toArray(new String[0]));
     if (!processNames.isEmpty()) {
+      Integer[] processIds = selectOggSyncProcessIdsByName(deleteParam);
+      if (processIds.length > 0) {
+        processMonitorConfigMapper.deleteProcessMonitorConfigByOgg(processIds);
+      }
       oggSyncProcessMapper.deleteOggSyncProcessExcept(deleteParam);
     }
-
     ConnectionManager.releaseConnection(connection);
   }
 

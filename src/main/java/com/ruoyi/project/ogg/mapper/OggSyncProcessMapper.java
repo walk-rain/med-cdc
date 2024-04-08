@@ -61,4 +61,6 @@ public interface OggSyncProcessMapper
   public int deleteOggSyncProcessByIds(Long[] ids);
 
   public int deleteOggSyncProcessExcept(OggSyncProcessDeleteParam param);
+
+  public Integer[] selectOggSyncProcessIdsByName(OggSyncProcessDeleteParam param);
 }

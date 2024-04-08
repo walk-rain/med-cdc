@@ -4,16 +4,14 @@ import java.util.*;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.project.dbz.domain.DbzCluster;
-import com.ruoyi.project.dbz.domain.DbzConnectorsCount;
-import com.ruoyi.project.dbz.domain.Status;
+import com.ruoyi.project.alert.mapper.ProcessMonitorConfigMapper;
+import com.ruoyi.project.dbz.domain.*;
 import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
 import com.ruoyi.project.dbz.service.KafkaConnectService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import com.ruoyi.project.dbz.mapper.DbzConnectorsMapper;
-import com.ruoyi.project.dbz.domain.DbzConnectors;
 import com.ruoyi.project.dbz.service.IDbzConnectorsService;
 import org.springframework.web.client.RestTemplate;
 import scala.Int;
@@ -32,6 +30,9 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
 
   @Autowired
   private DbzClusterMapper dbzClusterMapper;
+
+  @Autowired
+  private ProcessMonitorConfigMapper processMonitorConfigMapper;
 
   /**
    * 查询同步进程
@@ -152,6 +153,13 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
       names.add(dbzConnectors.getName());
     }
     if (!names.isEmpty()) {
+      ConnectorParam connectorParam = new ConnectorParam();
+      connectorParam.setClusterId(clusterId);
+      connectorParam.setConnectorNames(names.toArray(new String[0]));
+      Long[] connectorIds = selectDbzConnectorIdsByName(connectorParam);
+      if (connectorIds.length > 0) {
+        processMonitorConfigMapper.deleteProcessMonitorConfigByDebezium(connectorIds);
+      }
       deleteDbzConnectorsNameExcept(names.toArray(new String[0]));
     }
   }
@@ -186,5 +194,10 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
     connectorsCount.setTotal(totalCount);
     connectorsCount.setStateCounts(stateCounts);
     return connectorsCount;
+  }
+
+  @Override
+  public Long[] selectDbzConnectorIdsByName(ConnectorParam connectorParam) {
+    return dbzConnectorsMapper.selectDbzConnectorIdsByName(connectorParam);
   }
 }

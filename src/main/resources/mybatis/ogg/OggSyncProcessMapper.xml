@@ -101,4 +101,11 @@
             #{name}
         </foreach>
     </delete>
+
+    <select id="selectOggSyncProcessIdsByName" parameterType="OggSyncProcessDeleteParam" resultType="Integer">
+        select id from ogg_sync_process where ogg_sync_info_id = #{syncInfoId} and process_name not in
+        <foreach item="name" collection="processNames" open="(" separator="," close=")">
+            #{name}
+        </foreach>
+    </select>
 </mapper>

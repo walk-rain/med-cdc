@@ -46,6 +46,10 @@ public class OggSyncInfo extends BaseEntity
   @Excel(name = "数据库id")
   private Long databaseId;
 
+  /** 检查点表名 */
+  @Excel(name = "检查点表名")
+  private String checkpointTableName;
+
   /** 系统名称 */
   @Excel(name = "系统名称")
   private String systemName;
@@ -141,6 +145,14 @@ public class OggSyncInfo extends BaseEntity
 
   public void setSyncInfo(String syncInfo) {
     this.syncInfo = syncInfo;
+  }
+
+  public String getCheckpointTableName() {
+    return checkpointTableName;
+  }
+
+  public void setCheckpointTableName(String checkpointTableName) {
+    this.checkpointTableName = checkpointTableName;
   }
 
   @Override

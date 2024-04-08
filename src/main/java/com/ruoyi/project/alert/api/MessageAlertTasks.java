@@ -5,6 +5,8 @@ import com.ruoyi.project.alert.service.IProcessMonitorConfigService;
 import com.ruoyi.project.dbz.api.KafkaConnectAPI;
 import com.ruoyi.project.dbz.service.IDbzConnectorsService;
 import com.ruoyi.project.ogg.service.IOggSyncProcessService;
+import com.ruoyi.soap.SMSWebService;
+import com.ruoyi.soap.SMSWebServiceSoap;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -13,7 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-@Component("MessageAlterTasks")
+@Component("MessageAlertTasks")
 public class MessageAlertTasks {
 
   @Autowired
@@ -72,9 +74,24 @@ public class MessageAlertTasks {
         }
       }
     }
-    msg.append("进程 ").append(abnormalProcessNames).append(" 状态异常；")
-        .append("进程 ").append(highLatencyProcessNames).append(" 延迟过高。");
+    if (!abnormalProcessNames.isEmpty()) {
+      msg.append("进程 ").append(abnormalProcessNames).append(" 状态异常");
+    }
+    if (!highLatencyProcessNames.isEmpty()) {
+      if (msg.length() > 0) { msg.append("；"); }
+      msg.append("进程 ").append(highLatencyProcessNames).append(" 延迟过高。");
+    }
+    if (msg.length() > 0) { msg.append("。"); }
     System.out.println(msg);
+
+    if (!abnormalProcessNames.isEmpty() || !highLatencyProcessNames.isEmpty()) {
+      SMSWebService smsWebService = new SMSWebService();
+      SMSWebServiceSoap smsWebServiceSoap = smsWebService.getSMSWebServiceSoap();
+      String contentXML = "<Request><SMSType>HIS</SMSType><Phone>18522366230</Phone><Content>" + msg + "</Content></Request>";
+      System.out.println("request: " + contentXML);
+      String response = smsWebServiceSoap.smsService("SMS001", contentXML);
+      System.out.println("response: " + response);
+    }
   }
 
   public static void main(String[] args) {

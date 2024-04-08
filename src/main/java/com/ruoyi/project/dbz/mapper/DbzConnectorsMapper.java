@@ -3,6 +3,7 @@ package com.ruoyi.project.dbz.mapper;
 import java.util.List;
 import java.util.Map;
 
+import com.ruoyi.project.dbz.domain.ConnectorParam;
 import com.ruoyi.project.dbz.domain.DbzConnectors;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -73,4 +74,6 @@ public interface DbzConnectorsMapper
 
   @Select("SELECT state, COUNT(*) as count FROM dbz_connectors WHERE cluster_id = #{clusterId} GROUP BY state")
   List<Map<String, Object>> getStateCountByClusterId(@Param("clusterId") Long clusterId);
+
+  public Long[] selectDbzConnectorIdsByName(ConnectorParam connectorParam);
 }

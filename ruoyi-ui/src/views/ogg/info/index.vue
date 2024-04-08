@@ -191,6 +191,9 @@
             />
           </el-select>
         </el-form-item>
+        <el-form-item label="检查点表名" prop="checkpointTableName">
+          <el-input v-model="form.checkpointTableName" placeholder="请输入检查点表名" />
+        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -306,6 +309,7 @@ export default {
         oggManagerPort: null,
         oggInstallDir: null,
         databaseId: null,
+        checkpointTableName: null,
         createBy: null,
         createTime: null,
         updateBy: null,

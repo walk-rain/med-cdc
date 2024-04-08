@@ -139,4 +139,11 @@
             #{name}
         </foreach>
     </delete>
+
+    <select id="selectDbzConnectorIdsByName" parameterType="ConnectorParam" resultType="Long">
+        select id from dbz_connectors where cluster_id = #{clusterId} and name not in
+        <foreach item="name" collection="connectorNames" open="(" separator="," close=")">
+            #{name}
+        </foreach>
+    </select>
 </mapper>

@@ -113,6 +113,16 @@
         where id = #{id}
     </select>
 
+    <select id="selectProcessMonitorConfigByOgg" parameterType="Integer" resultMap="ProcessMonitorConfigResult">
+        <include refid="selectProcessMonitorConfigVo"/>
+        where ogg_sync_process_id = #{id}
+    </select>
+
+    <select id="selectProcessMonitorConfigByDebezium" parameterType="Long" resultMap="ProcessMonitorConfigResult">
+        <include refid="selectProcessMonitorConfigVo"/>
+        where dbz_connector_id = #{id}
+    </select>
+
     <insert id="insertProcessMonitorConfig" parameterType="ProcessMonitorConfig" useGeneratedKeys="true" keyProperty="id">
         insert into process_monitor_config
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -167,6 +177,19 @@
 
     <delete id="deleteProcessMonitorConfigByIds" parameterType="String">
         delete from process_monitor_config where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteProcessMonitorConfigByOgg" parameterType="String">
+        delete from process_monitor_config where sync_type = 'ogg' and ogg_sync_process_id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <delete id="deleteProcessMonitorConfigByDebezium" parameterType="String">
+        delete from process_monitor_config where sync_type = 'debezium' and dbz_connector_id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
