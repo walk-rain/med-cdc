@@ -77,4 +77,13 @@ public class DbzConfigController extends BaseController {
   {
     return success(dbzConfigService.createConfig(clusterId, configJson));
   }
+
+  @PreAuthorize("@ss.hasPermi('dbz:config:query')")
+  @GetMapping(value = "/last_connect_offset")
+  public AjaxResult getLastConnectOffset(@RequestParam("id") Long clusterId, @RequestParam("key") String key)
+  {
+    System.out.println(clusterId);
+    System.out.println(key);
+    return success(dbzConfigService.getLastConnectOffset(clusterId, key));
+  }
 }

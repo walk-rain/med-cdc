@@ -1,5 +1,7 @@
 package com.ruoyi.project.dbz.service.impl;
 
+import com.ruoyi.project.dbz.api.KafkaAPI;
+import com.ruoyi.project.dbz.api.KafkaTopicRecord;
 import com.ruoyi.project.dbz.domain.*;
 import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
 import com.ruoyi.project.dbz.service.IDbzConfigService;
@@ -131,5 +133,15 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
     if (dbzCluster == null) return null;
     String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
     return KafkaConnectService.createConfig(resourceUrl, configJson);
+  }
+
+  @Override
+  public String getLastConnectOffset(Long clusterId, String key) {
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
+    if (dbzCluster == null) return null;
+    KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
+    KafkaTopicRecord record = api.getLastConnectOffsetByKey(key);
+    System.out.println(record);
+    return record.toString();
   }
 }

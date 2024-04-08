@@ -67,3 +67,11 @@ export function create(query) {
     params: query
   })
 }
+
+export function getLastConnectOffset(query) {
+  return request({
+    url: '/dbz/config/last_connect_offset',
+    method: 'get',
+    params: query
+  })
+}

@@ -23,4 +23,6 @@ public interface IDbzConfigService {
   public DbzResponse updateConfig(Long connectorId, String configJson);
 
   public DbzResponse createConfig(Long clusterId, String configJson);
+
+  public String getLastConnectOffset(Long clusterId, String key);
 }

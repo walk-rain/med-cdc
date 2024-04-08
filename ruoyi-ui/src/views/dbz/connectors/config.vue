@@ -40,7 +40,7 @@
 
           <br/>
 
-          <el-descriptions title="">
+          <el-descriptions title="" direction="vertical" :column="4" border>
             <el-descriptions-item label="名称">{{connector.name}}</el-descriptions-item>
             <el-descriptions-item label="状态">
               <el-tag size="small">{{connector.state}}</el-tag>
@@ -49,6 +49,7 @@
             <el-descriptions-item label="类型">
               <el-tag size="small">{{connector.type}}</el-tag>
             </el-descriptions-item>
+            <el-descriptions-item label="偏移量">{{connectOffset}}</el-descriptions-item>
           </el-descriptions>
 
           <el-table v-loading="loading" :data="taskList" style="margin-top: 25px">
@@ -138,6 +139,8 @@
 
       </el-tabs>
 
+      <el-button size="mini" style='position: absolute;right:220px;top:5px;'
+                 @click="refreshData">刷新</el-button>
       <el-button v-if="connector.state === 'RUNNING'" size='mini' style='position: absolute;right:150px;top:5px;'
                  @click="handleStop(connectorId)">停止</el-button>
       <el-button v-else size='mini' style='position: absolute;right:150px;top:5px;'
@@ -151,7 +154,7 @@
 </template>
 
 <script>
-  import {getInfo, getStatus , restartWorker, start, stop, restart, update , deleteConfig } from "@/api/dbz/config";
+  import {getInfo, getStatus , restartWorker, start, stop, restart, update , deleteConfig, getLastConnectOffset } from "@/api/dbz/config";
   import hljs from "highlight.js/lib/highlight";
   import "highlight.js/styles/github-gist.css";
 
@@ -183,11 +186,13 @@
               },
               step: 0,
               newPropertyName: "",
+            connectOffset: null,
           };
       },
       created() {
           this.clusterId = this.$route.params.clusterId;
           this.connectorId = this.$route.params.connectorId;
+          console.log(this.connectorId)
           this.getList();
           this.getConnectorConfig();
       },
@@ -278,6 +283,18 @@
                 //   console.log(key)
                 //   console.log(this.configMap[key])
                 // }
+                this.lastConnectOffset();
+              }
+            });
+          }
+        },
+        lastConnectOffset() {
+          if ((this.form.properties['name']) && (this.form.properties['database.server.name'])) {
+            const clusterId = this.clusterId
+            const key = '["' + this.form.properties['name'] + '",{"server":"' + this.form.properties['database.server.name'] + '"}]';
+            getLastConnectOffset({id: clusterId, key: key}).then((response) => {
+              if (response.msg) {
+                this.connectOffset = response.msg
               }
             });
           }
@@ -318,8 +335,14 @@
             this.$store.dispatch("tagsView/delView", this.$route);
             this.$router.push("/dbz/cluster-check/connectors/" + this.clusterId);
           }).catch(() => {});
-        }
-      }
+        },
+      refreshData() {
+        // 在这个方法中重新加载数据
+        this.loading = true;
+        this.getList();
+        this.getConnectorConfig();
+      },
+    }
   }
 </script>
 <style lang="scss">
