@@ -47,7 +47,7 @@ public class MessageAlertTasks {
     }
   }
 
-  public void send() {
+  public void send(String phoneNumbers) {
     StringBuilder msg = new StringBuilder();
     oggSyncProcessService.modifyProcess();
     dbzConnectorsService.getConnectors();
@@ -87,15 +87,16 @@ public class MessageAlertTasks {
     if (!abnormalProcessNames.isEmpty() || !highLatencyProcessNames.isEmpty()) {
       SMSWebService smsWebService = new SMSWebService();
       SMSWebServiceSoap smsWebServiceSoap = smsWebService.getSMSWebServiceSoap();
-      String contentXML = "<Request><SMSType>HIS</SMSType><Phone>18522366230</Phone><Content>" + msg + "</Content></Request>";
-      System.out.println("request: " + contentXML);
-      String response = smsWebServiceSoap.smsService("SMS001", contentXML);
-      System.out.println("response: " + response);
-    }
-  }
 
-  public static void main(String[] args) {
-    MessageAlertTasks tasks = new MessageAlertTasks();
-    tasks.debezium();
+      for (String number : phoneNumbers.split(",")) {
+        if (number.length() == 11) {
+          System.out.println("send to phone: " + number);
+          String contentXML = "<Request><SMSType>HIS</SMSType><Phone>" + number + "</Phone><Content>" + msg + "</Content></Request>";
+          System.out.println("request: " + contentXML);
+          String response = smsWebServiceSoap.smsService("SMS001", contentXML);
+          System.out.println("response: " + response);
+        }
+      }
+    }
   }
 }
