@@ -10,28 +10,36 @@
               <el-col :span="4">
                 <div>
                   <el-statistic title="全部">
-                    <template style="font-size: 60px" slot="formatter"> {{taskStatistics.totalNum}} </template>
+                    <template slot="formatter">
+                        <span style="font-size: 35px; border: #1e1e1e">{{taskStatistics.totalNum}}</span>
+                    </template>
                   </el-statistic>
                 </div>
               </el-col>
               <el-col :span="4">
                 <div>
                   <el-statistic title="运行">
-                    <template style="font-size: 60px" slot="formatter"> {{taskStatistics.runningNum}} </template>
+                    <template slot="formatter">
+                      <span style="font-size: 35px; color: green">{{taskStatistics.runningNum}}</span>
+                    </template>
                   </el-statistic>
                 </div>
               </el-col>
               <el-col :span="4">
                 <div>
                   <el-statistic title="失败">
-                    <template style="font-size: 60px" slot="formatter"> {{taskStatistics.failedNum}} </template>
+                    <template slot="formatter">
+                      <span style="font-size: 35px; color: red">{{taskStatistics.failedNum}}</span>
+                    </template>
                   </el-statistic>
                 </div>
               </el-col>
               <el-col :span="4">
                 <div>
                   <el-statistic title="暂停">
-                    <template style="font-size: 60px" slot="formatter"> {{taskStatistics.pausedNum}} </template>
+                    <template slot="formatter">
+                      <span style="font-size: 35px; color: gray">{{taskStatistics.pausedNum}}</span>
+                    </template>
                   </el-statistic>
                 </div>
               </el-col>
@@ -40,7 +48,7 @@
 
           <br/>
 
-          <el-descriptions title="" direction="vertical" :column="4" border>
+          <el-descriptions title="" direction="vertical" :column="3" border>
             <el-descriptions-item label="名称">{{connector.name}}</el-descriptions-item>
             <el-descriptions-item label="状态">
               <el-tag size="small">{{connector.state}}</el-tag>
@@ -49,7 +57,12 @@
             <el-descriptions-item label="类型">
               <el-tag size="small">{{connector.type}}</el-tag>
             </el-descriptions-item>
-            <el-descriptions-item label="偏移量">{{connectOffset}}</el-descriptions-item>
+            <el-descriptions-item label="偏移量" span=2 v-if="connector.type === 'source'">{{kafkaMeta.connectOffset}}</el-descriptions-item>
+            <el-descriptions-item label="模式历史主题" v-if="connector.type === 'source'">{{kafkaMeta.schemaHistoryTopic}}</el-descriptions-item>
+            <el-descriptions-item label="模式变更主题" v-if="connector.type === 'source'">{{kafkaMeta.schemaChangeTopic}}</el-descriptions-item>
+            <el-descriptions-item label="数据主题" v-if="connector.type === 'source'">{{kafkaMeta.dataTopicRegex}}</el-descriptions-item>
+
+            <el-descriptions-item label="消费主题" v-if="connector.type === 'sink'">{{kafkaMeta.consumeTopic}}</el-descriptions-item>
           </el-descriptions>
 
           <el-table v-loading="loading" :data="taskList" style="margin-top: 25px">
@@ -168,7 +181,19 @@
               clusterId: null,
               connectorId: null,
               loading: true,
-              connector: {},
+              connector: {
+                name: null,
+                state: null,
+                type: null,
+                workerId: null,
+              },
+            kafkaMeta: {
+              connectOffset: null,
+              schemaHistoryTopic: null,
+              dataTopicRegex: null,
+              schemaChangeTopic: null,
+              consumeTopic: null,
+            },
               taskList: [],
               taskStatistics: {
                   totalNum: 0,
@@ -186,7 +211,6 @@
               },
               step: 0,
               newPropertyName: "",
-            connectOffset: null,
           };
       },
       created() {
@@ -283,6 +307,25 @@
                 //   console.log(key)
                 //   console.log(this.configMap[key])
                 // }
+
+                this.kafkaMeta.schemaHistoryTopic = this.form.properties['database.history.kafka.topic'];
+                this.kafkaMeta.schemaChangeTopic = this.form.properties['database.server.name'];
+                if (this.form.properties['transforms.Reroute.topic.replacement']) {
+                  this.kafkaMeta.dataTopicRegex = this.form.properties['transforms.Reroute.topic.replacement'];
+                } else {
+                  if (this.form.properties['table.include.list']) {
+                    const tableArray = this.form.properties['table.include.list'].split(',');
+                    const subExpressions = tableArray.map(table => {
+                      const [dbName, tableName] = table.split('.');
+                      return `${dbName}\\.${tableName}`;
+                    });
+                    this.kafkaMeta.dataTopicRegex = this.form.properties['database.server.name'] + `\\.((` + subExpressions.join(')|(') + `))`
+                  } else if (this.form.properties['database.include.list']) {
+                    const tableArray = this.form.properties['database.include.list'].split(',');
+                    this.kafkaMeta.dataTopicRegex = this.form.properties['database.server.name'] + `\\.(` + tableArray.join('|') + `)\\.\\w+`
+                  }
+                }
+                this.kafkaMeta.consumeTopic = this.form.properties['topics']
                 this.lastConnectOffset();
               }
             });
@@ -294,7 +337,7 @@
             const key = '["' + this.form.properties['name'] + '",{"server":"' + this.form.properties['database.server.name'] + '"}]';
             getLastConnectOffset({id: clusterId, key: key}).then((response) => {
               if (response.msg) {
-                this.connectOffset = response.msg
+                this.kafkaMeta.connectOffset = response.msg
               }
             });
           }

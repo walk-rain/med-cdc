@@ -1,14 +1,18 @@
 package com.ruoyi.project.dbz.api;
 
+import org.apache.kafka.clients.admin.AdminClient;
+import org.apache.kafka.clients.admin.ListTopicsOptions;
+import org.apache.kafka.clients.admin.ListTopicsResult;
+import org.apache.kafka.clients.admin.TopicListing;
 import org.apache.kafka.clients.consumer.*;
+import org.apache.kafka.common.KafkaFuture;
 import org.apache.kafka.common.PartitionInfo;
 import org.apache.kafka.common.TopicPartition;
 
 import java.time.Duration;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Properties;
+import java.util.*;
+import java.util.concurrent.ExecutionException;
+import java.util.regex.Pattern;
 
 public class KafkaAPI {
 
@@ -73,9 +77,88 @@ public class KafkaAPI {
     return topicRecord;
   }
 
+  public List<String> retrieveTopics() {
+    List<String> topics = new ArrayList<>();
+    try (AdminClient adminClient = AdminClient.create(properties)) {
+      ListTopicsOptions options = new ListTopicsOptions();
+      options.listInternal(true);
+
+      ListTopicsResult topicsResult = adminClient.listTopics(options);
+
+      KafkaFuture<Map<String, TopicListing>> future = topicsResult.namesToListings();
+      Map<String, TopicListing> topicListings = future.get();
+
+      System.out.println("Kafka 中的所有 topic 列表：");
+      for (String topic : topicListings.keySet()) {
+        topics.add(topic);
+        System.out.println(topic);
+      }
+    } catch (InterruptedException | ExecutionException e) {
+      e.printStackTrace();
+    }
+    return topics;
+  }
+
+  public void getLastTopicRecord() {
+
+  }
+
+  public Map<TopicPartition, ConsumerRecord<String, String>> readLatestMessages(String topic) {
+    try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(properties)) {
+      List<PartitionInfo> partitionInfos = consumer.partitionsFor(topic);
+
+      // 从每个分区中按最新偏移量读取消息
+      Map<TopicPartition, ConsumerRecord<String, String>> latestMessages = new HashMap<>();
+
+      for (PartitionInfo partitionInfo : partitionInfos) {
+        TopicPartition topicPartition = new TopicPartition(topic, partitionInfo.partition());
+        consumer.assign(Collections.singletonList(topicPartition));
+        consumer.seekToEnd(Collections.singleton(topicPartition));
+        long latestOffset = consumer.position(topicPartition);
+        if (latestOffset > 0) {
+          consumer.seek(topicPartition, latestOffset - 1);
+
+          ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(100));
+          if (!records.isEmpty()) {
+            latestMessages.put(topicPartition, records.iterator().next());
+          }
+        }
+      }
+
+      return latestMessages;
+    }
+  }
+
+  public ConsumerRecord<String, String> readLatestMessage(String topic) {
+    List<ConsumerRecord<String, String>> allRecords = new ArrayList<>(readLatestMessages(topic).values());
+
+    // 对所有记录按偏移量进行排序
+    allRecords.sort(Comparator.comparingLong(ConsumerRecord::timestamp));
+
+    // 返回最后一条记录
+    return allRecords.isEmpty() ? null : allRecords.get(allRecords.size() - 1);
+  }
+
+  public List<String> filterTopicsByRegex(List<String> topicList, String regex) {
+    List<String> filteredTopics = new ArrayList<>();
+    try {
+      Pattern pattern = Pattern.compile(regex);
+      for (String topic : topicList) {
+        if (pattern.matcher(topic).matches()) {
+          filteredTopics.add(topic);
+        }
+      }
+    } catch (Exception ignored) {
+      // 忽略异常
+    }
+    return filteredTopics;
+  }
+
   public static void main(String[] args) {
     KafkaAPI api = new KafkaAPI("192.168.230.128:9092");
-    KafkaTopicRecord record = api.getLastConnectOffsetByKey("[\"source_mysql_test1\",{\"server\":\"fullfillment\"}]");
-    System.out.println(record);
+//    KafkaTopicRecord record = api.getLastConnectOffsetByKey("[\"source_mysql_test1\",{\"server\":\"fullfillment\"}]");
+//    System.out.println(record);
+    ConsumerRecord<String, String> stringStringConsumerRecord = api.readLatestMessage("fullfillment.test.test1");
+    int i = 0;
   }
 }
