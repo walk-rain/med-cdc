@@ -91,15 +91,18 @@
           </el-table>
 
           <el-table v-loading="recordsLoading" :data="lastTopicRecords" style="margin-top: 25px">
-            <template slot="header">
-              <span style="font-size: 18px; font-weight: bold;">My Table Title</span>
-            </template>
             <el-table-column label="主题名" align="center" prop="topic" />
             <el-table-column label="partition" align="center" prop="partition" />
             <el-table-column label="offset" align="center" prop="offset" />
-            <el-table-column label="key" align="center" prop="key" :show-overflow-tooltip="true"/>
+            <el-table-column label="key" align="center" prop="key" :show-overflow-tooltip="true">
+              <template slot-scope="scope">
+                <i class="el-icon-search blue-icon" @click="showValueDialog(scope.row.key)"></i>
+                <span>{{ scope.row.key }}</span>
+              </template>
+            </el-table-column>
             <el-table-column label="value" align="center" prop="value" :show-overflow-tooltip="true">
               <template slot-scope="scope">
+                <i class="el-icon-search blue-icon" @click="showValueDialog(scope.row.value)"></i>
                 <span>{{ scope.row.value }}</span>
               </template>
             </el-table-column>
@@ -109,6 +112,15 @@
               </template>
             </el-table-column>
           </el-table>
+
+          <el-dialog
+            title="Value Details"
+            :visible.sync="dialogVisible"
+            width="40%"
+            :close-on-click-modal="false"
+          >
+            <pre><code class="json" v-html="dialogContent"></code></pre>
+          </el-dialog>
 
         </el-tab-pane>
 
@@ -173,7 +185,7 @@
       </el-tabs>
 
       <el-button size="mini" style='position: absolute;right:220px;top:5px;'
-                 @click="refreshData">刷新</el-button>
+                 @click="refreshData()">刷新</el-button>
       <el-button v-if="connector.state === 'RUNNING'" size='mini' style='position: absolute;right:150px;top:5px;'
                  @click="handleStop(connectorId)">停止</el-button>
       <el-button v-else size='mini' style='position: absolute;right:150px;top:5px;'
@@ -192,7 +204,7 @@
   import "highlight.js/styles/github-gist.css";
 
   hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
-  // hljs.registerLanguage("json", require("highlight.js/lib/languages/json"));
+  hljs.registerLanguage("json", require("highlight.js/lib/languages/json"));
 
   export default {
       name: "Config",
@@ -233,6 +245,8 @@
               newPropertyName: "",
             lastTopicRecords: [],
             recordsLoading: true,
+            dialogVisible: false,
+            dialogContent: '',
           };
       },
       created() {
@@ -416,6 +430,7 @@
       refreshData() {
         // 在这个方法中重新加载数据
         this.loading = true;
+        this.recordsLoading = true;
         this.getList();
         this.getConnectorConfig();
       },
@@ -431,6 +446,10 @@
       formatTimestamp(timestamp) {
         // Add your logic to format timestamp to a readable string here
         return new Date(timestamp).toLocaleString(); // Example: format as local date/time string
+      },
+      showValueDialog(value) {
+        this.dialogVisible = true; // 设置对话框可见
+        this.dialogContent = hljs.highlight('json', this.formatJSON(value)).value; // 将内容传递给对话框
       }
     }
   }
@@ -440,5 +459,13 @@
   cursor: pointer;
   font-size: 25px;
   display: inline-block;
+}
+.blue-icon {
+  color: blue; /* 设置图标颜色为蓝色 */
+  cursor: pointer; /* 将鼠标悬停样式设置为手型 */
+}
+
+.blue-icon:hover {
+  color: darkblue; /* 鼠标悬停时改变图标颜色 */
 }
 </style>
