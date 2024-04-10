@@ -10,6 +10,8 @@ import com.ruoyi.project.dbz.service.KafkaConnectService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class DbzConfigServiceImpl implements IDbzConfigService {
 
@@ -143,5 +145,13 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
     KafkaTopicRecord record = api.getLastConnectOffsetByKey(key);
     System.out.println(record);
     return record.toString();
+  }
+
+  @Override
+  public List<KafkaTopicRecord> getLastTopicRecords(Long clusterId, String regex) {
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
+    if (dbzCluster == null) return null;
+    KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
+    return api.readLatestMessagesByRegex(regex);
   }
 }

@@ -90,6 +90,26 @@
             </el-table-column>
           </el-table>
 
+          <el-table v-loading="recordsLoading" :data="lastTopicRecords" style="margin-top: 25px">
+            <template slot="header">
+              <span style="font-size: 18px; font-weight: bold;">My Table Title</span>
+            </template>
+            <el-table-column label="主题名" align="center" prop="topic" />
+            <el-table-column label="partition" align="center" prop="partition" />
+            <el-table-column label="offset" align="center" prop="offset" />
+            <el-table-column label="key" align="center" prop="key" :show-overflow-tooltip="true"/>
+            <el-table-column label="value" align="center" prop="value" :show-overflow-tooltip="true">
+              <template slot-scope="scope">
+                <span>{{ scope.row.value }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="timestamp" align="center" prop="timestamp" >
+              <template slot-scope="scope">
+                <span>{{ formatTimestamp(scope.row.timestamp) }}</span>
+              </template>
+            </el-table-column>
+          </el-table>
+
         </el-tab-pane>
 
         <el-tab-pane label="配置" name="second">
@@ -167,7 +187,7 @@
 </template>
 
 <script>
-  import {getInfo, getStatus , restartWorker, start, stop, restart, update , deleteConfig, getLastConnectOffset } from "@/api/dbz/config";
+  import {getInfo, getStatus , restartWorker, start, stop, restart, update , deleteConfig, getLastConnectOffset, getLastTopicRecords } from "@/api/dbz/config";
   import hljs from "highlight.js/lib/highlight";
   import "highlight.js/styles/github-gist.css";
 
@@ -211,6 +231,8 @@
               },
               step: 0,
               newPropertyName: "",
+            lastTopicRecords: [],
+            recordsLoading: true,
           };
       },
       created() {
@@ -327,6 +349,7 @@
                 }
                 this.kafkaMeta.consumeTopic = this.form.properties['topics']
                 this.lastConnectOffset();
+                this.readLastTopicRecords();
               }
             });
           }
@@ -342,6 +365,17 @@
             });
           }
         },
+      readLastTopicRecords() {
+        if (this.kafkaMeta.dataTopicRegex) {
+          const clusterId = this.clusterId
+          getLastTopicRecords({id: clusterId, regex: this.kafkaMeta.dataTopicRegex}).then((response) => {
+            if (response.data) {
+              this.lastTopicRecords = response.data
+            }
+            this.recordsLoading = false;
+          });
+        }
+      },
         reSetConfig() {
           this.form.json = this.configJson
           this.form.properties = JSON.parse(this.form.json)
@@ -385,6 +419,19 @@
         this.getList();
         this.getConnectorConfig();
       },
+      formatJSON(jsonString) {
+        try {
+          const jsonObj = JSON.parse(jsonString);
+          return JSON.stringify(jsonObj, null, 2); // 使用null和2进行缩进，以增加可读性
+        } catch (error) {
+          console.error('JSON解析错误:', error);
+          return jsonString; // 如果无法解析为JSON，则返回原始字符串
+        }
+      },
+      formatTimestamp(timestamp) {
+        // Add your logic to format timestamp to a readable string here
+        return new Date(timestamp).toLocaleString(); // Example: format as local date/time string
+      }
     }
   }
 </script>

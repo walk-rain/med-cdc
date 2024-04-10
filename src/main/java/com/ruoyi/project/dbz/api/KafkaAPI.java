@@ -154,11 +154,44 @@ public class KafkaAPI {
     return filteredTopics;
   }
 
+  public List<KafkaTopicRecord> readLatestMessagesByRegex(String regex) {
+    List<String> topics = filterTopicsByRegex(retrieveTopics(), regex);
+    List<KafkaTopicRecord> records = new ArrayList<>();
+    for (String topic : topics) {
+      records.add(transformRecord(readLatestMessage(topic)));
+    }
+    return records;
+  }
+
+  public KafkaTopicRecord transformRecord(ConsumerRecord<String, String> record) {
+    if (record != null) {
+      KafkaTopicRecord topicRecord = new KafkaTopicRecord();
+      topicRecord.setTopic(record.topic());
+      topicRecord.setKey(record.key());
+      topicRecord.setValue(record.value());
+      topicRecord.setPartition(record.partition());
+      topicRecord.setOffset(record.offset());
+      topicRecord.setTimestamp(record.timestamp());
+      return topicRecord;
+    } else {
+      return null;
+    }
+  }
+
+  public List<KafkaTopicRecord> transformRecords(List<ConsumerRecord<String, String>> records) {
+    List<KafkaTopicRecord> topicRecords = new ArrayList<>();
+    for (ConsumerRecord<String, String> record : records) {
+      topicRecords.add(transformRecord(record));
+    }
+    return topicRecords;
+  }
+
   public static void main(String[] args) {
     KafkaAPI api = new KafkaAPI("192.168.230.128:9092");
 //    KafkaTopicRecord record = api.getLastConnectOffsetByKey("[\"source_mysql_test1\",{\"server\":\"fullfillment\"}]");
 //    System.out.println(record);
-    ConsumerRecord<String, String> stringStringConsumerRecord = api.readLatestMessage("fullfillment.test.test1");
+    List<KafkaTopicRecord> topicRecords = api.readLatestMessagesByRegex("fullfillment.test.*");
+    System.out.println(topicRecords);
     int i = 0;
   }
 }

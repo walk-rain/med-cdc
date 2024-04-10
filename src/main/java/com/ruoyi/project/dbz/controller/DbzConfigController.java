@@ -86,4 +86,12 @@ public class DbzConfigController extends BaseController {
     System.out.println(key);
     return success(dbzConfigService.getLastConnectOffset(clusterId, key));
   }
+
+  @PreAuthorize("@ss.hasPermi('dbz:config:query')")
+  @GetMapping(value = "/last_records")
+  public AjaxResult getLastTopicRecords(@RequestParam("id") Long clusterId, @RequestParam("regex") String regex)
+  {
+    return success(dbzConfigService.getLastTopicRecords(clusterId, regex));
+  }
+
 }

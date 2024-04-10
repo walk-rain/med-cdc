@@ -7,11 +7,20 @@ import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 public class KafkaTopicRecord {
+  private String topic;
   private String key;
   private String value;
   private int partition;
   private long offset;
   private long timestamp;
+
+  public String getTopic() {
+    return topic;
+  }
+
+  public void setTopic(String topic) {
+    this.topic = topic;
+  }
 
   public String getKey() {
     return key;

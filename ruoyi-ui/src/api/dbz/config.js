@@ -75,3 +75,11 @@ export function getLastConnectOffset(query) {
     params: query
   })
 }
+
+export function getLastTopicRecords(query) {
+  return request({
+    url: '/dbz/config/last_records',
+    method: 'get',
+    params: query
+  })
+}
