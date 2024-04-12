@@ -43,6 +43,25 @@
                   </el-statistic>
                 </div>
               </el-col>
+              <el-col v-if="maxLastCommit" :span="4">
+                <div>
+                  <el-statistic title="最后提交时间">
+                    <template slot="formatter">
+                      <span style="font-size: 25px; color: dodgerblue">{{formatTimestamp(maxLastCommit)}}</span>
+                    </template>
+                  </el-statistic>
+                </div>
+              </el-col>
+              <el-col v-if="maxLastCommit" :span="4">
+                <div>
+                  <el-statistic title="延迟">
+                    <template slot="formatter">
+                      <span style="font-size: 25px; color: dodgerblue">{{calculateDelay(maxLastCommit, new Date().getTime())}}</span>
+                    </template>
+                  </el-statistic>
+                </div>
+              </el-col>
+
             </el-row>
           </div>
 
@@ -90,25 +109,41 @@
             </el-table-column>
           </el-table>
 
-          <el-table v-loading="recordsLoading" :data="lastTopicRecords" style="margin-top: 25px">
-            <el-table-column label="主题名" align="center" prop="topic" />
-            <el-table-column label="partition" align="center" prop="partition" />
-            <el-table-column label="offset" align="center" prop="offset" />
-            <el-table-column label="key" align="center" prop="key" :show-overflow-tooltip="true">
+          <el-table v-if="connector.type === 'source'" v-loading="recordsLoading" :data="lastTopicRecords" style="margin-top: 25px"
+                    :default-sort="{prop: 'partition', order: 'ascending'}">
+            <el-table-column label="Topic" align="center" prop="topic" sortable />
+            <el-table-column label="Partition" align="center" prop="partition" sortable />
+            <el-table-column label="Offset" align="center" prop="offset" sortable />
+            <el-table-column label="Key" align="center" prop="key" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <i class="el-icon-search blue-icon" @click="showValueDialog(scope.row.key)"></i>
                 <span>{{ scope.row.key }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="value" align="center" prop="value" :show-overflow-tooltip="true">
+            <el-table-column label="Value" align="center" prop="value" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <i class="el-icon-search blue-icon" @click="showValueDialog(scope.row.value)"></i>
                 <span>{{ scope.row.value }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="timestamp" align="center" prop="timestamp" >
+            <el-table-column label="Timestamp" align="center" prop="timestamp" sortable >
               <template slot-scope="scope">
                 <span>{{ formatTimestamp(scope.row.timestamp) }}</span>
+              </template>
+            </el-table-column>
+          </el-table>
+
+          <el-table v-if="connector.type === 'sink'" v-loading="offsetsLoading" :data="consumerOffsets" style="margin-top: 25px"
+                    :default-sort="{prop: 'partition', order: 'ascending'}">
+            <el-table-column label="Topic" align="center" prop="topic" sortable />
+            <el-table-column label="Partition" align="center" prop="partition" sortable />
+            <el-table-column label="Start" align="center" prop="start" sortable />
+            <el-table-column label="End" align="center" prop="end" sortable />
+            <el-table-column label="Offset" align="center" prop="offset" sortable />
+            <el-table-column label="Lag" align="center" prop="lag" sortable />
+            <el-table-column label="Last Commit" align="center" prop="lastCommit" sortable >
+              <template slot-scope="scope">
+                <span>{{ formatTimestamp(scope.row.lastCommit) }}</span>
               </template>
             </el-table-column>
           </el-table>
@@ -184,8 +219,17 @@
 
       </el-tabs>
 
-      <el-button size="mini" style='position: absolute;right:220px;top:5px;'
-                 @click="refreshData()">刷新</el-button>
+      <el-button size='mini' :icon="isRefresh ? 'el-icon-refresh' : 'el-icon-loading'" round type="primary"
+                 style="position: absolute; right: 220px; top: 5px;" @click="isRefresh && refreshData()"
+                 :disabled="!isRefresh">
+      </el-button>
+<!--      <el-button v-if="isRefresh" icon="el-icon-refresh" round type="primary"-->
+<!--                 style='position: absolute;right:220px;top:1px;'-->
+<!--                 @click="refreshData()"></el-button>-->
+<!--      <el-button v-if="!isRefresh" icon="el-icon-loading" round type="primary"-->
+<!--                 style='position: absolute;right:220px;top:1px;'></el-button>-->
+<!--      <el-button size="mini" style='position: absolute;right:220px;top:5px;'-->
+<!--                 @click="refreshData()">刷新</el-button>-->
       <el-button v-if="connector.state === 'RUNNING'" size='mini' style='position: absolute;right:150px;top:5px;'
                  @click="handleStop(connectorId)">停止</el-button>
       <el-button v-else size='mini' style='position: absolute;right:150px;top:5px;'
@@ -199,7 +243,7 @@
 </template>
 
 <script>
-  import {getInfo, getStatus , restartWorker, start, stop, restart, update , deleteConfig, getLastConnectOffset, getLastTopicRecords } from "@/api/dbz/config";
+  import {getInfo, getStatus , restartWorker, start, stop, restart, update , deleteConfig, getLastConnectOffset, getLastTopicRecords, getConsumerOffsets } from "@/api/dbz/config";
   import hljs from "highlight.js/lib/highlight";
   import "highlight.js/styles/github-gist.css";
 
@@ -247,15 +291,41 @@
             recordsLoading: true,
             dialogVisible: false,
             dialogContent: '',
+            consumerOffsets: [],
+            offsetsLoading: true,
+            isRefresh: true,
+            maxLastCommit: null,
           };
       },
-      created() {
-          this.clusterId = this.$route.params.clusterId;
-          this.connectorId = this.$route.params.connectorId;
-          console.log(this.connectorId)
-          this.getList();
-          this.getConnectorConfig();
-      },
+    created() {
+      // 从路由参数中获取 clusterId 和 connectorId
+      this.clusterId = this.$route.params.clusterId;
+      this.connectorId = this.$route.params.connectorId;
+
+      // 如果 clusterId 或 connectorId 未定义，则尝试从 input 参数中获取
+      if (!this.clusterId || !this.connectorId) {
+        const inputParam = this.$route.params.input;
+        if (inputParam) {
+          const [clusterId, connectorId] = inputParam.split("@");
+          if (clusterId && connectorId) {
+            this.clusterId = clusterId;
+            this.connectorId = connectorId;
+          } else {
+            console.error('从 input 参数中获取的 clusterId 或 connectorId 无效');
+          }
+        } else {
+          console.error('未提供有效的 input 参数');
+        }
+      }
+
+      // 获取数据
+      if (this.clusterId && this.connectorId) {
+        this.getList();
+        this.getConnectorConfig();
+      } else {
+        console.error('无法获取有效的 clusterId 或 connectorId，无法继续加载数据');
+      }
+    },
     methods: {
         getList() {
           if (this.connectorId) {
@@ -328,6 +398,7 @@
           this.$forceUpdate()
         },
         getConnectorConfig() {
+          this.isRefresh = false;
           if (this.connectorId) {
             getInfo(this.connectorId).then((response) => {
               if (response.data) {
@@ -343,28 +414,33 @@
                 //   console.log(key)
                 //   console.log(this.configMap[key])
                 // }
-
-                this.kafkaMeta.schemaHistoryTopic = this.form.properties['database.history.kafka.topic'];
-                this.kafkaMeta.schemaChangeTopic = this.form.properties['database.server.name'];
-                if (this.form.properties['transforms.Reroute.topic.replacement']) {
-                  this.kafkaMeta.dataTopicRegex = this.form.properties['transforms.Reroute.topic.replacement'];
-                } else {
-                  if (this.form.properties['table.include.list']) {
-                    const tableArray = this.form.properties['table.include.list'].split(',');
-                    const subExpressions = tableArray.map(table => {
-                      const [dbName, tableName] = table.split('.');
-                      return `${dbName}\\.${tableName}`;
-                    });
-                    this.kafkaMeta.dataTopicRegex = this.form.properties['database.server.name'] + `\\.((` + subExpressions.join(')|(') + `))`
-                  } else if (this.form.properties['database.include.list']) {
-                    const tableArray = this.form.properties['database.include.list'].split(',');
-                    this.kafkaMeta.dataTopicRegex = this.form.properties['database.server.name'] + `\\.(` + tableArray.join('|') + `)\\.\\w+`
+                if (this.configType === 'source') {
+                  this.kafkaMeta.schemaHistoryTopic = this.form.properties['database.history.kafka.topic'];
+                  this.kafkaMeta.schemaChangeTopic = this.form.properties['database.server.name'];
+                  if (this.form.properties['transforms.Reroute.topic.replacement']) {
+                    this.kafkaMeta.dataTopicRegex = this.form.properties['transforms.Reroute.topic.replacement'];
+                  } else {
+                    if (this.form.properties['table.include.list']) {
+                      const tableArray = this.form.properties['table.include.list'].split(',');
+                      const subExpressions = tableArray.map(table => {
+                        const [dbName, tableName] = table.split('.');
+                        return `${dbName}\\.${tableName}`;
+                      });
+                      this.kafkaMeta.dataTopicRegex = this.form.properties['database.server.name'] + `\\.((` + subExpressions.join(')|(') + `))`
+                    } else if (this.form.properties['database.include.list']) {
+                      const tableArray = this.form.properties['database.include.list'].split(',');
+                      this.kafkaMeta.dataTopicRegex = this.form.properties['database.server.name'] + `\\.(` + tableArray.join('|') + `)\\.\\w+`
+                    }
                   }
+
+                  this.lastConnectOffset();
+                  this.readLastTopicRecords();
+                } else if (this.configType === 'sink') {
+                  this.kafkaMeta.consumeTopic = this.form.properties['topics']
+                  this.readConsumerOffsets();
                 }
-                this.kafkaMeta.consumeTopic = this.form.properties['topics']
-                this.lastConnectOffset();
-                this.readLastTopicRecords();
               }
+              this.isRefresh = true;
             });
           }
         },
@@ -385,10 +461,37 @@
           getLastTopicRecords({id: clusterId, regex: this.kafkaMeta.dataTopicRegex}).then((response) => {
             if (response.data) {
               this.lastTopicRecords = response.data
+              const maxLastCommit = this.lastTopicRecords.reduce((max, record) => {
+                // 将每个 record 的 timestamp 与当前最大值比较，更新最大值
+                return Math.max(max, record.timestamp);
+              }, -Infinity); // 初始值设为负无穷大
+              console.log('最大的 lastCommit 值为:', maxLastCommit);
+              if (maxLastCommit > 0) {
+                this.maxLastCommit = maxLastCommit;
+              }
             }
             this.recordsLoading = false;
           });
         }
+      },
+      readConsumerOffsets() {
+          if (this.form.properties['name']) {
+            const clusterId = this.clusterId
+            getConsumerOffsets({id: clusterId, connectorName: this.form.properties['name']}).then((response) => {
+              if (response.data) {
+                this.consumerOffsets = response.data
+                const maxLastCommit = this.consumerOffsets.reduce((max, offset) => {
+                  // 将每个 offset 的 lastCommit 与当前最大值比较，更新最大值
+                  return Math.max(max, offset.lastCommit);
+                }, -Infinity); // 初始值设为负无穷大
+                console.log('最大的 lastCommit 值为:', maxLastCommit);
+                if (maxLastCommit > 0) {
+                  this.maxLastCommit = maxLastCommit;
+                }
+              }
+              this.offsetsLoading = false;
+            });
+          }
       },
         reSetConfig() {
           this.form.json = this.configJson
@@ -428,9 +531,11 @@
           }).catch(() => {});
         },
       refreshData() {
+          this.isRefresh = false;
         // 在这个方法中重新加载数据
         this.loading = true;
         this.recordsLoading = true;
+        this.offsetsLoading = true;
         this.getList();
         this.getConnectorConfig();
       },
@@ -450,7 +555,27 @@
       showValueDialog(value) {
         this.dialogVisible = true; // 设置对话框可见
         this.dialogContent = hljs.highlight('json', this.formatJSON(value)).value; // 将内容传递给对话框
-      }
+      },
+      calculateDelay(startTime, endTime) {
+        // 计算时间差（单位：毫秒）
+        const timeDiff = Math.abs(endTime - startTime);
+
+        // 计算各个时间单位的值
+        const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+        const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+
+        // 格式化输出
+        const formattedHours = this.padZero(hours);
+        const formattedMinutes = this.padZero(minutes);
+        const formattedSeconds = this.padZero(seconds);
+
+        return `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
+      },
+      // 辅助函数：补零
+      padZero(num) {
+        return num < 10 ? `0${num}` : num;
+      },
     }
   }
 </script>

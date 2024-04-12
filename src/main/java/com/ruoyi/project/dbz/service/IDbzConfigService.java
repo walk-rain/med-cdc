@@ -1,5 +1,6 @@
 package com.ruoyi.project.dbz.service;
 
+import com.ruoyi.project.dbz.api.ConsumerOffset;
 import com.ruoyi.project.dbz.api.KafkaTopicRecord;
 import com.ruoyi.project.dbz.domain.DbzConfig;
 import com.ruoyi.project.dbz.domain.DbzResponse;
@@ -30,4 +31,6 @@ public interface IDbzConfigService {
   public String getLastConnectOffset(Long clusterId, String key);
 
   public List<KafkaTopicRecord> getLastTopicRecords(Long clusterId, String regex);
+
+  public List<ConsumerOffset> getConsumerOffsets(Long clusterId, String connectorName);
 }

@@ -169,11 +169,10 @@ export const dynamicRoutes = [
     permissions: ['dbz:connectors:edit'],
     children: [
       {
-        path: 'config',
+        path: 'config/:input',
         component: () => import('@/views/dbz/connectors/config'),
         name: 'Config',
         meta: { title: '详细信息', activeMenu: '/dbz/connectors' },
-        props: true
       },
       {
         path: 'create/:id',
@@ -194,7 +193,6 @@ export const dynamicRoutes = [
         component: () => import('@/views/dbz/connections/detail'),
         name: 'DbDetail',
         meta: { title: '详细信息', activeMenu: '/dbz/connections' },
-        props: true
       }
     ]
   },
@@ -251,7 +249,6 @@ export const dynamicRoutes = [
         component: () => import('@/views/ogg/process/index'),
         name: 'Process',
         meta: { title: '同步进程', activeMenu: '/ogg/info' },
-        props: true
       },
     ]
   },

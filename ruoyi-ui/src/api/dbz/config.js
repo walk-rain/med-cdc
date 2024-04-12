@@ -83,3 +83,11 @@ export function getLastTopicRecords(query) {
     params: query
   })
 }
+
+export function getConsumerOffsets(query) {
+  return request({
+    url: '/dbz/config/consumer_offsets',
+    method: 'get',
+    params: query
+  })
+}

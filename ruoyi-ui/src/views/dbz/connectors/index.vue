@@ -407,10 +407,12 @@
             handleCheck(row) {
                 const connectorId = row.id;
                 const clusterId = this.clusterId
+                const input = this.clusterId + '@' + connectorId
                 this.$router.push({
                   path: "/dbz/connectors-check/config",
                   name: 'Config',
                   params: {
+                    input: input,
                     clusterId: clusterId,
                     connectorId: connectorId
                   }

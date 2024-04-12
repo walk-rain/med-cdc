@@ -94,4 +94,11 @@ public class DbzConfigController extends BaseController {
     return success(dbzConfigService.getLastTopicRecords(clusterId, regex));
   }
 
+  @PreAuthorize("@ss.hasPermi('dbz:config:query')")
+  @GetMapping(value = "/consumer_offsets")
+  public AjaxResult getConsumerOffsets(@RequestParam("id") Long clusterId, @RequestParam("connectorName") String connectorName)
+  {
+    return success(dbzConfigService.getConsumerOffsets(clusterId, connectorName));
+  }
+
 }

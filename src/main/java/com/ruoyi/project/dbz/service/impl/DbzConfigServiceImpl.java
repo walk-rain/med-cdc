@@ -1,5 +1,6 @@
 package com.ruoyi.project.dbz.service.impl;
 
+import com.ruoyi.project.dbz.api.ConsumerOffset;
 import com.ruoyi.project.dbz.api.KafkaAPI;
 import com.ruoyi.project.dbz.api.KafkaTopicRecord;
 import com.ruoyi.project.dbz.domain.*;
@@ -10,6 +11,7 @@ import com.ruoyi.project.dbz.service.KafkaConnectService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -153,5 +155,13 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
     if (dbzCluster == null) return null;
     KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
     return api.readLatestMessagesByRegex(regex);
+  }
+
+  @Override
+  public List<ConsumerOffset> getConsumerOffsets(Long clusterId, String connectorName) {
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
+    if (dbzCluster == null) return null;
+    KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
+    return new ArrayList<>(api.receiveConsumerOffsets(connectorName).values());
   }
 }
