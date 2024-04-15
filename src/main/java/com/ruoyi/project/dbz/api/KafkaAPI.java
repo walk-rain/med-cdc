@@ -11,16 +11,18 @@ import org.apache.kafka.common.TopicPartition;
 import java.nio.ByteBuffer;
 import java.time.Duration;
 import java.util.*;
-import java.util.concurrent.ExecutionException;
+import java.util.concurrent.*;
 import java.util.regex.Pattern;
 
 public class KafkaAPI {
 
   private final Properties properties = new Properties();
+  private final String bootstrapServers;
   private static final String CONNECT_OFFSETS_TOPIC = "connect-offsets";
   private static final Integer MAX_POLL = 100;
 
   public KafkaAPI(String bootstrapServers) {
+    this.bootstrapServers = bootstrapServers;
     properties.put("bootstrap.servers", bootstrapServers);
     properties.put("group.id", "test-consumer-group");
     properties.put("enable.auto.commit", "true");
@@ -30,51 +32,121 @@ public class KafkaAPI {
     properties.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, MAX_POLL);
   }
 
-  public String getLastConnectOffsetStrByKey(String keyToConsume) {
-    return getLastConnectOffsetByKey(keyToConsume).toString();
+  public void processAllConnectOffsets(RecordProcess process, int batchSize) {
+    try (KafkaConsumer<String, String> consumer = getConnectOffsetsConsumer()) {
+      List<PartitionInfo> partitionInfos = consumer.partitionsFor(CONNECT_OFFSETS_TOPIC);
+      ExecutorService executorService = Executors.newFixedThreadPool(partitionInfos.size());
+
+      for (PartitionInfo partitionInfo : partitionInfos) {
+        executorService.submit(() -> {
+          try (KafkaConsumer<String, String> threadConsumer = getConnectOffsetsConsumer()) {
+            TopicPartition topicPartition = new TopicPartition(CONNECT_OFFSETS_TOPIC, partitionInfo.partition());
+            threadConsumer.assign(Collections.singletonList(topicPartition));
+            threadConsumer.seekToBeginning(Collections.singletonList(topicPartition));
+            processPartition(threadConsumer, process, batchSize);
+          } catch (Exception e) {
+            // 错误处理
+            e.printStackTrace();
+          }
+        });
+      }
+
+      executorService.shutdown();
+    } catch (Exception e) {
+      // 错误处理
+      e.printStackTrace();
+    }
   }
 
-  public KafkaTopicRecord getLastConnectOffsetByKey(String keyToConsume) {
-    KafkaTopicRecord topicRecord = new KafkaTopicRecord();
-    KafkaConsumer<String, String> consumer = new KafkaConsumer<>(properties);
+  private KafkaConsumer<String, String> getConnectOffsetsConsumer() {
+    Properties prop = new Properties();
+    prop.put("bootstrap.servers", bootstrapServers);
+    prop.put("group.id", "connect-offsets-consumer-group");
+    prop.put("enable.auto.commit", "true");
+    prop.put("auto.commit.interval.ms", "1000");
+    prop.put("key.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");
+    prop.put("value.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");
+    return new KafkaConsumer<>(prop);
+  }
 
-    // Get partition information for the topic
-    List<PartitionInfo> partitionInfos = consumer.partitionsFor(CONNECT_OFFSETS_TOPIC);
+  public void processConnectOffsets(RecordProcess process, int batchSize) {
+    try (KafkaConsumer<String, String> consumer = getConnectOffsetsConsumer()) {
+      List<PartitionInfo> partitionInfos = consumer.partitionsFor(CONNECT_OFFSETS_TOPIC);
+      ExecutorService executorService = Executors.newFixedThreadPool(partitionInfos.size());
 
-    boolean isFind = false;
+      for (PartitionInfo partitionInfo : partitionInfos) {
+        executorService.submit(() -> {
+          try (KafkaConsumer<String, String> threadConsumer = getConnectOffsetsConsumer()) {
+            processPartition(threadConsumer, process, batchSize, partitionInfo.partition());
+          } catch (Exception e) {
+            // 错误处理
+            e.printStackTrace();
+          }
+        });
+      }
 
-    // Consume from each partition
-    for (PartitionInfo partitionInfo : partitionInfos) {
-      TopicPartition topicPartition = new TopicPartition(CONNECT_OFFSETS_TOPIC, partitionInfo.partition());
-      consumer.assign(Collections.singletonList(topicPartition));
-      consumer.seekToEnd(Collections.singleton(topicPartition));
-      long latestOffset = consumer.position(topicPartition);
+      executorService.shutdown();
+    } catch (Exception e) {
+      // 错误处理
+      e.printStackTrace();
+    }
+  }
 
-      while (latestOffset > 0) {
-        consumer.seek(topicPartition, latestOffset - 1);
-
-        ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(100));
+  private void processPartition(KafkaConsumer<String, String> consumer, RecordProcess process, int batchSize) {
+    try {
+      Map<String, ConsumerRecord<String, String>> recordMap = new HashMap<>();
+      while (true) {
+        ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(1000));
+        if (records.isEmpty()) {
+          break;
+        }
         for (ConsumerRecord<String, String> record : records) {
-          if (record.key().equals(keyToConsume)) {
-            System.out.printf("Consumed key=%s, value=%s, partition=%d, offset=%d, timestamp=%d%n",
-                record.key(), record.value(), record.partition(), record.offset(), record.timestamp());
-            topicRecord.setKey(record.key());
-            topicRecord.setValue(record.value());
-            topicRecord.setPartition(record.partition());
-            topicRecord.setOffset(record.offset());
-            topicRecord.setTimestamp(record.timestamp());
-            isFind = true;
+          recordMap.put(record.key(), record);
+          if (recordMap.size() >= batchSize) {
+            recordMap.values().forEach(process::process);
+            recordMap.clear();
           }
         }
-
-        if (isFind) { break; }
-        latestOffset -= MAX_POLL;
       }
+
+      if (!recordMap.isEmpty()) {
+        recordMap.values().forEach(process::process);
+        recordMap.clear();
+      }
+    } catch (Exception e) {
+      // 错误处理
+      e.printStackTrace();
     }
+  }
 
-    consumer.close();
+  private void processPartition(KafkaConsumer<String, String> consumer, RecordProcess process, int batchSize, int partition) {
+    try {
+      TopicPartition topicPartition = new TopicPartition(CONNECT_OFFSETS_TOPIC, partition);
+      consumer.assign(Collections.singletonList(topicPartition));
 
-    return topicRecord;
+      Map<String, ConsumerRecord<String, String>> recordMap = new HashMap<>();
+      while (true) {
+        ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(1000));
+        if (records.isEmpty()) {
+          break;
+        }
+        for (ConsumerRecord<String, String> record : records) {
+          recordMap.put(record.key(), record);
+          if (recordMap.size() >= batchSize) {
+            recordMap.values().forEach(process::process);
+            recordMap.clear();
+          }
+        }
+      }
+
+      if (!recordMap.isEmpty()) {
+        recordMap.values().forEach(process::process);
+        recordMap.clear();
+      }
+    } catch (Exception e) {
+      // 错误处理
+      e.printStackTrace();
+    }
   }
 
   public List<String> retrieveTopics() {
@@ -99,33 +171,37 @@ public class KafkaAPI {
     return topics;
   }
 
-  public void getLastTopicRecord() {
-
-  }
-
   public Map<TopicPartition, ConsumerRecord<String, String>> readLatestMessages(String topic) {
     try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(properties)) {
       List<PartitionInfo> partitionInfos = consumer.partitionsFor(topic);
-
-      // 从每个分区中按最新偏移量读取消息
-      Map<TopicPartition, ConsumerRecord<String, String>> latestMessages = new HashMap<>();
+      ExecutorService executorService = Executors.newFixedThreadPool(partitionInfos.size());
+      Map<TopicPartition, ConsumerRecord<String, String>> latestMessages = new ConcurrentHashMap<>();
 
       for (PartitionInfo partitionInfo : partitionInfos) {
-        TopicPartition topicPartition = new TopicPartition(topic, partitionInfo.partition());
-        consumer.assign(Collections.singletonList(topicPartition));
-        consumer.seekToEnd(Collections.singleton(topicPartition));
-        long latestOffset = consumer.position(topicPartition);
-        if (latestOffset > 0) {
-          consumer.seek(topicPartition, latestOffset - 1);
-
-          ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(100));
-          if (!records.isEmpty()) {
-            latestMessages.put(topicPartition, records.iterator().next());
+        executorService.submit(() -> {
+          try (KafkaConsumer<String, String> threadConsumer = new KafkaConsumer<>(properties)) {
+            TopicPartition topicPartition = new TopicPartition(topic, partitionInfo.partition());
+            threadConsumer.assign(Collections.singletonList(topicPartition));
+            threadConsumer.seekToEnd(Collections.singleton(topicPartition));
+            long latestOffset = threadConsumer.position(topicPartition);
+            if (latestOffset > 0) {
+              threadConsumer.seek(topicPartition, latestOffset - 1);
+              ConsumerRecords<String, String> records = threadConsumer.poll(Duration.ofMillis(1000));
+              if (!records.isEmpty()) {
+                latestMessages.put(topicPartition, records.iterator().next());
+              }
+            }
           }
-        }
+        });
       }
 
+      executorService.shutdown();
+      executorService.awaitTermination(Long.MAX_VALUE, TimeUnit.MILLISECONDS);
       return latestMessages;
+    } catch (Exception e) {
+      // 错误处理
+      e.printStackTrace();
+      return Collections.emptyMap();
     }
   }
 
@@ -270,8 +346,7 @@ public class KafkaAPI {
     TopicPartition topicPartition = new TopicPartition("__consumer_offsets", Math.abs(groupId.hashCode()) % 25);
     consumer.assign(Collections.singletonList(topicPartition));
 //    consumer.seekToBeginning(Collections.singleton(topicPartition));
-    consumer.seek(topicPartition, 1);
-    ConsumerRecords<byte[], byte[]> records = consumer.poll(Duration.ofMillis(10000));
+    ConsumerRecords<byte[], byte[]> records = consumer.poll(Duration.ofMillis(100));
 
     HashMap<String, ConsumerOffset> offsets = new HashMap<>();
     for (ConsumerRecord<byte[], byte[]> record : records) {

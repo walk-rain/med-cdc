@@ -252,6 +252,20 @@ export const dynamicRoutes = [
       },
     ]
   },
+  {
+    path: '/dbz/cache-check',
+    component: Layout,
+    hidden: true,
+    permissions: ['dbz:cache:edit'],
+    children: [
+      {
+        path: 'connect/:input',
+        component: () => import('@/views/dbz/cache/connectOffsets'),
+        name: 'ConnectorOffsets',
+        meta: { title: '缓存详情', activeMenu: '/dbz/cache' },
+      }
+    ]
+  },
 ]
 
 // 防止连续点击多次路由报错

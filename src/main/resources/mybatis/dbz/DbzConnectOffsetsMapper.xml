@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.dbz.mapper.DbzConnectOffsetsMapper">
+
+    <resultMap type="DbzConnectOffsets" id="DbzConnectOffsetsResult">
+        <result property="id"    column="id"    />
+        <result property="topic"    column="topic"    />
+        <result property="key"    column="key"    />
+        <result property="value"    column="value"    />
+        <result property="partition"    column="partition"    />
+        <result property="offset"    column="offset"    />
+        <result property="timestamp"    column="timestamp"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectDbzConnectOffsetsVo">
+        select id, topic, `key`, `value`, `partition`, `offset`, `timestamp`, create_by, create_time, update_by, update_time from dbz_connect_offsets
+    </sql>
+
+    <select id="selectDbzConnectOffsetsList" parameterType="DbzConnectOffsets" resultMap="DbzConnectOffsetsResult">
+        <include refid="selectDbzConnectOffsetsVo"/>
+        <where>
+            <if test="topic != null  and topic != ''"> and topic = #{topic}</if>
+            <if test="key != null  and key != ''"> and `key` = #{key}</if>
+            <if test="value != null  and value != ''"> and `value` = #{value}</if>
+            <if test="partition != null and partition != ''"> and `partition` = #{partition}</if>
+            <if test="offset != null "> and `offset` = #{offset}</if>
+            <if test="timestamp != null "> and `timestamp` = #{timestamp}</if>
+        </where>
+    </select>
+
+    <select id="selectDbzConnectOffsetsById" parameterType="Long" resultMap="DbzConnectOffsetsResult">
+        <include refid="selectDbzConnectOffsetsVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectDbzConnectOffsetsByKey" parameterType="String" resultMap="DbzConnectOffsetsResult">
+        <include refid="selectDbzConnectOffsetsVo"/>
+        where `key` = #{key}
+    </select>
+
+    <insert id="insertDbzConnectOffsets" parameterType="DbzConnectOffsets" useGeneratedKeys="true" keyProperty="id">
+        insert into dbz_connect_offsets
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="topic != null">topic,</if>
+            <if test="key != null">`key`,</if>
+            <if test="value != null">`value`,</if>
+            <if test="partition != null">`partition`,</if>
+            <if test="offset != null">`offset`,</if>
+            <if test="timestamp != null">`timestamp`,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="topic != null">#{topic},</if>
+            <if test="key != null">#{key},</if>
+            <if test="value != null">#{value},</if>
+            <if test="partition != null">#{partition},</if>
+            <if test="offset != null">#{offset},</if>
+            <if test="timestamp != null">#{timestamp},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDbzConnectOffsets" parameterType="DbzConnectOffsets">
+        update dbz_connect_offsets
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="topic != null">topic = #{topic},</if>
+            <if test="key != null">`key` = #{key},</if>
+            <if test="value != null">`value` = #{value},</if>
+            <if test="partition != null">`partition` = #{partition},</if>
+            <if test="offset != null">`offset` = #{offset},</if>
+            <if test="timestamp != null">`timestamp` = #{timestamp},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDbzConnectOffsetsById" parameterType="Long">
+        delete from dbz_connect_offsets where id = #{id}
+    </delete>
+
+    <delete id="deleteDbzConnectOffsetsByIds" parameterType="String">
+        delete from dbz_connect_offsets where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

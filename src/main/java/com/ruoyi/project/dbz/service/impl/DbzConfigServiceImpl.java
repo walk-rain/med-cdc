@@ -6,6 +6,7 @@ import com.ruoyi.project.dbz.api.KafkaTopicRecord;
 import com.ruoyi.project.dbz.domain.*;
 import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
 import com.ruoyi.project.dbz.service.IDbzConfigService;
+import com.ruoyi.project.dbz.service.IDbzConnectOffsetsService;
 import com.ruoyi.project.dbz.service.IDbzConnectorsService;
 import com.ruoyi.project.dbz.service.KafkaConnectService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,10 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
 
   @Autowired
   private DbzClusterMapper dbzClusterMapper;
+
+  @Autowired
+  private IDbzConnectOffsetsService dbzConnectOffsetsService;
+
   @Override
   public DbzConfig getInfo(Long connectorId) {
     DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
@@ -144,9 +149,27 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
     DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
     if (dbzCluster == null) return null;
     KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
-    KafkaTopicRecord record = api.getLastConnectOffsetByKey(key);
-    System.out.println(record);
-    return record.toString();
+//    KafkaTopicRecord record = api.getLastConnectOffsetByKey(key);
+    api.processConnectOffsets(record -> {
+      DbzConnectOffsets offset = new DbzConnectOffsets();
+      offset.setTopic(record.topic());
+      offset.setKey(record.key());
+      offset.setValue(record.value());
+      offset.setPartition(record.partition());
+      offset.setOffset(record.offset());
+      offset.setTimestamp(record.timestamp());
+      System.out.println("获取到了数据：" + offset);
+      dbzConnectOffsetsService.upsertDbzConnectOffsetsByKey(offset);
+    }, 100);
+
+    DbzConnectOffsets dbzConnectOffsets = dbzConnectOffsetsService.selectDbzConnectOffsetsByKey(key);
+    String result = "";
+    if (dbzConnectOffsets != null) {
+      result = "partition=" + dbzConnectOffsets.getPartition() + " offset=" + dbzConnectOffsets.getOffset() +
+          " key=" + dbzConnectOffsets.getKey() + " value=" + dbzConnectOffsets.getValue() +
+          " timestamp=" + dbzConnectOffsets.getTimestamp();
+    }
+    return result;
   }
 
   @Override

@@ -243,11 +243,23 @@
 </template>
 
 <script>
-  import {getInfo, getStatus , restartWorker, start, stop, restart, update , deleteConfig, getLastConnectOffset, getLastTopicRecords, getConsumerOffsets } from "@/api/dbz/config";
-  import hljs from "highlight.js/lib/highlight";
-  import "highlight.js/styles/github-gist.css";
+import {
+  deleteConfig,
+  getConsumerOffsets,
+  getInfo,
+  getLastConnectOffset,
+  getLastTopicRecords,
+  getStatus,
+  restart,
+  restartWorker,
+  start,
+  stop,
+  update
+} from "@/api/dbz/config";
+import hljs from "highlight.js/lib/highlight";
+import "highlight.js/styles/github-gist.css";
 
-  hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
+hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
   hljs.registerLanguage("json", require("highlight.js/lib/languages/json"));
 
   export default {
@@ -403,7 +415,7 @@
             getInfo(this.connectorId).then((response) => {
               if (response.data) {
                 const keyName = "configMap"
-                this.configMap = response.data[keyName]
+                this.configMap = this.sortMapByKey(response.data[keyName])
                 this.configJson = JSON.stringify(JSON.parse(response.data.content).config, null, 4)
                 this.form.properties = this.configMap
                 this.form.json = this.configJson
@@ -576,6 +588,16 @@
       padZero(num) {
         return num < 10 ? `0${num}` : num;
       },
+      sortMapByKey(obj) {
+        // 将对象转换为数组
+        const entries = Object.entries(obj);
+
+        // 根据键进行排序
+        entries.sort((a, b) => a[0].localeCompare(b[0]));
+
+        // 重建对象
+        return Object.fromEntries(entries);
+      }
     }
   }
 </script>
