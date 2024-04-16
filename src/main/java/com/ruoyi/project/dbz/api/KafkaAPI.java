@@ -7,6 +7,7 @@ import org.apache.kafka.clients.consumer.*;
 import org.apache.kafka.common.KafkaFuture;
 import org.apache.kafka.common.PartitionInfo;
 import org.apache.kafka.common.TopicPartition;
+import org.apache.kafka.common.TopicPartitionInfo;
 
 import java.nio.ByteBuffer;
 import java.time.Duration;
@@ -19,6 +20,7 @@ public class KafkaAPI {
   private final Properties properties = new Properties();
   private final String bootstrapServers;
   private static final String CONNECT_OFFSETS_TOPIC = "connect-offsets";
+  private static final String CONSUMER_OFFSETS_TOPIC = "__consumer_offsets";
   private static final Integer MAX_POLL = 100;
 
   public KafkaAPI(String bootstrapServers) {
@@ -32,7 +34,7 @@ public class KafkaAPI {
     properties.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, MAX_POLL);
   }
 
-  public void processAllConnectOffsets(RecordProcess process, int batchSize) {
+  public void processAllConnectOffsets(RecordProcess<ConsumerRecord<String, String>> process, int batchSize) {
     try (KafkaConsumer<String, String> consumer = getConnectOffsetsConsumer()) {
       List<PartitionInfo> partitionInfos = consumer.partitionsFor(CONNECT_OFFSETS_TOPIC);
       ExecutorService executorService = Executors.newFixedThreadPool(partitionInfos.size());
@@ -69,7 +71,7 @@ public class KafkaAPI {
     return new KafkaConsumer<>(prop);
   }
 
-  public void processConnectOffsets(RecordProcess process, int batchSize) {
+  public void processConnectOffsets(RecordProcess<ConsumerRecord<String, String>> process, int batchSize) {
     try (KafkaConsumer<String, String> consumer = getConnectOffsetsConsumer()) {
       List<PartitionInfo> partitionInfos = consumer.partitionsFor(CONNECT_OFFSETS_TOPIC);
       ExecutorService executorService = Executors.newFixedThreadPool(partitionInfos.size());
@@ -92,7 +94,9 @@ public class KafkaAPI {
     }
   }
 
-  private void processPartition(KafkaConsumer<String, String> consumer, RecordProcess process, int batchSize) {
+  private void processPartition(KafkaConsumer<String, String> consumer,
+                                RecordProcess<ConsumerRecord<String, String>> process,
+                                int batchSize) {
     try {
       Map<String, ConsumerRecord<String, String>> recordMap = new HashMap<>();
       while (true) {
@@ -119,7 +123,9 @@ public class KafkaAPI {
     }
   }
 
-  private void processPartition(KafkaConsumer<String, String> consumer, RecordProcess process, int batchSize, int partition) {
+  private void processPartition(KafkaConsumer<String, String> consumer,
+                                RecordProcess<ConsumerRecord<String, String>> process,
+                                int batchSize, int partition) {
     try {
       TopicPartition topicPartition = new TopicPartition(CONNECT_OFFSETS_TOPIC, partition);
       consumer.assign(Collections.singletonList(topicPartition));
@@ -336,6 +342,91 @@ public class KafkaAPI {
     }
   }
 
+  public void processAllConsumerOffsets(RecordProcess<ConsumerOffset> process, int batchSize) {
+    try (KafkaConsumer<byte[], byte[]> consumer = getConsumerOffsetsConsumer()) {
+      List<PartitionInfo> partitionInfos = consumer.partitionsFor(CONSUMER_OFFSETS_TOPIC);
+      ExecutorService executorService = Executors.newFixedThreadPool(partitionInfos.size());
+
+      for (PartitionInfo partitionInfo : partitionInfos) {
+        executorService.submit(() -> {
+          try (KafkaConsumer<byte[], byte[]> threadConsumer = getConsumerOffsetsConsumer()) {
+            TopicPartition topicPartition = new TopicPartition(CONSUMER_OFFSETS_TOPIC, partitionInfo.partition());
+            threadConsumer.assign(Collections.singletonList(topicPartition));
+            threadConsumer.seekToBeginning(Collections.singletonList(topicPartition));
+            processConsumerPartition(threadConsumer, process, batchSize);
+          } catch (Exception e) {
+            // 错误处理
+            e.printStackTrace();
+          }
+        });
+      }
+
+      executorService.shutdown();
+    } catch (Exception e) {
+      // 错误处理
+      e.printStackTrace();
+    }
+  }
+
+  public void processConsumerPartition(KafkaConsumer<byte[], byte[]> consumer,
+                                       RecordProcess<ConsumerOffset> process, int batchSize) {
+    try {
+      Map<String, ConsumerOffset> recordMap = new HashMap<>();
+      while (true) {
+        ConsumerRecords<byte[], byte[]> records = consumer.poll(Duration.ofMillis(1000));
+        if (records.isEmpty()) {
+          break;
+        }
+        for (ConsumerRecord<byte[], byte[]> record : records) {
+          BaseKey key = GroupMetadataManager.readMessageKey(ByteBuffer.wrap(record.key()));
+          if (key instanceof OffsetKey) {
+            String keyString = key.toString();
+            String[] parts = keyString.substring(1, keyString.length() - 1).split(",");
+            String group = parts[0].trim();
+            String topic = parts[1].trim();
+            int partition = Integer.parseInt(parts[2].trim());
+            if (record.value() != null) {
+              OffsetAndMetadata offsetAndMetadata = GroupMetadataManager.readOffsetMessageValue(ByteBuffer.wrap(record.value()));
+              long offset = offsetAndMetadata.offset();
+              long commitTimestamp = offsetAndMetadata.commitTimestamp();
+              ConsumerOffset consumerOffset = new ConsumerOffset();
+              consumerOffset.setGroup(group);
+              consumerOffset.setTopic(topic);
+              consumerOffset.setPartition(partition);
+              consumerOffset.setOffset(offset);
+              consumerOffset.setLastCommit(commitTimestamp);
+              recordMap.put(keyString, consumerOffset);
+
+              if (recordMap.size() >= batchSize) {
+                recordMap.values().forEach(process::process);
+                recordMap.clear();
+              }
+            }
+          }
+        }
+      }
+
+      if (!recordMap.isEmpty()) {
+        recordMap.values().forEach(process::process);
+        recordMap.clear();
+      }
+    } catch (Exception e) {
+      // 错误处理
+      e.printStackTrace();
+    }
+  }
+
+  private KafkaConsumer<byte[], byte[]> getConsumerOffsetsConsumer() {
+    Properties prop = new Properties();
+    prop.put("bootstrap.servers", bootstrapServers);
+    prop.put("group.id", "consumer-offsets-consumer-group");
+    prop.put("enable.auto.commit", "true");
+    prop.put("auto.commit.interval.ms", "1000");
+    prop.put("key.deserializer", "org.apache.kafka.common.serialization.ByteArrayDeserializer");
+    prop.put("value.deserializer", "org.apache.kafka.common.serialization.ByteArrayDeserializer");
+    return new KafkaConsumer<>(prop);
+  }
+
   public HashMap<String, ConsumerOffset> getConsumerOffsets(String connectorName) {
     properties.put("key.deserializer",
         "org.apache.kafka.common.serialization.ByteArrayDeserializer");
@@ -410,18 +501,102 @@ public class KafkaAPI {
     return consumerOffsets;
   }
 
+  public void processTopicPartitions(RecordProcess<KafkaTopicPartition> process) {
+    // 配置 Kafka Admin Client
+    Properties adminProperties = new Properties();
+    adminProperties.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+
+    try (AdminClient adminClient = AdminClient.create(adminProperties)) {
+      // 获取所有 topic 的列表
+      Set<String> topics = adminClient.listTopics().names().get();
+
+      // 创建线程池
+      ExecutorService executor = Executors.newCachedThreadPool();
+
+      for (final String topic : topics) {
+        // 提交任务到线程池
+        executor.submit(() -> {
+          try (KafkaConsumer<String, String> consumer = getTopicConsumer()) {
+            // 获取 topic 的描述信息
+            DescribeTopicsResult topicsResult = adminClient.describeTopics(Collections.singletonList(topic));
+            TopicDescription topicDescription = topicsResult.values().get(topic).get();
+            for (TopicPartitionInfo partitionInfo : topicDescription.partitions()) {
+              TopicPartition topicPartition = new TopicPartition(topic, partitionInfo.partition());
+              // 订阅单个分区
+              consumer.assign(Collections.singleton(topicPartition));
+
+              // 获取指定时间戳的偏移量
+              long timestampToSearch = System.currentTimeMillis();
+              Map<TopicPartition, OffsetAndTimestamp> timestampOffsets = consumer.offsetsForTimes(Collections.singletonMap(topicPartition, timestampToSearch));
+
+              // 获取最早和最新的偏移量
+              consumer.seekToBeginning(Collections.singleton(topicPartition));
+              long startOffset = consumer.position(topicPartition);
+
+              consumer.seekToEnd(Collections.singleton(topicPartition));
+              long endOffset = consumer.position(topicPartition);
+
+              KafkaTopicPartition item = new KafkaTopicPartition();
+              item.setTopic(topicPartition.topic());
+              item.setPartition(topicPartition.partition());
+              item.setStart(startOffset);
+              item.setEnd(endOffset);
+              if (timestampOffsets.containsKey(topicPartition)) {
+                item.setLastTimestamp(timestampToSearch);
+              }
+              process.process(item);
+              // 输出结果
+              System.out.println("Topic: " + topicPartition.topic() + ", Partition: " + topicPartition.partition() +
+                  ", Start Offset: " + startOffset +
+                  ", End Offset: " + endOffset +
+                  ", Timestamp: " + (timestampOffsets.containsKey(topicPartition) ? timestampToSearch : "N/A"));
+            }
+          } catch (InterruptedException | ExecutionException e) {
+            e.printStackTrace();
+          }
+        });
+      }
+
+      // 关闭线程池
+      executor.shutdown();
+      try {
+        executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+      } catch (InterruptedException e) {
+        e.printStackTrace();
+      }
+
+    } catch (InterruptedException | ExecutionException e) {
+      e.printStackTrace();
+    }
+  }
+
+  private KafkaConsumer<String, String> getTopicConsumer() {
+    Properties prop = new Properties();
+    prop.put("bootstrap.servers", bootstrapServers);
+    prop.put("group.id", "topic-offset-retriever-group");
+    prop.put("enable.auto.commit", "true");
+    prop.put("auto.commit.interval.ms", "1000");
+    prop.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+    prop.put("key.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");
+    prop.put("value.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");
+    return new KafkaConsumer<>(prop);
+  }
+
 
   public static void main(String[] args) {
-    KafkaAPI api = new KafkaAPI("192.168.230.128:9092");
+//    KafkaAPI api = new KafkaAPI("192.168.230.128:9092");
 //    KafkaTopicRecord record = api.getLastConnectOffsetByKey("[\"source_mysql_test1\",{\"server\":\"fullfillment\"}]");
 //    System.out.println(record);
 //    api.getConsumerGroupDescription("connect-sink_mysql_test2");
 //    api.getPartitionsForTopic("test.data2");
 //    String groupID = "connect-cluster";
 //    System.out.println(Math.abs(groupID.hashCode()) % 25);
-    HashMap<String, ConsumerOffset> offsets = api.receiveConsumerOffsets("sink_mysql_test2");
-    System.out.println(offsets);
-    int i = 0;
-
+//    HashMap<String, ConsumerOffset> offsets = api.receiveConsumerOffsets("sink_mysql_test2");
+//    System.out.println(offsets);
+//    // Kafka 集群的地址
+//    String bootstrapServers = "192.168.230.128:9092";
+//    // 配置 Kafka Admin Client
+//    Properties adminProperties = new Properties();
+//    adminProperties.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
   }
 }

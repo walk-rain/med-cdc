@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.dbz.mapper.DbzTopicPartitionsMapper">
+
+    <resultMap type="DbzTopicPartitions" id="DbzTopicPartitionsResult">
+        <result property="id"    column="id"    />
+        <result property="topicName"    column="topic_name"    />
+        <result property="partition"    column="partition"    />
+        <result property="start"    column="start"    />
+        <result property="end"    column="end"    />
+        <result property="lastTimestamp"    column="last_timestamp"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectDbzTopicPartitionsVo">
+        select id, topic_name, `partition`, `start`, `end`, last_timestamp, create_by, create_time, update_by, update_time from dbz_topic_partitions
+    </sql>
+
+    <select id="selectDbzTopicPartitionsList" parameterType="DbzTopicPartitions" resultMap="DbzTopicPartitionsResult">
+        <include refid="selectDbzTopicPartitionsVo"/>
+        <where>
+            <if test="topicName != null and topicName != ''"> and topic_name like concat('%', #{topicName}, '%')</if>
+            <if test="partition != null and partition != ''"> and `partition` = #{partition}</if>
+            <if test="start != null "> and `start` = #{start}</if>
+            <if test="end != null "> and `end` = #{end}</if>
+            <if test="lastTimestamp != null "> and last_timestamp = #{lastTimestamp}</if>
+        </where>
+    </select>
+
+    <select id="selectDbzTopicPartitionsById" parameterType="Long" resultMap="DbzTopicPartitionsResult">
+        <include refid="selectDbzTopicPartitionsVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDbzTopicPartitions" parameterType="DbzTopicPartitions" useGeneratedKeys="true" keyProperty="id">
+        insert into dbz_topic_partitions
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="topicName != null">topic_name,</if>
+            <if test="partition != null and partition != ''">`partition`,</if>
+            <if test="start != null">`start`,</if>
+            <if test="end != null">`end`,</if>
+            <if test="lastTimestamp != null">last_timestamp,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="topicName != null">#{topicName},</if>
+            <if test="partition != null and partition != ''">#{partition},</if>
+            <if test="start != null">#{start},</if>
+            <if test="end != null">#{end},</if>
+            <if test="lastTimestamp != null">#{lastTimestamp},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDbzTopicPartitions" parameterType="DbzTopicPartitions">
+        update dbz_topic_partitions
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="topicName != null">topic_name = #{topicName},</if>
+            <if test="partition != null and partition != ''">`partition` = #{partition},</if>
+            <if test="start != null">`start` = #{start},</if>
+            <if test="end != null">`end` = #{end},</if>
+            <if test="lastTimestamp != null">last_timestamp = #{lastTimestamp},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDbzTopicPartitionsById" parameterType="Long">
+        delete from dbz_topic_partitions where id = #{id}
+    </delete>
+
+    <delete id="deleteDbzTopicPartitionsByIds" parameterType="String">
+        delete from dbz_topic_partitions where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

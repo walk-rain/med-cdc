@@ -1,6 +1,7 @@
 package com.ruoyi.project.dbz.api;
 
 public class ConsumerOffset {
+  private String group;
   private String topic;
   private int partition;
   private long start;
@@ -8,6 +9,14 @@ public class ConsumerOffset {
   private long offset;
   private long lag;
   private long lastCommit;
+
+  public String getGroup() {
+    return group;
+  }
+
+  public void setGroup(String group) {
+    this.group = group;
+  }
 
   public String getTopic() {
     return topic;

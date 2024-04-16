@@ -263,6 +263,18 @@ export const dynamicRoutes = [
         component: () => import('@/views/dbz/cache/connectOffsets'),
         name: 'ConnectorOffsets',
         meta: { title: '缓存详情', activeMenu: '/dbz/cache' },
+      },
+      {
+        path: 'consumer/:input',
+        component: () => import('@/views/dbz/cache/consumerOffsets'),
+        name: 'ConsumerOffsets',
+        meta: { title: '缓存详情', activeMenu: '/dbz/cache' },
+      },
+      {
+        path: 'topic/:input',
+        component: () => import('@/views/dbz/cache/topicPartitions.vue'),
+        name: 'TopicPartitions',
+        meta: { title: '缓存详情', activeMenu: '/dbz/cache' },
       }
     ]
   },

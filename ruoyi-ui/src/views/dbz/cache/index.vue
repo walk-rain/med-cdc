@@ -287,7 +287,13 @@ export default {
     /** 常看详情 **/
     handleCheck(row) {
       const id = row.id;
-      this.$router.push("/dbz/cache-check/connect/" + id);
+      if (row.variableName === 'connect_offsets_cache') {
+        this.$router.push("/dbz/cache-check/connect/" + id);
+      } else if (row.variableName === 'consumer_offsets_cache') {
+        this.$router.push("/dbz/cache-check/consumer/" + id);
+      } else if (row.variableName === 'topic_partitions_cache') {
+        this.$router.push("/dbz/cache-check/topic/" + id);
+      }
     },
   }
 };

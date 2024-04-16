@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.dbz.mapper.DbzConsumerOffsetsMapper">
+
+    <resultMap type="DbzConsumerOffsets" id="DbzConsumerOffsetsResult">
+        <result property="id"    column="id"    />
+        <result property="consumerGroup"    column="consumer_group" />
+        <result property="topic"    column="topic"    />
+        <result property="partition"    column="partition"    />
+        <result property="start"    column="start"    />
+        <result property="end"    column="end"    />
+        <result property="offset"    column="offset"    />
+        <result property="lag"    column="lag"    />
+        <result property="lastCommit"    column="lastCommit"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectDbzConsumerOffsetsVo">
+        select * from (
+        select a.id, a.consumer_group, a.topic, a.`partition`, b.`start`, b.`end`, a.`offset`, (b.`end` - a.`offset`) as `lag`,
+               a.lastCommit, a.create_by, a.create_time, a.update_by, a.update_time
+        from dbz_consumer_offsets a
+        left join dbz_topic_partitions b on a.topic = b.topic_name and a.`partition` = b.`partition`) r
+    </sql>
+
+    <select id="selectDbzConsumerOffsetsList" parameterType="DbzConsumerOffsets" resultMap="DbzConsumerOffsetsResult">
+        <include refid="selectDbzConsumerOffsetsVo"/>
+        <where>
+            <if test="topic != null  and topic != ''"> and topic = #{topic}</if>
+            <if test="consumerGroup != null "> and consumer_group = #{consumerGroup}</if>
+            <if test="partition != null and partition != ''"> and `partition` = #{partition}</if>
+            <if test="start != null "> and `start` = #{start}</if>
+            <if test="end != null "> and `end` = #{end}</if>
+            <if test="offset != null "> and `offset` = #{offset}</if>
+            <if test="lag != null "> and `lag` = #{lag}</if>
+            <if test="lastCommit != null "> and lastCommit = #{lastCommit}</if>
+        </where>
+    </select>
+
+    <select id="selectDbzConsumerOffsetsById" parameterType="Long" resultMap="DbzConsumerOffsetsResult">
+        <include refid="selectDbzConsumerOffsetsVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDbzConsumerOffsets" parameterType="DbzConsumerOffsets" useGeneratedKeys="true" keyProperty="id">
+        insert into dbz_consumer_offsets
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="consumerGroup != null">consumer_group,</if>
+            <if test="topic != null">topic,</if>
+            <if test="partition != null">`partition`,</if>
+            <if test="start != null">`start`,</if>
+            <if test="end != null">`end`,</if>
+            <if test="offset != null">`offset`,</if>
+            <if test="lag != null">`lag`,</if>
+            <if test="lastCommit != null">lastCommit,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="consumerGroup != null">#{consumerGroup},</if>
+            <if test="topic != null">#{topic},</if>
+            <if test="partition != null">#{partition},</if>
+            <if test="start != null">#{start},</if>
+            <if test="end != null">#{end},</if>
+            <if test="offset != null">#{offset},</if>
+            <if test="lag != null">#{lag},</if>
+            <if test="lastCommit != null">#{lastCommit},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDbzConsumerOffsets" parameterType="DbzConsumerOffsets">
+        update dbz_consumer_offsets
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="consumerGroup != null">consumer_group = #{consumerGroup},</if>
+            <if test="topic != null">topic = #{topic},</if>
+            <if test="partition != null">`partition` = #{partition},</if>
+            <if test="start != null">`start` = #{start},</if>
+            <if test="end != null">`end` = #{end},</if>
+            <if test="offset != null">`offset` = #{offset},</if>
+            <if test="lag != null">`lag` = #{lag},</if>
+            <if test="lastCommit != null">lastCommit = #{lastCommit},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDbzConsumerOffsetsById" parameterType="Long">
+        delete from dbz_consumer_offsets where id = #{id}
+    </delete>
+
+    <delete id="deleteDbzConsumerOffsetsByIds" parameterType="String">
+        delete from dbz_consumer_offsets where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

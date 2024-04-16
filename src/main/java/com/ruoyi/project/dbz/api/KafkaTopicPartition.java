@@ -6,6 +6,8 @@ public class KafkaTopicPartition {
   private long start;
   private long end;
 
+  private long lastTimestamp;
+
   public String getTopic() {
     return topic;
   }
@@ -36,6 +38,14 @@ public class KafkaTopicPartition {
 
   public void setEnd(long end) {
     this.end = end;
+  }
+
+  public long getLastTimestamp() {
+    return lastTimestamp;
+  }
+
+  public void setLastTimestamp(long lastTimestamp) {
+    this.lastTimestamp = lastTimestamp;
   }
 
   @Override
