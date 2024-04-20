@@ -7,8 +7,10 @@ import com.ruoyi.project.dbz.api.KafkaAPI;
 import com.ruoyi.project.dbz.api.RecordProcess;
 import com.ruoyi.project.dbz.domain.DbzCluster;
 import com.ruoyi.project.dbz.domain.DbzConnectOffsets;
+import com.ruoyi.project.dbz.domain.DbzVariable;
 import com.ruoyi.project.dbz.service.IDbzClusterService;
 import com.ruoyi.project.dbz.service.IDbzTopicPartitionsService;
+import com.ruoyi.project.dbz.service.IDbzVariableService;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,10 @@ public class DbzConsumerOffsetsServiceImpl implements IDbzConsumerOffsetsService
 
   @Autowired
   IDbzTopicPartitionsService dbzTopicPartitionsService;
+
+  @Autowired
+  private IDbzVariableService dbzVariableService;
+
   /**
    * 查询消费者偏移量信息缓存
    *
@@ -127,6 +133,10 @@ public class DbzConsumerOffsetsServiceImpl implements IDbzConsumerOffsetsService
 
   @Override
   public void getAllConsumerOffsets(Long clusterId) {
+    DbzVariable dbzVariable = new DbzVariable();
+    dbzVariable.setClusterId(clusterId);
+    dbzVariable.setVariableName("consumer_offsets_cache");
+    dbzVariableService.updateVariableValue(dbzVariable, "no");
     DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(clusterId);
     KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
     api.processAllConsumerOffsets(record -> {
@@ -143,11 +153,15 @@ public class DbzConsumerOffsetsServiceImpl implements IDbzConsumerOffsetsService
       System.out.println("获取到了数据：" + offset);
       upsertDbzConsumerOffsets(offset);
     }, 100);
+    dbzVariableService.updateVariableValue(dbzVariable, "yes");
     dbzTopicPartitionsService.getAllTopicPartitions(clusterId);
   }
 
   @Override
   public void truncateDbzConsumerOffsets() {
     dbzConsumerOffsetsMapper.truncateDbzConsumerOffsets();
+    DbzVariable dbzVariable = new DbzVariable();
+    dbzVariable.setVariableName("consumer_offsets_cache");
+    dbzVariableService.updateVariableValue(dbzVariable, "no");
   }
 }

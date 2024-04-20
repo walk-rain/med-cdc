@@ -93,4 +93,15 @@ public class DbzVariableServiceImpl implements IDbzVariableService
   {
     return dbzVariableMapper.deleteDbzVariableById(id);
   }
+
+  @Override
+  public int updateVariableValue(DbzVariable dbzVariable, String value) {
+    int count = 0;
+    for (DbzVariable item : selectDbzVariableList(dbzVariable)) {
+      item.setVariableValue(value);
+      updateDbzVariable(item);
+      count ++;
+    }
+    return count;
+  }
 }

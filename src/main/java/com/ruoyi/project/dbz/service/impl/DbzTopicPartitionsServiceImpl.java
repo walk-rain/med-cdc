@@ -6,7 +6,9 @@ import com.ruoyi.project.dbz.api.KafkaAPI;
 import com.ruoyi.project.dbz.api.KafkaTopicPartition;
 import com.ruoyi.project.dbz.api.RecordProcess;
 import com.ruoyi.project.dbz.domain.DbzCluster;
+import com.ruoyi.project.dbz.domain.DbzVariable;
 import com.ruoyi.project.dbz.service.IDbzClusterService;
+import com.ruoyi.project.dbz.service.IDbzVariableService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.project.dbz.mapper.DbzTopicPartitionsMapper;
@@ -27,6 +29,9 @@ public class DbzTopicPartitionsServiceImpl implements IDbzTopicPartitionsService
 
   @Autowired
   private IDbzClusterService dbzClusterService;
+
+  @Autowired
+  private IDbzVariableService dbzVariableService;
 
   /**
    * 查询主题分区信息
@@ -120,6 +125,10 @@ public class DbzTopicPartitionsServiceImpl implements IDbzTopicPartitionsService
 
   @Override
   public void getAllTopicPartitions(Long clusterId) {
+    DbzVariable dbzVariable = new DbzVariable();
+    dbzVariable.setClusterId(clusterId);
+    dbzVariable.setVariableName("topic_partitions_cache");
+    dbzVariableService.updateVariableValue(dbzVariable, "no");
     DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(clusterId);
     KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
     api.processTopicPartitions(record -> {
@@ -132,11 +141,15 @@ public class DbzTopicPartitionsServiceImpl implements IDbzTopicPartitionsService
       partition.setLastTimestamp(record.getLastTimestamp());
       upsertDbzTopicPartitions(partition);
     });
+    dbzVariableService.updateVariableValue(dbzVariable, "yes");
   }
 
   @Override
   public void truncateDbzTopicPartitions() {
     dbzTopicPartitionsMapper.truncateDbzTopicPartitions();
+    DbzVariable dbzVariable = new DbzVariable();
+    dbzVariable.setVariableName("topic_partitions_cache");
+    dbzVariableService.updateVariableValue(dbzVariable, "no");
   }
 }
 

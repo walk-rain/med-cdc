@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline=true v-show="showSearch" label-width="68px">
       <el-form-item label="集群名称" prop="clusterId">
         <el-select
           v-model="queryParams.clusterId"
@@ -92,7 +92,7 @@
             v-model="scope.row.variableValue"
             active-value="yes"
             inactive-value="no"
-            disabled="true"
+            :disabled=true
           ></el-switch>
         </template>
       </el-table-column>

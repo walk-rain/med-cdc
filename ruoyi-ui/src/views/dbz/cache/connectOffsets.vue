@@ -35,6 +35,8 @@
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button v-if="isAvailable" type="success" icon="el-icon-check" round :disabled=true>数据可用</el-button>
+        <el-button v-else type="warning" icon="el-icon-close" round :disabled=true>数据不可用</el-button>
       </el-form-item>
     </el-form>
 
@@ -148,6 +150,7 @@
 <script>
 import { listOffsets, getOffsets, delOffsets, addOffsets, updateOffsets, listAll, truncate } from "@/api/dbz/connectOffsets";
 import {listCluster} from "@/api/dbz/cluster";
+import {getVariable} from "@/api/dbz/variable";
 
 export default {
   name: "Offsets",
@@ -163,6 +166,8 @@ export default {
       varId: null,
       // 集群列表
       clusterList: [],
+      // 数据是否可用
+      isAvailable: false,
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -239,6 +244,16 @@ export default {
         this.total = response.total;
         this.loading = false;
       });
+      this.updateAvailableState();
+    },
+    updateAvailableState() {
+      if (this.varId) {
+        getVariable(this.varId).then(response => {
+          if (response.data) {
+            this.isAvailable = response.data.variableValue === 'yes';
+          }
+        })
+      }
     },
     // 取消按钮
     cancel() {
@@ -326,6 +341,7 @@ export default {
     },
     handleTruncate() {
       this.$modal.confirm('是否确认清空数据').then(() => {
+        this.isAvailable = false;
         return truncate();
       }).then(() => {
         this.getList();
@@ -341,6 +357,7 @@ export default {
     handleRebuild() {
       if (this.queryParams.clusterId) {
         this.$modal.confirm('是否确认重建数据').then(() => {
+          this.isAvailable = false;
           this.isBuilding = true;
           return listAll(this.queryParams.clusterId).then(() => {
             this.getList();

@@ -58,4 +58,6 @@ public interface IDbzVariableService
    * @return 结果
    */
   public int deleteDbzVariableById(Long id);
+
+  public int updateVariableValue(DbzVariable dbzVariable, String value);
 }

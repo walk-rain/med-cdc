@@ -5,7 +5,9 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.project.dbz.api.KafkaAPI;
 import com.ruoyi.project.dbz.api.RecordProcess;
 import com.ruoyi.project.dbz.domain.DbzCluster;
+import com.ruoyi.project.dbz.domain.DbzVariable;
 import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
+import com.ruoyi.project.dbz.service.IDbzVariableService;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,6 +29,9 @@ public class DbzConnectOffsetsServiceImpl implements IDbzConnectOffsetsService
 
   @Autowired
   private DbzClusterMapper dbzClusterMapper;
+
+  @Autowired
+  private IDbzVariableService dbzVariableService;
 
   /**
    * 查询connect偏移量信息缓存
@@ -123,6 +128,10 @@ public class DbzConnectOffsetsServiceImpl implements IDbzConnectOffsetsService
 
   @Override
   public void getAllConnectOffsets(Long clusterId) {
+    DbzVariable dbzVariable = new DbzVariable();
+    dbzVariable.setClusterId(clusterId);
+    dbzVariable.setVariableName("connect_offsets_cache");
+    dbzVariableService.updateVariableValue(dbzVariable, "no");
     DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
     KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
     api.processAllConnectOffsets(record -> {
@@ -137,11 +146,15 @@ public class DbzConnectOffsetsServiceImpl implements IDbzConnectOffsetsService
       System.out.println("获取到了数据：" + offset);
       upsertDbzConnectOffsetsByKey(offset);
     }, 100);
+    dbzVariableService.updateVariableValue(dbzVariable, "yes");
   }
 
   @Override
   public void truncateDbzConnectOffsets() {
     dbzConnectOffsetsMapper.truncateDbzConnectOffsets();
+    DbzVariable dbzVariable = new DbzVariable();
+    dbzVariable.setVariableName("connect_offsets_cache");
+    dbzVariableService.updateVariableValue(dbzVariable, "no");
   }
 }
 
