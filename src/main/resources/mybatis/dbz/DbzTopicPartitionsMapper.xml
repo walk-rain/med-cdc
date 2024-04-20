@@ -6,6 +6,7 @@
 
     <resultMap type="DbzTopicPartitions" id="DbzTopicPartitionsResult">
         <result property="id"    column="id"    />
+        <result property="clusterId"    column="cluster_id"    />
         <result property="topicName"    column="topic_name"    />
         <result property="partition"    column="partition"    />
         <result property="start"    column="start"    />
@@ -18,14 +19,15 @@
     </resultMap>
 
     <sql id="selectDbzTopicPartitionsVo">
-        select id, topic_name, `partition`, `start`, `end`, last_timestamp, create_by, create_time, update_by, update_time from dbz_topic_partitions
+        select id, cluster_id, topic_name, `partition`, `start`, `end`, last_timestamp, create_by, create_time, update_by, update_time from dbz_topic_partitions
     </sql>
 
     <select id="selectDbzTopicPartitionsList" parameterType="DbzTopicPartitions" resultMap="DbzTopicPartitionsResult">
         <include refid="selectDbzTopicPartitionsVo"/>
         <where>
+            <if test="clusterId != null"> and `cluster_id` = #{clusterId}</if>
             <if test="topicName != null and topicName != ''"> and topic_name like concat('%', #{topicName}, '%')</if>
-            <if test="partition != null and partition != ''"> and `partition` = #{partition}</if>
+            <if test="partition != null"> and `partition` = #{partition}</if>
             <if test="start != null "> and `start` = #{start}</if>
             <if test="end != null "> and `end` = #{end}</if>
             <if test="lastTimestamp != null "> and last_timestamp = #{lastTimestamp}</if>
@@ -40,8 +42,9 @@
     <insert id="insertDbzTopicPartitions" parameterType="DbzTopicPartitions" useGeneratedKeys="true" keyProperty="id">
         insert into dbz_topic_partitions
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id,</if>
             <if test="topicName != null">topic_name,</if>
-            <if test="partition != null and partition != ''">`partition`,</if>
+            <if test="partition != null">`partition`,</if>
             <if test="start != null">`start`,</if>
             <if test="end != null">`end`,</if>
             <if test="lastTimestamp != null">last_timestamp,</if>
@@ -51,8 +54,9 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">#{clusterId},</if>
             <if test="topicName != null">#{topicName},</if>
-            <if test="partition != null and partition != ''">#{partition},</if>
+            <if test="partition != null">#{partition},</if>
             <if test="start != null">#{start},</if>
             <if test="end != null">#{end},</if>
             <if test="lastTimestamp != null">#{lastTimestamp},</if>
@@ -66,8 +70,9 @@
     <update id="updateDbzTopicPartitions" parameterType="DbzTopicPartitions">
         update dbz_topic_partitions
         <trim prefix="SET" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id = #{clusterId},</if>
             <if test="topicName != null">topic_name = #{topicName},</if>
-            <if test="partition != null and partition != ''">`partition` = #{partition},</if>
+            <if test="partition != null">`partition` = #{partition},</if>
             <if test="start != null">`start` = #{start},</if>
             <if test="end != null">`end` = #{end},</if>
             <if test="lastTimestamp != null">last_timestamp = #{lastTimestamp},</if>
@@ -89,4 +94,8 @@
             #{id}
         </foreach>
     </delete>
+
+    <update id="truncateDbzTopicPartitions" >
+        TRUNCATE TABLE dbz_topic_partitions
+    </update>
 </mapper>

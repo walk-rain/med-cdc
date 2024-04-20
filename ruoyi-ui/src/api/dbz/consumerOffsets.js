@@ -43,9 +43,16 @@ export function delOffsets(id) {
   })
 }
 
-export function listAll() {
+export function listAll(clusterId) {
   return request({
-    url: '/dbz/consumer-offsets/listAll',
+    url: '/dbz/consumer-offsets/listAll/' + clusterId,
     method: 'get'
+  })
+}
+
+export function truncate(id) {
+  return request({
+    url: '/dbz/consumer-offsets/truncate',
+    method: 'delete'
   })
 }

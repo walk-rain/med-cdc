@@ -43,10 +43,17 @@ export function delOffsets(id) {
   })
 }
 
-export function listAll() {
+export function listAll(clusterId) {
   return request({
-    url: '/dbz/connect-offsets/listAll',
+    url: '/dbz/connect-offsets/listAll/' + clusterId,
     method: 'get'
+  })
+}
+
+export function truncate() {
+  return request({
+    url: '/dbz/connect-offsets/truncate',
+    method: 'delete'
   })
 }
 

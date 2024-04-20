@@ -53,8 +53,8 @@ public class DbzConnectOffsetsServiceImpl implements IDbzConnectOffsetsService
   }
 
   @Override
-  public DbzConnectOffsets selectDbzConnectOffsetsByKey(String key) {
-    return dbzConnectOffsetsMapper.selectDbzConnectOffsetsByKey(key);
+  public DbzConnectOffsets selectDbzConnectOffsetsByKey(Long clusterId, String key) {
+    return dbzConnectOffsetsMapper.selectDbzConnectOffsetsByKey(clusterId, key);
   }
 
   /**
@@ -87,7 +87,7 @@ public class DbzConnectOffsetsServiceImpl implements IDbzConnectOffsetsService
   @Override
   public int upsertDbzConnectOffsetsByKey(DbzConnectOffsets dbzConnectOffsets)
   {
-    DbzConnectOffsets query = selectDbzConnectOffsetsByKey(dbzConnectOffsets.getKey());
+    DbzConnectOffsets query = selectDbzConnectOffsetsByKey(dbzConnectOffsets.getClusterId(), dbzConnectOffsets.getKey());
     if (query!=null && query.getId()!=null) {
       dbzConnectOffsets.setId(query.getId());
       updateDbzConnectOffsets(dbzConnectOffsets);
@@ -122,11 +122,12 @@ public class DbzConnectOffsetsServiceImpl implements IDbzConnectOffsetsService
   }
 
   @Override
-  public void getAllConnectOffsets() {
-    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(17l);
+  public void getAllConnectOffsets(Long clusterId) {
+    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
     KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
     api.processAllConnectOffsets(record -> {
       DbzConnectOffsets offset = new DbzConnectOffsets();
+      offset.setClusterId(clusterId);
       offset.setTopic(record.topic());
       offset.setKey(record.key());
       offset.setValue(record.value());
@@ -136,6 +137,11 @@ public class DbzConnectOffsetsServiceImpl implements IDbzConnectOffsetsService
       System.out.println("获取到了数据：" + offset);
       upsertDbzConnectOffsetsByKey(offset);
     }, 100);
+  }
+
+  @Override
+  public void truncateDbzConnectOffsets() {
+    dbzConnectOffsetsMapper.truncateDbzConnectOffsets();
   }
 }
 

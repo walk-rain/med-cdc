@@ -54,6 +54,11 @@ public class KafkaAPI {
       }
 
       executorService.shutdown();
+      try {
+        executorService.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+      } catch (InterruptedException e) {
+        e.printStackTrace();
+      }
     } catch (Exception e) {
       // 错误处理
       e.printStackTrace();
@@ -362,6 +367,11 @@ public class KafkaAPI {
       }
 
       executorService.shutdown();
+      try {
+        executorService.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+      } catch (InterruptedException e) {
+        e.printStackTrace();
+      }
     } catch (Exception e) {
       // 错误处理
       e.printStackTrace();
@@ -525,9 +535,9 @@ public class KafkaAPI {
               // 订阅单个分区
               consumer.assign(Collections.singleton(topicPartition));
 
-              // 获取指定时间戳的偏移量
-              long timestampToSearch = System.currentTimeMillis();
-              Map<TopicPartition, OffsetAndTimestamp> timestampOffsets = consumer.offsetsForTimes(Collections.singletonMap(topicPartition, timestampToSearch));
+//              // 获取指定时间戳的偏移量
+//              long timestampToSearch = System.currentTimeMillis();
+//              Map<TopicPartition, OffsetAndTimestamp> timestampOffsets = consumer.offsetsForTimes(Collections.singletonMap(topicPartition, timestampToSearch));
 
               // 获取最早和最新的偏移量
               consumer.seekToBeginning(Collections.singleton(topicPartition));
@@ -541,15 +551,23 @@ public class KafkaAPI {
               item.setPartition(topicPartition.partition());
               item.setStart(startOffset);
               item.setEnd(endOffset);
-              if (timestampOffsets.containsKey(topicPartition)) {
-                item.setLastTimestamp(timestampToSearch);
+
+              if (endOffset > 0) {
+                consumer.seek(topicPartition, endOffset - 1);
+                ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(1000));
+                if (!records.isEmpty()) {
+                  item.setLastTimestamp(records.iterator().next().timestamp());
+                }
               }
+//              if (timestampOffsets.containsKey(topicPartition)) {
+//                item.setLastTimestamp(timestampToSearch);
+//              }
               process.process(item);
               // 输出结果
               System.out.println("Topic: " + topicPartition.topic() + ", Partition: " + topicPartition.partition() +
                   ", Start Offset: " + startOffset +
                   ", End Offset: " + endOffset +
-                  ", Timestamp: " + (timestampOffsets.containsKey(topicPartition) ? timestampToSearch : "N/A"));
+                  ", Timestamp: " + item.getLastTimestamp());
             }
           } catch (InterruptedException | ExecutionException e) {
             e.printStackTrace();

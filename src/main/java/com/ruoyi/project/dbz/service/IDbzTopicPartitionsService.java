@@ -61,5 +61,7 @@ public interface IDbzTopicPartitionsService
    */
   public int deleteDbzTopicPartitionsById(Long id);
 
-  public void getAllTopicPartitions();
+  public void getAllTopicPartitions(Long clusterId);
+
+  public void truncateDbzTopicPartitions();
 }

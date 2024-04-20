@@ -27,7 +27,7 @@ public interface IDbzConnectOffsetsService
    */
   public List<DbzConnectOffsets> selectDbzConnectOffsetsList(DbzConnectOffsets dbzConnectOffsets);
 
-  public DbzConnectOffsets selectDbzConnectOffsetsByKey(String key);
+  public DbzConnectOffsets selectDbzConnectOffsetsByKey(Long clusterId, String key);
 
   /**
    * 新增connect偏移量信息缓存
@@ -63,6 +63,8 @@ public interface IDbzConnectOffsetsService
    */
   public int deleteDbzConnectOffsetsById(Long id);
 
-  public void getAllConnectOffsets();
+  public void getAllConnectOffsets(Long clusterId);
+
+  public void truncateDbzConnectOffsets();
 }
 

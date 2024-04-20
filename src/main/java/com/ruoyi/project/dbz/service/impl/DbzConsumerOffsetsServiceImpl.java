@@ -85,8 +85,10 @@ public class DbzConsumerOffsetsServiceImpl implements IDbzConsumerOffsetsService
 
   @Override
   public int upsertDbzConsumerOffsets(DbzConsumerOffsets dbzConsumerOffsets) {
-    if (!dbzConsumerOffsets.getConsumerGroup().isEmpty() && !dbzConsumerOffsets.getTopic().isEmpty()) {
+    if (!dbzConsumerOffsets.getConsumerGroup().isEmpty() && !dbzConsumerOffsets.getTopic().isEmpty()
+        && dbzConsumerOffsets.getPartition() >= 0) {
       DbzConsumerOffsets param = new DbzConsumerOffsets();
+      param.setClusterId(dbzConsumerOffsets.getClusterId());
       param.setConsumerGroup(dbzConsumerOffsets.getConsumerGroup());
       param.setTopic(dbzConsumerOffsets.getTopic());
       param.setPartition(dbzConsumerOffsets.getPartition());
@@ -124,11 +126,12 @@ public class DbzConsumerOffsetsServiceImpl implements IDbzConsumerOffsetsService
   }
 
   @Override
-  public void getAllConsumerOffsets() {
-    DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(17l);
+  public void getAllConsumerOffsets(Long clusterId) {
+    DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(clusterId);
     KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
     api.processAllConsumerOffsets(record -> {
       DbzConsumerOffsets offset = new DbzConsumerOffsets();
+      offset.setClusterId(clusterId);
       offset.setConsumerGroup(record.getGroup());
       offset.setTopic(record.getTopic());
       offset.setPartition(record.getPartition());
@@ -140,6 +143,11 @@ public class DbzConsumerOffsetsServiceImpl implements IDbzConsumerOffsetsService
       System.out.println("获取到了数据：" + offset);
       upsertDbzConsumerOffsets(offset);
     }, 100);
-    dbzTopicPartitionsService.getAllTopicPartitions();
+    dbzTopicPartitionsService.getAllTopicPartitions(clusterId);
+  }
+
+  @Override
+  public void truncateDbzConsumerOffsets() {
+    dbzConsumerOffsetsMapper.truncateDbzConsumerOffsets();
   }
 }

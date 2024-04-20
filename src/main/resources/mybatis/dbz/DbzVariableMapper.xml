@@ -6,6 +6,7 @@
 
     <resultMap type="DbzVariable" id="DbzVariableResult">
         <result property="id"    column="id"    />
+        <result property="clusterId"    column="cluster_id"    />
         <result property="variableName"    column="variable_name"    />
         <result property="variableType"    column="variable_type"    />
         <result property="variableValue"    column="variable_value"    />
@@ -17,12 +18,13 @@
     </resultMap>
 
     <sql id="selectDbzVariableVo">
-        select id, variable_name, variable_type, variable_value, description, create_by, create_time, update_by, update_time from dbz_variable
+        select id, cluster_id, variable_name, variable_type, variable_value, description, create_by, create_time, update_by, update_time from dbz_variable
     </sql>
 
     <select id="selectDbzVariableList" parameterType="DbzVariable" resultMap="DbzVariableResult">
         <include refid="selectDbzVariableVo"/>
         <where>
+            <if test="clusterId != null"> and cluster_id = #{clusterId}</if>
             <if test="variableName != null  and variableName != ''"> and variable_name like concat('%', #{variableName}, '%')</if>
             <if test="variableType != null  and variableType != ''"> and variable_type = #{variableType}</if>
             <if test="variableValue != null  and variableValue != ''"> and variable_value = #{variableValue}</if>
@@ -38,6 +40,7 @@
     <insert id="insertDbzVariable" parameterType="DbzVariable" useGeneratedKeys="true" keyProperty="id">
         insert into dbz_variable
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id,</if>
             <if test="variableName != null">variable_name,</if>
             <if test="variableType != null">variable_type,</if>
             <if test="variableValue != null">variable_value,</if>
@@ -48,6 +51,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">#{clusterId},</if>
             <if test="variableName != null">#{variableName},</if>
             <if test="variableType != null">#{variableType},</if>
             <if test="variableValue != null">#{variableValue},</if>
@@ -62,6 +66,7 @@
     <update id="updateDbzVariable" parameterType="DbzVariable">
         update dbz_variable
         <trim prefix="SET" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id = #{clusterId},</if>
             <if test="variableName != null">variable_name = #{variableName},</if>
             <if test="variableType != null">variable_type = #{variableType},</if>
             <if test="variableValue != null">variable_value = #{variableValue},</if>

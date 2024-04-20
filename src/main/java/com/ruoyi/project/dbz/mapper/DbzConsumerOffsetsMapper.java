@@ -58,5 +58,7 @@ public interface DbzConsumerOffsetsMapper
    * @return 结果
    */
   public int deleteDbzConsumerOffsetsByIds(Long[] ids);
+
+  public void truncateDbzConsumerOffsets();
 }
 

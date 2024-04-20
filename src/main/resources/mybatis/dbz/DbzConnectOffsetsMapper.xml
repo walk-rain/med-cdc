@@ -6,6 +6,7 @@
 
     <resultMap type="DbzConnectOffsets" id="DbzConnectOffsetsResult">
         <result property="id"    column="id"    />
+        <result property="clusterId"    column="cluster_id"    />
         <result property="topic"    column="topic"    />
         <result property="key"    column="key"    />
         <result property="value"    column="value"    />
@@ -19,16 +20,17 @@
     </resultMap>
 
     <sql id="selectDbzConnectOffsetsVo">
-        select id, topic, `key`, `value`, `partition`, `offset`, `timestamp`, create_by, create_time, update_by, update_time from dbz_connect_offsets
+        select id, cluster_id, topic, `key`, `value`, `partition`, `offset`, `timestamp`, create_by, create_time, update_by, update_time from dbz_connect_offsets
     </sql>
 
     <select id="selectDbzConnectOffsetsList" parameterType="DbzConnectOffsets" resultMap="DbzConnectOffsetsResult">
         <include refid="selectDbzConnectOffsetsVo"/>
         <where>
+            <if test="clusterId != null"> and cluster_id = #{clusterId}</if>
             <if test="topic != null  and topic != ''"> and topic = #{topic}</if>
             <if test="key != null  and key != ''"> and `key` = #{key}</if>
             <if test="value != null  and value != ''"> and `value` = #{value}</if>
-            <if test="partition != null and partition != ''"> and `partition` = #{partition}</if>
+            <if test="partition != null"> and `partition` = #{partition}</if>
             <if test="offset != null "> and `offset` = #{offset}</if>
             <if test="timestamp != null "> and `timestamp` = #{timestamp}</if>
         </where>
@@ -39,14 +41,15 @@
         where id = #{id}
     </select>
 
-    <select id="selectDbzConnectOffsetsByKey" parameterType="String" resultMap="DbzConnectOffsetsResult">
+    <select id="selectDbzConnectOffsetsByKey" parameterType="ConnectOffsetParam" resultMap="DbzConnectOffsetsResult">
         <include refid="selectDbzConnectOffsetsVo"/>
-        where `key` = #{key}
+        where cluster_id = #{clusterId} and `key` = #{key}
     </select>
 
     <insert id="insertDbzConnectOffsets" parameterType="DbzConnectOffsets" useGeneratedKeys="true" keyProperty="id">
         insert into dbz_connect_offsets
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id,</if>
             <if test="topic != null">topic,</if>
             <if test="key != null">`key`,</if>
             <if test="value != null">`value`,</if>
@@ -59,6 +62,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">#{clusterId},</if>
             <if test="topic != null">#{topic},</if>
             <if test="key != null">#{key},</if>
             <if test="value != null">#{value},</if>
@@ -75,6 +79,7 @@
     <update id="updateDbzConnectOffsets" parameterType="DbzConnectOffsets">
         update dbz_connect_offsets
         <trim prefix="SET" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id = #{clusterId},</if>
             <if test="topic != null">topic = #{topic},</if>
             <if test="key != null">`key` = #{key},</if>
             <if test="value != null">`value` = #{value},</if>
@@ -99,4 +104,8 @@
             #{id}
         </foreach>
     </delete>
+
+    <update id="truncateDbzConnectOffsets" >
+        TRUNCATE TABLE dbz_connect_offsets
+    </update>
 </mapper>

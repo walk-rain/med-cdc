@@ -20,13 +20,16 @@ public class DbzTopicPartitions extends BaseEntity
   /** 自增主键 */
   private Long id;
 
+  /** 集群id */
+  private Long clusterId;
+
   /** 主题名 */
   @Excel(name = "主题名")
   private String topicName;
 
   /** 分区 */
   @Excel(name = "分区")
-  private int partition;
+  private Integer partition;
 
   /** 开始偏移量 */
   @Excel(name = "开始偏移量")
@@ -58,12 +61,12 @@ public class DbzTopicPartitions extends BaseEntity
   {
     return topicName;
   }
-  public void setPartition(int partition)
+  public void setPartition(Integer partition)
   {
     this.partition = partition;
   }
 
-  public int getPartition()
+  public Integer getPartition()
   {
     return partition;
   }
@@ -93,6 +96,14 @@ public class DbzTopicPartitions extends BaseEntity
   public Long getLastTimestamp()
   {
     return lastTimestamp;
+  }
+
+  public Long getClusterId() {
+    return clusterId;
+  }
+
+  public void setClusterId(Long clusterId) {
+    this.clusterId = clusterId;
   }
 
   @Override

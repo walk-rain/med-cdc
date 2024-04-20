@@ -58,5 +58,7 @@ public interface DbzTopicPartitionsMapper
    * @return 结果
    */
   public int deleteDbzTopicPartitionsByIds(Long[] ids);
+
+  public void truncateDbzTopicPartitions();
 }
 

@@ -18,6 +18,9 @@ public class DbzConnectOffsets extends BaseEntity
   /** 自增主键 */
   private Long id;
 
+  /** 集群id */
+  private Long clusterId;
+
   /** topic名称 */
   @Excel(name = "topic名称")
   private String topic;
@@ -32,7 +35,7 @@ public class DbzConnectOffsets extends BaseEntity
 
   /** 分区 */
   @Excel(name = "分区")
-  private int partition;
+  private Integer partition;
 
   /** 偏移量 */
   @Excel(name = "偏移量")
@@ -78,12 +81,12 @@ public class DbzConnectOffsets extends BaseEntity
   {
     return value;
   }
-  public void setPartition(int partition)
+  public void setPartition(Integer partition)
   {
     this.partition = partition;
   }
 
-  public int getPartition()
+  public Integer getPartition()
   {
     return partition;
   }
@@ -104,6 +107,14 @@ public class DbzConnectOffsets extends BaseEntity
   public Long getTimestamp()
   {
     return timestamp;
+  }
+
+  public Long getClusterId() {
+    return clusterId;
+  }
+
+  public void setClusterId(Long clusterId) {
+    this.clusterId = clusterId;
   }
 
   @Override

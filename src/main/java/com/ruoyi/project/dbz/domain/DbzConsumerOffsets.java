@@ -18,6 +18,8 @@ public class DbzConsumerOffsets extends BaseEntity
   /** 自增主键 */
   private Long id;
 
+  private Long clusterId;
+
   /** 消费者组 */
   @Excel(name = "消费者组")
   private String consumerGroup;
@@ -28,7 +30,7 @@ public class DbzConsumerOffsets extends BaseEntity
 
   /** 分区 */
   @Excel(name = "分区")
-  private int partition;
+  private Integer partition;
 
   /** 开始的偏移量 */
   @Excel(name = "开始的偏移量")
@@ -68,12 +70,12 @@ public class DbzConsumerOffsets extends BaseEntity
   {
     return topic;
   }
-  public void setPartition(int partition)
+  public void setPartition(Integer partition)
   {
     this.partition = partition;
   }
 
-  public int getPartition()
+  public Integer getPartition()
   {
     return partition;
   }
@@ -129,6 +131,14 @@ public class DbzConsumerOffsets extends BaseEntity
 
   public void setConsumerGroup(String consumerGroup) {
     this.consumerGroup = consumerGroup;
+  }
+
+  public Long getClusterId() {
+    return clusterId;
+  }
+
+  public void setClusterId(Long clusterId) {
+    this.clusterId = clusterId;
   }
 
   @Override

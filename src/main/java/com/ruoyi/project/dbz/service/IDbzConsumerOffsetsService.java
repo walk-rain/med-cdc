@@ -61,5 +61,7 @@ public interface IDbzConsumerOffsetsService
    */
   public int deleteDbzConsumerOffsetsById(Long id);
 
-  public void getAllConsumerOffsets();
+  public void getAllConsumerOffsets(Long clusterId);
+
+  public void truncateDbzConsumerOffsets();
 }

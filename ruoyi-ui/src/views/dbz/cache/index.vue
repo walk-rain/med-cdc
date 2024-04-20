@@ -1,6 +1,21 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="集群名称" prop="clusterId">
+        <el-select
+          v-model="queryParams.clusterId"
+          placeholder="请选择集群"
+          clearable
+          style="width: 240px"
+        >
+          <el-option
+            v-for="item in clusterList"
+            :key="item.id"
+            :label="item.clusterName"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="缓存名" prop="variableName">
         <el-input
           v-model="queryParams.variableName"
@@ -64,6 +79,11 @@
     <el-table v-loading="loading" :data="variableList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="自增主键" align="center" prop="id" v-if="false" />
+      <el-table-column label="集群名称" align="center" prop="clusterId" >
+        <template slot-scope="scope">
+          {{ getClusterName(scope.row.clusterId) }}
+        </template>
+      </el-table-column>
       <el-table-column label="缓存名" align="center" prop="variableName" />
       <el-table-column label="变量类型" align="center" prop="variableType" v-if="false"/>
       <el-table-column label="是否可用" align="center" prop="variableValue" >
@@ -93,7 +113,7 @@
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['dbz:variable:remove']"
-          >重新生成</el-button>
+          >删除</el-button>
           <el-button
             size="mini"
             type="text"
@@ -116,6 +136,21 @@
     <!-- 添加或修改变量信息对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="集群名称" prop="clusterId">
+          <el-select
+            v-model="form.clusterId"
+            placeholder="请选择集群"
+            clearable
+            style="width: 240px"
+          >
+            <el-option
+              v-for="item in clusterList"
+              :key="item.id"
+              :label="item.clusterName"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="缓存名" prop="variableName">
           <el-input v-model="form.variableName" placeholder="请输入缓存名" />
         </el-form-item>
@@ -142,6 +177,7 @@
 
 <script>
 import { listVariable, getVariable, delVariable, addVariable, updateVariable } from "@/api/dbz/variable";
+import { listCluster } from "@/api/dbz/cluster";
 
 export default {
   name: "Variable",
@@ -149,6 +185,8 @@ export default {
     return {
       // 遮罩层
       loading: true,
+      // 集群列表
+      clusterList: [],
       // 可用状态字典
       isAvailableList: [ { value: 'yes', label: '是' }, { value: 'no', label: '否' } ],
       // 选中数组
@@ -184,9 +222,19 @@ export default {
     };
   },
   created() {
+    this.getClusters();
     this.getList();
   },
   methods: {
+    getClusters() {
+      listCluster().then(response => {
+        this.clusterList = response.rows;
+      });
+    },
+    getClusterName(clusterId) {
+      const cluster = this.clusterList.find(item => item.id === clusterId);
+      return cluster ? cluster.clusterName : '未知集群';
+    },
     /** 查询变量信息列表 */
     getList() {
       this.loading = true;
@@ -287,12 +335,41 @@ export default {
     /** 常看详情 **/
     handleCheck(row) {
       const id = row.id;
+      const clusterId = row.clusterId
+      const input = clusterId + '@' + id
       if (row.variableName === 'connect_offsets_cache') {
-        this.$router.push("/dbz/cache-check/connect/" + id);
+        this.$router.push({
+          path: "/dbz/cache-check/connect",
+          name: 'ConnectorOffsets',
+          params: {
+            input: input,
+            clusterId: clusterId,
+            varId: id
+          }
+        });
+        // this.$router.push("/dbz/cache-check/connect/" + id);
       } else if (row.variableName === 'consumer_offsets_cache') {
-        this.$router.push("/dbz/cache-check/consumer/" + id);
+        this.$router.push({
+          path: "/dbz/cache-check/consumer",
+          name: 'ConsumerOffsets',
+          params: {
+            input: input,
+            clusterId: clusterId,
+            varId: id
+          }
+        });
+        // this.$router.push("/dbz/cache-check/consumer/" + id);
       } else if (row.variableName === 'topic_partitions_cache') {
-        this.$router.push("/dbz/cache-check/topic/" + id);
+        this.$router.push({
+          path: "/dbz/cache-check/topic",
+          name: 'TopicPartitions',
+          params: {
+            input: input,
+            clusterId: clusterId,
+            varId: id
+          }
+        });
+        // this.$router.push("/dbz/cache-check/topic/" + id);
       }
     },
   }

@@ -6,6 +6,7 @@
 
     <resultMap type="DbzConsumerOffsets" id="DbzConsumerOffsetsResult">
         <result property="id"    column="id"    />
+        <result property="clusterId"    column="cluster_id"    />
         <result property="consumerGroup"    column="consumer_group" />
         <result property="topic"    column="topic"    />
         <result property="partition"    column="partition"    />
@@ -22,7 +23,7 @@
 
     <sql id="selectDbzConsumerOffsetsVo">
         select * from (
-        select a.id, a.consumer_group, a.topic, a.`partition`, b.`start`, b.`end`, a.`offset`, (b.`end` - a.`offset`) as `lag`,
+        select a.id, a.cluster_id, a.consumer_group, a.topic, a.`partition`, b.`start`, b.`end`, a.`offset`, (b.`end` - a.`offset`) as `lag`,
                a.lastCommit, a.create_by, a.create_time, a.update_by, a.update_time
         from dbz_consumer_offsets a
         left join dbz_topic_partitions b on a.topic = b.topic_name and a.`partition` = b.`partition`) r
@@ -31,9 +32,10 @@
     <select id="selectDbzConsumerOffsetsList" parameterType="DbzConsumerOffsets" resultMap="DbzConsumerOffsetsResult">
         <include refid="selectDbzConsumerOffsetsVo"/>
         <where>
+            <if test="clusterId != null"> and cluster_id = #{clusterId}</if>
             <if test="topic != null  and topic != ''"> and topic = #{topic}</if>
             <if test="consumerGroup != null "> and consumer_group = #{consumerGroup}</if>
-            <if test="partition != null and partition != ''"> and `partition` = #{partition}</if>
+            <if test="partition != null"> and `partition` = #{partition}</if>
             <if test="start != null "> and `start` = #{start}</if>
             <if test="end != null "> and `end` = #{end}</if>
             <if test="offset != null "> and `offset` = #{offset}</if>
@@ -50,6 +52,7 @@
     <insert id="insertDbzConsumerOffsets" parameterType="DbzConsumerOffsets" useGeneratedKeys="true" keyProperty="id">
         insert into dbz_consumer_offsets
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id,</if>
             <if test="consumerGroup != null">consumer_group,</if>
             <if test="topic != null">topic,</if>
             <if test="partition != null">`partition`,</if>
@@ -64,6 +67,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">#{clusterId},</if>
             <if test="consumerGroup != null">#{consumerGroup},</if>
             <if test="topic != null">#{topic},</if>
             <if test="partition != null">#{partition},</if>
@@ -82,6 +86,7 @@
     <update id="updateDbzConsumerOffsets" parameterType="DbzConsumerOffsets">
         update dbz_consumer_offsets
         <trim prefix="SET" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id = #{clusterId},</if>
             <if test="consumerGroup != null">consumer_group = #{consumerGroup},</if>
             <if test="topic != null">topic = #{topic},</if>
             <if test="partition != null">`partition` = #{partition},</if>
@@ -108,4 +113,8 @@
             #{id}
         </foreach>
     </delete>
+
+    <update id="truncateDbzConsumerOffsets" >
+        TRUNCATE TABLE dbz_consumer_offsets
+    </update>
 </mapper>

@@ -162,7 +162,7 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
       dbzConnectOffsetsService.upsertDbzConnectOffsetsByKey(offset);
     }, 100);
 
-    DbzConnectOffsets dbzConnectOffsets = dbzConnectOffsetsService.selectDbzConnectOffsetsByKey(key);
+    DbzConnectOffsets dbzConnectOffsets = dbzConnectOffsetsService.selectDbzConnectOffsetsByKey(clusterId, key);
     String result = "";
     if (dbzConnectOffsets != null) {
       result = "partition=" + dbzConnectOffsets.getPartition() + " offset=" + dbzConnectOffsets.getOffset() +

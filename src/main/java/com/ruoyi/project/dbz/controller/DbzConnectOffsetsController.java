@@ -104,9 +104,17 @@ public class DbzConnectOffsetsController extends BaseController
 
   @PreAuthorize("@ss.hasPermi('dbz:offsets:edit')")
   @Log(title = "获取全部的偏移量", businessType = BusinessType.DELETE)
-  @GetMapping("/listAll")
-  public void getAllConnectOffsets() {
-    dbzConnectOffsetsService.getAllConnectOffsets();
+  @GetMapping("/listAll/{clusterId}")
+  public void getAllConnectOffsets(@PathVariable Long clusterId) {
+    dbzConnectOffsetsService.getAllConnectOffsets(clusterId);
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:offsets:remove')")
+  @Log(title = "connect偏移量信息缓存", businessType = BusinessType.DELETE)
+  @DeleteMapping("/truncate")
+  public void truncate()
+  {
+    dbzConnectOffsetsService.truncateDbzConnectOffsets();
   }
 }
 

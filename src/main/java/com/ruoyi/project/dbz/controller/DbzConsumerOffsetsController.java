@@ -104,8 +104,16 @@ public class DbzConsumerOffsetsController extends BaseController
 
   @PreAuthorize("@ss.hasPermi('dbz:offsets:edit')")
   @Log(title = "获取全部的偏移量", businessType = BusinessType.UPDATE)
-  @GetMapping("/listAll")
-  public void getAllConsumerOffsets() {
-    dbzConsumerOffsetsService.getAllConsumerOffsets();
+  @GetMapping("/listAll/{clusterId}")
+  public void getAllConsumerOffsets(@PathVariable Long clusterId) {
+    dbzConsumerOffsetsService.getAllConsumerOffsets(clusterId);
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:offsets:remove')")
+  @Log(title = "消费者偏移量信息缓存", businessType = BusinessType.DELETE)
+  @DeleteMapping("/truncate")
+  public void truncate()
+  {
+    dbzConsumerOffsetsService.truncateDbzConsumerOffsets();
   }
 }

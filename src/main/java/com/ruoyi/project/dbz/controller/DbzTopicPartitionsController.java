@@ -104,8 +104,17 @@ public class DbzTopicPartitionsController extends BaseController
 
   @PreAuthorize("@ss.hasPermi('dbz:partitions:edit')")
   @Log(title = "获取全部的分区", businessType = BusinessType.UPDATE)
-  @GetMapping("/listAll")
-  public void getAllTopicPartitions() {
-    dbzTopicPartitionsService.getAllTopicPartitions();
+  @GetMapping("/listAll/{clusterId}")
+  public void getAllTopicPartitions(@PathVariable Long clusterId) {
+    dbzTopicPartitionsService.getAllTopicPartitions(clusterId);
   }
+
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:remove')")
+  @Log(title = "主题分区信息", businessType = BusinessType.DELETE)
+  @DeleteMapping("/truncate")
+  public void truncate()
+  {
+    dbzTopicPartitionsService.truncateDbzTopicPartitions();
+  }
+
 }

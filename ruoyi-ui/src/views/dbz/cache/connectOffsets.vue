@@ -1,6 +1,21 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="集群名称" prop="clusterId">
+        <el-select
+          v-model="queryParams.clusterId"
+          placeholder="请选择集群"
+          clearable
+          style="width: 240px"
+        >
+          <el-option
+            v-for="item in clusterList"
+            :key="item.id"
+            :label="item.clusterName"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="主题" prop="topic">
         <el-input
           v-model="queryParams.topic"
@@ -20,7 +35,6 @@
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-        <el-button type="primary" icon="el-icon-toilet-paper" size="mini" @click="handleRebuild">重建</el-button>
       </el-form-item>
     </el-form>
 
@@ -29,22 +43,12 @@
         <el-button
           type="primary"
           plain
-          icon="el-icon-plus"
+          :icon="isBuilding ? 'el-icon-loading' : 'el-icon-magic-stick'"
           size="mini"
-          @click="handleAdd"
+          :disabled="isBuilding"
+          @click="handleRebuild"
           v-hasPermi="['dbz:offsets:add']"
-        >新增</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['dbz:offsets:edit']"
-        >修改</el-button>
+        >重建</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -52,10 +56,9 @@
           plain
           icon="el-icon-delete"
           size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
+          @click="handleTruncate"
           v-hasPermi="['dbz:offsets:remove']"
-        >删除</el-button>
+        >清空</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -84,24 +87,24 @@
         </template>
       </el-table-column>
       <el-table-column label="更新时间" align="center" prop="updateTime" sortable />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['dbz:offsets:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['dbz:offsets:remove']"
-          >删除</el-button>
-        </template>
-      </el-table-column>
+<!--      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">-->
+<!--        <template slot-scope="scope">-->
+<!--          <el-button-->
+<!--            size="mini"-->
+<!--            type="text"-->
+<!--            icon="el-icon-edit"-->
+<!--            @click="handleUpdate(scope.row)"-->
+<!--            v-hasPermi="['dbz:offsets:edit']"-->
+<!--          >修改</el-button>-->
+<!--          <el-button-->
+<!--            size="mini"-->
+<!--            type="text"-->
+<!--            icon="el-icon-delete"-->
+<!--            @click="handleDelete(scope.row)"-->
+<!--            v-hasPermi="['dbz:offsets:remove']"-->
+<!--          >删除</el-button>-->
+<!--        </template>-->
+<!--      </el-table-column>-->
     </el-table>
 
     <pagination
@@ -143,7 +146,8 @@
 </template>
 
 <script>
-import { listOffsets, getOffsets, delOffsets, addOffsets, updateOffsets, listAll } from "@/api/dbz/connectOffsets";
+import { listOffsets, getOffsets, delOffsets, addOffsets, updateOffsets, listAll, truncate } from "@/api/dbz/connectOffsets";
+import {listCluster} from "@/api/dbz/cluster";
 
 export default {
   name: "Offsets",
@@ -153,10 +157,18 @@ export default {
       loading: true,
       // 选中数组
       ids: [],
+      // 集群id
+      clusterId: null,
+      // 变量id
+      varId: null,
+      // 集群列表
+      clusterList: [],
       // 非单个禁用
       single: true,
       // 非多个禁用
       multiple: true,
+      // 是否正在重建
+      isBuilding: false,
       // 显示搜索条件
       showSearch: true,
       // 总条数
@@ -171,6 +183,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        clusterId: null,
         topic: null,
         key: null,
         value: null,
@@ -186,9 +199,38 @@ export default {
     };
   },
   created() {
+    this.clusterId = this.$route.params.clusterId;
+    this.varId = this.$route.params.varId;
+
+    // 如果 clusterId 或 connectorId 未定义，则尝试从 input 参数中获取
+    if (!this.clusterId || !this.varId) {
+      const inputParam = this.$route.params.input;
+      if (inputParam) {
+        const [clusterId, varId] = inputParam.split("@");
+        if (clusterId && varId) {
+          this.clusterId = clusterId;
+          this.varId = varId;
+        } else {
+          console.error('从 input 参数中获取的 clusterId 或 varId 无效');
+        }
+      } else {
+        console.error('未提供有效的 input 参数');
+      }
+    }
+
+    if (this.clusterId) {
+      this.queryParams.clusterId = this.clusterId;
+    }
+
+    this.getClusters();
     this.getList();
   },
   methods: {
+    getClusters() {
+      listCluster().then(response => {
+        this.clusterList = response.rows;
+      });
+    },
     /** 查询connect偏移量信息缓存列表 */
     getList() {
       this.loading = true;
@@ -282,6 +324,14 @@ export default {
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
     },
+    handleTruncate() {
+      this.$modal.confirm('是否确认清空数据').then(() => {
+        return truncate();
+      }).then(() => {
+        this.getList();
+        this.$modal.msgSuccess("清空成功");
+      }).catch(() => {});
+    },
     /** 导出按钮操作 */
     handleExport() {
       this.download('system/offsets/export', {
@@ -289,7 +339,21 @@ export default {
       }, `offsets_${new Date().getTime()}.xlsx`)
     },
     handleRebuild() {
-      listAll();
+      if (this.queryParams.clusterId) {
+        this.$modal.confirm('是否确认重建数据').then(() => {
+          this.isBuilding = true;
+          return listAll(this.queryParams.clusterId).then(() => {
+            this.getList();
+            this.$modal.msgSuccess("重建成功");
+          });
+        }).catch(() => {
+          // 在发生错误时处理
+        }).finally(() => {
+          this.isBuilding = false;
+        });
+      } else {
+        this.$modal.msgError("请先选择集群");
+      }
     },
     formatTimestamp(timestamp) {
       const date = new Date(timestamp);

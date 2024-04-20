@@ -34,6 +34,9 @@ public class DbzVariable extends BaseEntity
   @Excel(name = "说明")
   private String description;
 
+  /** 集群id */
+  private Long clusterId;
+
   public void setId(Long id)
   {
     this.id = id;
@@ -78,6 +81,14 @@ public class DbzVariable extends BaseEntity
   public String getDescription()
   {
     return description;
+  }
+
+  public Long getClusterId() {
+    return clusterId;
+  }
+
+  public void setClusterId(Long clusterId) {
+    this.clusterId = clusterId;
   }
 
   @Override

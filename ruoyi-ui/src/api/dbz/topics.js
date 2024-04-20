@@ -43,9 +43,18 @@ export function delPartitions(id) {
   })
 }
 
-export function listAll() {
+export function listAll(clusterId) {
   return request({
-    url: '/dbz/partitions/listAll',
+    url: '/dbz/partitions/listAll/' + clusterId,
     method: 'get'
   })
 }
+
+export function truncate() {
+  return request({
+    url: '/dbz/partitions/truncate',
+    method: 'delete'
+  })
+}
+
+

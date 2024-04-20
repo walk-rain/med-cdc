@@ -82,6 +82,7 @@ public class DbzTopicPartitionsServiceImpl implements IDbzTopicPartitionsService
   public int upsertDbzTopicPartitions(DbzTopicPartitions dbzTopicPartitions) {
     if ((!dbzTopicPartitions.getTopicName().isEmpty()) && (dbzTopicPartitions.getPartition() >= 0)) {
       DbzTopicPartitions param = new DbzTopicPartitions();
+      param.setClusterId(dbzTopicPartitions.getClusterId());
       param.setTopicName(dbzTopicPartitions.getTopicName());
       param.setPartition(dbzTopicPartitions.getPartition());
       List<DbzTopicPartitions> partitions = selectDbzTopicPartitionsList(param);
@@ -118,11 +119,12 @@ public class DbzTopicPartitionsServiceImpl implements IDbzTopicPartitionsService
   }
 
   @Override
-  public void getAllTopicPartitions() {
-    DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(17l);
+  public void getAllTopicPartitions(Long clusterId) {
+    DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(clusterId);
     KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
     api.processTopicPartitions(record -> {
       DbzTopicPartitions partition = new DbzTopicPartitions();
+      partition.setClusterId(clusterId);
       partition.setTopicName(record.getTopic());
       partition.setPartition(record.getPartition());
       partition.setStart(record.getStart());
@@ -130,6 +132,11 @@ public class DbzTopicPartitionsServiceImpl implements IDbzTopicPartitionsService
       partition.setLastTimestamp(record.getLastTimestamp());
       upsertDbzTopicPartitions(partition);
     });
+  }
+
+  @Override
+  public void truncateDbzTopicPartitions() {
+    dbzTopicPartitionsMapper.truncateDbzTopicPartitions();
   }
 }
 
