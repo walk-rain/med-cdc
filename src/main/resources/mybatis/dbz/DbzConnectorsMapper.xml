@@ -11,6 +11,10 @@
         <result property="systemId"    column="system_id"    />
         <result property="state"    column="state"    />
         <result property="type"    column="type"    />
+        <result property="key"    column="key"    />
+        <result property="config"    column="config"    />
+        <result property="topic"    column="topic"    />
+        <result property="timestamp"    column="timestamp"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -18,17 +22,28 @@
     </resultMap>
 
     <sql id="selectDbzConnectorsVo">
-        select id, cluster_id, name, system_id, state, type, create_by, create_time, update_by, update_time from dbz_connectors
+        select * from (
+        select b.`timestamp`, a.* from dbz_connectors a
+            left join dbz_connect_offsets b on a.`key` = b.`key` and a.cluster_id = b.cluster_id
+        where a.type = 'source'
+        union all
+        select b.`timestamp`, a.* from dbz_connectors a
+            left join (select cluster_id, consumer_group, max(lastCommit) as `timestamp` from dbz_consumer_offsets GROUP BY cluster_id, consumer_group) b
+                on a.cluster_id = b.cluster_id and concat('connect-',a.`name`) = b.consumer_group
+        where a.type = 'sink') r
     </sql>
 
     <select id="selectDbzConnectorsList" parameterType="DbzConnectors" resultMap="DbzConnectorsResult">
         <include refid="selectDbzConnectorsVo"/>
         <where>
             <if test="clusterId != null  and clusterId != ''"> and cluster_id = #{clusterId}</if>
-            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="name != null  and name != ''"> and `name` like concat('%', #{name}, '%')</if>
             <if test="systemId != null  and systemId != ''"> and system_id = #{systemId}</if>
-            <if test="state != null  and state != ''"> and state = #{state}</if>
-            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="state != null  and state != ''"> and `state` = #{state}</if>
+            <if test="type != null  and type != ''"> and `type` = #{type}</if>
+            <if test="key != null  and key != ''"> and `key` = #{key}</if>
+            <if test="config != null  and config != ''"> and config like concat('%', #{config}, '%')</if>
+            <if test="topic != null  and topic != ''"> and topic = #{topic}</if>
         </where>
     </select>
 
@@ -46,10 +61,13 @@
         insert into dbz_connectors
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="clusterId != null">cluster_id,</if>
-            <if test="name != null">name,</if>
+            <if test="name != null">`name`,</if>
             <if test="systemId != null">system_id,</if>
-            <if test="state != null">state,</if>
-            <if test="type != null">type,</if>
+            <if test="state != null">`state`,</if>
+            <if test="type != null">`type`,</if>
+            <if test="key != null">`key`,</if>
+            <if test="config != null">config,</if>
+            <if test="topic != null">topic,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -61,6 +79,9 @@
             <if test="systemId != null">#{systemId},</if>
             <if test="state != null">#{state},</if>
             <if test="type != null">#{type},</if>
+            <if test="key != null">#{key},</if>
+            <if test="config != null">#{config},</if>
+            <if test="topic != null">#{topic},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -72,10 +93,13 @@
         insert into dbz_connectors
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="clusterId != null">cluster_id,</if>
-            <if test="name != null">name,</if>
+            <if test="name != null">`name`,</if>
             <if test="systemId != null">system_id,</if>
-            <if test="state != null">state,</if>
-            <if test="type != null">type,</if>
+            <if test="state != null">`state`,</if>
+            <if test="type != null">`type`,</if>
+            <if test="key != null">`key`,</if>
+            <if test="config != null">config,</if>
+            <if test="topic != null">topic,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -87,6 +111,9 @@
             <if test="systemId != null">#{systemId},</if>
             <if test="state != null">#{state},</if>
             <if test="type != null">#{type},</if>
+            <if test="key != null">#{key},</if>
+            <if test="config != null">#{config},</if>
+            <if test="topic != null">#{topic},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -95,8 +122,8 @@
         ON DUPLICATE KEY UPDATE
         <trim suffixOverrides=",">
             <if test="systemId != null">systemId=#{systemId},</if>
-            <if test="state != null">state=#{state},</if>
-            <if test="type != null">type=#{type},</if>
+            <if test="state != null">`state`=#{state},</if>
+            <if test="type != null">`type`=#{type},</if>
             <if test="updateBy != null">update_by=#{updateBy},</if>
             <if test="updateTime != null">update_time=#{updateTime},</if>
         </trim>
@@ -106,10 +133,13 @@
         update dbz_connectors
         <trim prefix="SET" suffixOverrides=",">
             <if test="clusterId != null">cluster_id = #{clusterId},</if>
-            <if test="name != null">name = #{name},</if>
+            <if test="name != null">`name` = #{name},</if>
             <if test="systemId != null">system_id = #{systemId},</if>
-            <if test="state != null">state = #{state},</if>
-            <if test="type != null">type = #{type},</if>
+            <if test="state != null">`state` = #{state},</if>
+            <if test="type != null">`type` = #{type},</if>
+            <if test="key != null">`key` = #{key},</if>
+            <if test="config != null">config = #{config},</if>
+            <if test="topic != null">topic = #{topic},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>

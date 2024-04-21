@@ -257,6 +257,7 @@ import {
   update
 } from "@/api/dbz/config";
 import { getVariableByName } from "@/api/dbz/variable";
+import { updateConnectors } from "@/api/dbz/connectors";
 import hljs from "highlight.js/lib/highlight";
 import "highlight.js/styles/github-gist.css";
 
@@ -454,6 +455,24 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
                 }
               }
               this.isRefresh = true;
+
+              if (this.connectorId) {
+                if (this.configType === 'source') {
+                  const key = '["' + this.form.properties['name'] + '",{"server":"' + this.form.properties['database.server.name'] + '"}]';
+                  updateConnectors({
+                    id: this.connectorId,
+                    key: key,
+                    config: this.form.json,
+                    topic: this.kafkaMeta.dataTopicRegex
+                  });
+                } else if (this.configType === 'sink') {
+                  updateConnectors({
+                    id: this.connectorId,
+                    config: this.form.json,
+                    topic: this.kafkaMeta.consumeTopic
+                  });
+                }
+              }
             });
           }
         },

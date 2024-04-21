@@ -137,6 +137,20 @@
         </template>
       </el-table-column>
       <el-table-column label="同步类型" align="center" prop="type" />
+      <el-table-column label="配置" align="center" prop="config" :show-overflow-tooltip="true" >
+        <template slot-scope="scope">
+          <i class="el-icon-search blue-icon" @click="showValueDialog(scope.row.config)"></i>
+          <span>{{ scope.row.config }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="主题" align="center" prop="topic" />
+      <el-table-column label="延迟" align="center" prop="timestamp" >
+        <template slot-scope="scope">
+          <span v-if="scope.row.timestamp" style="font-weight: bold; color: dodgerblue">
+            {{ calculateDelay(scope.row.timestamp, new Date().getTime()) }}
+          </span>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -195,6 +209,15 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <el-dialog
+      title="Value Details"
+      :visible.sync="dialogVisible"
+      width="40%"
+      :close-on-click-modal="false"
+    >
+      <pre><code class="json" v-html="dialogContent"></code></pre>
+    </el-dialog>
   </div>
 </template>
 
@@ -202,6 +225,10 @@
     import { listConnectors, getConnectors, delConnectors, addConnectors, updateConnectors, listConnectorsByClusterId, getCountByClusterId} from "@/api/dbz/connectors";
     import { listPlugin } from "@/api/dbz/plugin";
     import { listSystem } from "@/api/dbz/mcsystem"
+    import hljs from "highlight.js/lib/highlight";
+    import "highlight.js/styles/github-gist.css";
+
+    hljs.registerLanguage("json", require("highlight.js/lib/languages/json"));
 
     export default {
         name: "Connectors",
@@ -254,7 +281,9 @@
                 {code: "DEGRADED"},
                 {code: "FAILED"},
                 {code: "PAUSED"},
-                {code: "STOPPED"}]
+                {code: "STOPPED"}],
+              dialogVisible: false,
+              dialogContent: '',
             };
         },
         created() {
@@ -422,6 +451,54 @@
               const system = this.systemList.find(sys => sys.id === systemId);
               return system ? system.systemName : '未知系统';
             },
+          formatJSON(jsonString) {
+            try {
+              const jsonObj = JSON.parse(jsonString);
+              return JSON.stringify(jsonObj, null, 2); // 使用null和2进行缩进，以增加可读性
+            } catch (error) {
+              console.error('JSON解析错误:', error);
+              return jsonString; // 如果无法解析为JSON，则返回原始字符串
+            }
+          },
+          showValueDialog(value) {
+            this.dialogVisible = true; // 设置对话框可见
+            this.dialogContent = hljs.highlight('json', this.formatJSON(value)).value; // 将内容传递给对话框
+          },
+          calculateDelay(startTime, endTime) {
+            // 计算时间差（单位：毫秒）
+            const timeDiff = Math.abs(endTime - startTime);
+
+            // 计算各个时间单位的值
+            const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+            const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+
+            // 格式化输出
+            const formattedHours = this.padZero(hours);
+            const formattedMinutes = this.padZero(minutes);
+            const formattedSeconds = this.padZero(seconds);
+
+            return `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
+          },
+          // 辅助函数：补零
+          padZero(num) {
+            return num < 10 ? `0${num}` : num;
+          },
         }
     };
 </script>
+<style lang="scss">
+.like {
+  cursor: pointer;
+  font-size: 25px;
+  display: inline-block;
+}
+.blue-icon {
+  color: blue; /* 设置图标颜色为蓝色 */
+  cursor: pointer; /* 将鼠标悬停样式设置为手型 */
+}
+
+.blue-icon:hover {
+  color: darkblue; /* 鼠标悬停时改变图标颜色 */
+}
+</style>

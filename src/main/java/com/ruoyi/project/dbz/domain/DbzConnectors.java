@@ -37,6 +37,17 @@ public class DbzConnectors extends BaseEntity
   @Excel(name = "同步类型")
   private String type;
 
+  @Excel(name = "connector key")
+  private String key;
+
+  @Excel(name = "connector配置")
+  private String config;
+
+  @Excel(name = "主题名称")
+  private String topic;
+
+  private Long timestamp;
+
   public void setId(Long id)
   {
     this.id = id;
@@ -90,6 +101,38 @@ public class DbzConnectors extends BaseEntity
   public String getType()
   {
     return type;
+  }
+
+  public String getKey() {
+    return key;
+  }
+
+  public void setKey(String key) {
+    this.key = key;
+  }
+
+  public String getConfig() {
+    return config;
+  }
+
+  public void setConfig(String config) {
+    this.config = config;
+  }
+
+  public String getTopic() {
+    return topic;
+  }
+
+  public void setTopic(String topic) {
+    this.topic = topic;
+  }
+
+  public Long getTimestamp() {
+    return timestamp;
+  }
+
+  public void setTimestamp(Long timestamp) {
+    this.timestamp = timestamp;
   }
 
   @Override
