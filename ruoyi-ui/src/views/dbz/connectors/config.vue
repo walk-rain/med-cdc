@@ -256,6 +256,7 @@ import {
   stop,
   update
 } from "@/api/dbz/config";
+import { getVariableByName } from "@/api/dbz/variable";
 import hljs from "highlight.js/lib/highlight";
 import "highlight.js/styles/github-gist.css";
 
@@ -457,14 +458,43 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
           }
         },
         lastConnectOffset() {
-          if ((this.form.properties['name']) && (this.form.properties['database.server.name'])) {
-            const clusterId = this.clusterId
-            const key = '["' + this.form.properties['name'] + '",{"server":"' + this.form.properties['database.server.name'] + '"}]';
-            getLastConnectOffset({id: clusterId, key: key}).then((response) => {
-              if (response.msg) {
-                this.kafkaMeta.connectOffset = response.msg
-              }
-            });
+          if (this.clusterId) {
+            getVariableByName({ clusterId: this.clusterId, varName: 'connect_offsets_cache' })
+              .then(response => {
+                if (response.data) {
+                  const isAvailable = response.data.variableValue === 'yes';
+                  if (isAvailable) {
+                    if (this.form.properties['name'] && this.form.properties['database.server.name']) {
+                      const clusterId = this.clusterId;
+                      const key = '["' + this.form.properties['name'] + '",{"server":"' + this.form.properties['database.server.name'] + '"}]';
+                      getLastConnectOffset({ id: clusterId, key: key })
+                        .then((response) => {
+                          console.log(response)
+                          if (response.msg) {
+                            this.kafkaMeta.connectOffset = response.msg;
+                          } else {
+                            this.$modal.msgError("未能获取连接偏移量信息");
+                          }
+                        })
+                        .catch(error => {
+                          this.$modal.msgError("获取连接偏移量时发生错误，请稍后重试");
+                        });
+                    } else {
+                      this.$modal.msgError("表单属性 'name' 和 'database.server.name' 不能为空");
+                    }
+                  } else {
+                    this.$modal.msgError("缓存数据不可用，请重建");
+                  }
+                } else {
+                  this.$modal.msgError("未能获取缓存数据");
+                }
+              })
+              .catch(error => {
+                console.error("获取缓存数据时发生错误:", error);
+                this.$modal.msgError("获取缓存数据时发生错误，请稍后重试");
+              });
+          } else {
+            this.$modal.msgError("未找到集群");
           }
         },
       readLastTopicRecords() {
@@ -487,23 +517,50 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
         }
       },
       readConsumerOffsets() {
-          if (this.form.properties['name']) {
-            const clusterId = this.clusterId
-            getConsumerOffsets({id: clusterId, connectorName: this.form.properties['name']}).then((response) => {
-              if (response.data) {
-                this.consumerOffsets = response.data
-                const maxLastCommit = this.consumerOffsets.reduce((max, offset) => {
-                  // 将每个 offset 的 lastCommit 与当前最大值比较，更新最大值
-                  return Math.max(max, offset.lastCommit);
-                }, -Infinity); // 初始值设为负无穷大
-                console.log('最大的 lastCommit 值为:', maxLastCommit);
-                if (maxLastCommit > 0) {
-                  this.maxLastCommit = maxLastCommit;
+        if (!this.clusterId) {
+          this.$modal.msgError("未找到集群");
+          return;
+        }
+
+        getVariableByName({ clusterId: this.clusterId, varName: 'connect_offsets_cache' })
+          .then(response => {
+            if (!response.data || response.data.variableValue !== 'yes') {
+              this.$modal.msgError("缓存数据不可用");
+              return;
+            }
+
+            const connectorName = this.form.properties['name'];
+            if (!connectorName) {
+              this.$modal.msgError("未指定连接器名称");
+              return;
+            }
+
+            const clusterId = this.clusterId;
+            getConsumerOffsets({ id: clusterId, connectorName: connectorName })
+              .then((response) => {
+                if (response.data) {
+                  this.consumerOffsets = response.data;
+                  const maxLastCommit = this.consumerOffsets.reduce((max, offset) => {
+                    return Math.max(max, offset.lastCommit);
+                  }, -Infinity);
+                  // console.log('最大的 lastCommit 值为:', maxLastCommit);
+                  if (maxLastCommit > 0) {
+                    this.maxLastCommit = maxLastCommit;
+                  }
                 }
-              }
-              this.offsetsLoading = false;
-            });
-          }
+                this.offsetsLoading = false;
+              })
+              .catch(error => {
+                console.error("获取消费者偏移量时发生错误:", error);
+                this.$modal.msgError("获取消费者偏移量时发生错误，请稍后重试");
+                this.offsetsLoading = false;
+              });
+          })
+          .catch(error => {
+            console.error("获取缓存数据时发生错误:", error);
+            this.$modal.msgError("获取缓存数据时发生错误，请稍后重试");
+            this.offsetsLoading = false;
+          });
       },
         reSetConfig() {
           this.form.json = this.configJson

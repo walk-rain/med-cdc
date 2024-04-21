@@ -37,6 +37,11 @@
         where id = #{id}
     </select>
 
+    <select id="selectDbzVariableByClusterAndName" parameterType="VariableParam" resultMap="DbzVariableResult">
+        <include refid="selectDbzVariableVo"/>
+        where cluster_id = #{clusterId} and `variable_name` = #{variableName}
+    </select>
+
     <insert id="insertDbzVariable" parameterType="DbzVariable" useGeneratedKeys="true" keyProperty="id">
         insert into dbz_variable
         <trim prefix="(" suffix=")" suffixOverrides=",">

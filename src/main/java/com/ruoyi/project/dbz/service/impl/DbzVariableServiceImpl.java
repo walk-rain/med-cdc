@@ -104,4 +104,9 @@ public class DbzVariableServiceImpl implements IDbzVariableService
     }
     return count;
   }
+
+  @Override
+  public DbzVariable selectDbzVariableByClusterAndName(Long clusterId, String variableName) {
+    return dbzVariableMapper.selectDbzVariableByClusterAndName(clusterId, variableName);
+  }
 }

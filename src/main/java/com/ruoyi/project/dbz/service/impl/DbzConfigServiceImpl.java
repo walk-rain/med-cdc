@@ -5,10 +5,7 @@ import com.ruoyi.project.dbz.api.KafkaAPI;
 import com.ruoyi.project.dbz.api.KafkaTopicRecord;
 import com.ruoyi.project.dbz.domain.*;
 import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
-import com.ruoyi.project.dbz.service.IDbzConfigService;
-import com.ruoyi.project.dbz.service.IDbzConnectOffsetsService;
-import com.ruoyi.project.dbz.service.IDbzConnectorsService;
-import com.ruoyi.project.dbz.service.KafkaConnectService;
+import com.ruoyi.project.dbz.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,43 +19,44 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
   private IDbzConnectorsService dbzConnectorsService;
 
   @Autowired
-  private DbzClusterMapper dbzClusterMapper;
+  private IDbzClusterService dbzClusterService;
 
   @Autowired
   private IDbzConnectOffsetsService dbzConnectOffsetsService;
 
+  @Autowired
+  private IDbzConsumerOffsetsService dbzConsumerOffsetsService;
+
   @Override
   public DbzConfig getInfo(Long connectorId) {
-    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
-    Long clusterId = connector.getClusterId();
-    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
-    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
-    return KafkaConnectService.getConnectorInfo(resourceUrl, connector.getName());
+    DbzConnectors connector = getConnectorById(connectorId);
+    return connector != null ? KafkaConnectService.getConnectorInfo(getResourceUrl(connector), connector.getName()) : null;
   }
 
   @Override
   public DbzStatusBO getStatus(Long connectorId) {
-    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
-    Long clusterId = connector.getClusterId();
-    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
-    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
-    Status connectorStatus = KafkaConnectService.getConnectorStatus(resourceUrl, connector.getName());
-    if (connectorStatus == null) {
-      return null;
-    }
+    DbzConnectors connector = getConnectorById(connectorId);
+    Status connectorStatus = connector != null ? KafkaConnectService.getConnectorStatus(getResourceUrl(connector), connector.getName()) : null;
+    return connectorStatus != null ? mapStatus(connectorStatus) : null;
+  }
+
+  private DbzStatusBO mapStatus(Status connectorStatus) {
     DbzStatusBO dbzStatus = new DbzStatusBO();
-    int totalNum = 0;
+    int totalNum = connectorStatus.getTasks().size();
     int runningNum = 0;
     int failedNum = 0;
     int pausedNum = 0;
     for (Task task : connectorStatus.getTasks()) {
-      totalNum = totalNum + 1;
-      if ("RUNNING".equalsIgnoreCase(task.getState())) {
-        runningNum = runningNum + 1;
-      } else if ("FAILED".equalsIgnoreCase(task.getState())) {
-        failedNum = failedNum + 1;
-      } else if ("PAUSED".equalsIgnoreCase(task.getState())) {
-        pausedNum = pausedNum + 1;
+      switch (task.getState().toUpperCase()) {
+        case "RUNNING":
+          runningNum++;
+          break;
+        case "FAILED":
+          failedNum++;
+          break;
+        case "PAUSED":
+          pausedNum++;
+          break;
       }
     }
     dbzStatus.setConnector(connectorStatus.getConnector());
@@ -72,84 +70,56 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
 
   @Override
   public DbzResponse restartWorker(Long connectorId, int taskId) {
-    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
-    if (connector == null) return null;
-    Long clusterId = connector.getClusterId();
-    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
-    if (dbzCluster == null) return null;
-    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
-    return KafkaConnectService.restartWorker(resourceUrl, connector.getName(), taskId);
+    DbzConnectors connector = getConnectorById(connectorId);
+    return connector != null ? KafkaConnectService.restartWorker(getResourceUrl(connector), connector.getName(), taskId) : null;
   }
 
   @Override
   public DbzResponse start(Long connectorId) {
-    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
-    if (connector == null) return null;
-    Long clusterId = connector.getClusterId();
-    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
-    if (dbzCluster == null) return null;
-    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
-    return KafkaConnectService.start(resourceUrl, connector.getName());
+    DbzConnectors connector = getConnectorById(connectorId);
+    return connector != null ? KafkaConnectService.start(getResourceUrl(connector), connector.getName()) : null;
   }
 
   @Override
   public DbzResponse stop(Long connectorId) {
-    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
-    if (connector == null) return null;
-    Long clusterId = connector.getClusterId();
-    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
-    if (dbzCluster == null) return null;
-    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
-    return KafkaConnectService.stop(resourceUrl, connector.getName());
+    DbzConnectors connector = getConnectorById(connectorId);
+    return connector != null ? KafkaConnectService.stop(getResourceUrl(connector), connector.getName()) : null;
   }
 
   @Override
   public DbzResponse restart(Long connectorId) {
-    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
-    if (connector == null) return null;
-    Long clusterId = connector.getClusterId();
-    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
-    if (dbzCluster == null) return null;
-    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
-    return KafkaConnectService.restart(resourceUrl, connector.getName());
+    DbzConnectors connector = getConnectorById(connectorId);
+    return connector != null ? KafkaConnectService.restart(getResourceUrl(connector), connector.getName()) : null;
   }
 
   @Override
   public DbzResponse delete(Long connectorId) {
-    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
-    if (connector == null) return null;
-    Long clusterId = connector.getClusterId();
-    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
-    if (dbzCluster == null) return null;
-    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
-    return KafkaConnectService.delete(resourceUrl, connector.getName());
+    DbzConnectors connector = getConnectorById(connectorId);
+    return connector != null ? KafkaConnectService.delete(getResourceUrl(connector), connector.getName()) : null;
   }
 
   @Override
   public DbzResponse updateConfig(Long connectorId, String configJson) {
-    DbzConnectors connector = dbzConnectorsService.selectDbzConnectorsById(connectorId);
-    if (connector == null) return null;
-    Long clusterId = connector.getClusterId();
-    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
-    if (dbzCluster == null) return null;
-    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
-    return KafkaConnectService.updateConfig(resourceUrl, connector.getName(), configJson);
+    DbzConnectors connector = getConnectorById(connectorId);
+    return connector != null ? KafkaConnectService.updateConfig(getResourceUrl(connector), connector.getName(), configJson) : null;
   }
 
   @Override
   public DbzResponse createConfig(Long clusterId, String configJson) {
-    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
-    if (dbzCluster == null) return null;
-    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
-    return KafkaConnectService.createConfig(resourceUrl, configJson);
+    DbzCluster cluster = getClusterById(clusterId);
+    return cluster != null ? KafkaConnectService.createConfig(getResourceUrl(cluster), configJson) : null;
   }
+
 
   @Override
   public String getLastConnectOffset(Long clusterId, String key) {
-    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
-    if (dbzCluster == null) return null;
-    KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
-//    KafkaTopicRecord record = api.getLastConnectOffsetByKey(key);
+    DbzCluster cluster = getClusterById(clusterId);
+    if (cluster == null) {
+      return null;
+    }
+
+    // 获取最新的偏移量并保存到数据库
+    KafkaAPI api = new KafkaAPI(cluster.getBootstrapServers());
     api.processConnectOffsets(record -> {
       DbzConnectOffsets offset = new DbzConnectOffsets();
       offset.setTopic(record.topic());
@@ -162,7 +132,10 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
       dbzConnectOffsetsService.upsertDbzConnectOffsetsByKey(offset);
     }, 100);
 
+    // 从数据库中查询
     DbzConnectOffsets dbzConnectOffsets = dbzConnectOffsetsService.selectDbzConnectOffsetsByKey(clusterId, key);
+
+    // 构造结果
     String result = "";
     if (dbzConnectOffsets != null) {
       result = "partition=" + dbzConnectOffsets.getPartition() + " offset=" + dbzConnectOffsets.getOffset() +
@@ -174,17 +147,75 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
 
   @Override
   public List<KafkaTopicRecord> getLastTopicRecords(Long clusterId, String regex) {
-    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
-    if (dbzCluster == null) return null;
-    KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
-    return api.readLatestMessagesByRegex(regex);
+    DbzCluster cluster = getClusterById(clusterId);
+    return cluster != null ? new KafkaAPI(cluster.getBootstrapServers()).readLatestMessagesByRegex(regex) : null;
   }
 
   @Override
   public List<ConsumerOffset> getConsumerOffsets(Long clusterId, String connectorName) {
-    DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
-    if (dbzCluster == null) return null;
+    DbzCluster dbzCluster = getClusterById(clusterId);
+    if (dbzCluster == null) {
+      return null;
+    }
+
+    // 获取最新的偏移量并保存到数据库
     KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
-    return new ArrayList<>(api.receiveConsumerOffsets(connectorName).values());
+    api.processConsumerOffsets(record -> {
+      DbzConsumerOffsets offset = new DbzConsumerOffsets();
+      offset.setClusterId(clusterId);
+      offset.setConsumerGroup(record.getGroup());
+      offset.setTopic(record.getTopic());
+      offset.setPartition(record.getPartition());
+      offset.setStart(record.getStart());
+      offset.setEnd(record.getEnd());
+      offset.setOffset(record.getOffset());
+      offset.setLag(record.getLag());
+      offset.setLastCommit(record.getLastCommit());
+      dbzConsumerOffsetsService.upsertDbzConsumerOffsets(offset);
+    }, 100);
+
+    // 从数据库查询结果
+    DbzConsumerOffsets offsetsParam = new DbzConsumerOffsets();
+    offsetsParam.setClusterId(clusterId);
+    offsetsParam.setConsumerGroup("connect-" + connectorName);
+    List<DbzConsumerOffsets> dbzConsumerOffsets = dbzConsumerOffsetsService.selectDbzConsumerOffsetsList(offsetsParam);
+
+    // 映射对象并返回
+    return mapConsumerOffsets(dbzConsumerOffsets);
+  }
+
+  private List<ConsumerOffset> mapConsumerOffsets(List<DbzConsumerOffsets> dbzConsumerOffsets) {
+    List<ConsumerOffset> result = new ArrayList<>();
+    for (DbzConsumerOffsets item : dbzConsumerOffsets) {
+      ConsumerOffset temp = new ConsumerOffset();
+      temp.setGroup(item.getConsumerGroup());
+      temp.setTopic(item.getTopic());
+      temp.setPartition(item.getPartition());
+      temp.setStart(item.getStart());
+      temp.setEnd(item.getEnd());
+      temp.setOffset(item.getOffset());
+      temp.setLag(item.getLag());
+      temp.setLastCommit(item.getLastCommit());
+      result.add(temp);
+    }
+    return result;
+  }
+
+  private DbzConnectors getConnectorById(Long connectorId) {
+    return dbzConnectorsService.selectDbzConnectorsById(connectorId);
+  }
+
+  private DbzCluster getClusterById(Long clusterId) {
+    return dbzClusterService.selectDbzClusterById(clusterId);
+  }
+
+  private String getResourceUrl(DbzConnectors connector) {
+    if (connector == null) return null;
+    DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(connector.getClusterId());
+    return dbzCluster != null ? "http://" + dbzCluster.getConnectServers() + "/connectors" : null;
+  }
+
+  private String getResourceUrl(DbzCluster cluster) {
+    return cluster != null ? "http://" + cluster.getConnectServers() + "/connectors" : null;
   }
 }

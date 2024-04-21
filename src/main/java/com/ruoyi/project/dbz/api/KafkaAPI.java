@@ -378,6 +378,36 @@ public class KafkaAPI {
     }
   }
 
+  public void processConsumerOffsets(RecordProcess<ConsumerOffset> process, int batchSize) {
+    try (KafkaConsumer<byte[], byte[]> consumer = getConsumerOffsetsConsumer()) {
+      List<PartitionInfo> partitionInfos = consumer.partitionsFor(CONSUMER_OFFSETS_TOPIC);
+      ExecutorService executorService = Executors.newFixedThreadPool(partitionInfos.size());
+
+      for (PartitionInfo partitionInfo : partitionInfos) {
+        executorService.submit(() -> {
+          try (KafkaConsumer<byte[], byte[]> threadConsumer = getConsumerOffsetsConsumer()) {
+            TopicPartition topicPartition = new TopicPartition(CONSUMER_OFFSETS_TOPIC, partitionInfo.partition());
+            threadConsumer.assign(Collections.singletonList(topicPartition));
+            processConsumerPartition(threadConsumer, process, batchSize);
+          } catch (Exception e) {
+            // 错误处理
+            e.printStackTrace();
+          }
+        });
+      }
+
+      executorService.shutdown();
+      try {
+        executorService.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+      } catch (InterruptedException e) {
+        e.printStackTrace();
+      }
+    } catch (Exception e) {
+      // 错误处理
+      e.printStackTrace();
+    }
+  }
+
   public void processConsumerPartition(KafkaConsumer<byte[], byte[]> consumer,
                                        RecordProcess<ConsumerOffset> process, int batchSize) {
     try {

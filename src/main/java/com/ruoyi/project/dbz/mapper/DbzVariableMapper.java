@@ -58,5 +58,7 @@ public interface DbzVariableMapper
    * @return 结果
    */
   public int deleteDbzVariableByIds(Long[] ids);
+
+  public DbzVariable selectDbzVariableByClusterAndName(Long clusterId, String variableName);
 }
 

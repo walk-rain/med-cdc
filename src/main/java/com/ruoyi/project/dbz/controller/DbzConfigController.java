@@ -82,8 +82,6 @@ public class DbzConfigController extends BaseController {
   @GetMapping(value = "/last_connect_offset")
   public AjaxResult getLastConnectOffset(@RequestParam("id") Long clusterId, @RequestParam("key") String key)
   {
-    System.out.println(clusterId);
-    System.out.println(key);
     return success(dbzConfigService.getLastConnectOffset(clusterId, key));
   }
 

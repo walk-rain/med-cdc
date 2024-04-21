@@ -42,3 +42,11 @@ export function delVariable(id) {
     method: 'delete'
   })
 }
+
+export function getVariableByName(query) {
+  return request({
+    url: '/dbz/variable/get_by_name',
+    method: 'get',
+    params: query
+  })
+}

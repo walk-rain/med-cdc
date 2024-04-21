@@ -60,4 +60,6 @@ public interface IDbzVariableService
   public int deleteDbzVariableById(Long id);
 
   public int updateVariableValue(DbzVariable dbzVariable, String value);
+
+  public DbzVariable selectDbzVariableByClusterAndName(Long clusterId, String variableName);
 }
