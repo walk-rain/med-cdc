@@ -139,7 +139,7 @@
       <el-table-column label="同步类型" align="center" prop="type" />
       <el-table-column label="配置" align="center" prop="config" :show-overflow-tooltip="true" >
         <template slot-scope="scope">
-          <i class="el-icon-search blue-icon" @click="showValueDialog(scope.row.config)"></i>
+          <i v-if="scope.row.config" class="el-icon-search blue-icon" @click="showValueDialog(scope.row.config)"></i>
           <span>{{ scope.row.config }}</span>
         </template>
       </el-table-column>
