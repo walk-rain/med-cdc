@@ -79,13 +79,13 @@
     <el-table v-loading="loading" :data="variableList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="自增主键" align="center" prop="id" v-if="false" />
-      <el-table-column label="集群名称" align="center" prop="clusterId" >
+      <el-table-column label="集群名称" align="center" prop="clusterId" sortable >
         <template slot-scope="scope">
           {{ getClusterName(scope.row.clusterId) }}
         </template>
       </el-table-column>
-      <el-table-column label="缓存名" align="center" prop="variableName" />
-      <el-table-column label="变量类型" align="center" prop="variableType" v-if="false"/>
+      <el-table-column label="缓存名" align="center" prop="variableName" sortable />
+      <el-table-column label="变量类型" align="center" prop="variableType" v-if="false" sortable />
       <el-table-column label="是否可用" align="center" prop="variableValue" >
         <template slot-scope="scope">
           <el-switch
@@ -97,7 +97,7 @@
         </template>
       </el-table-column>
       <el-table-column label="说明" align="center" prop="description" />
-      <el-table-column label="更新时间" align="center" prop="updateTime" />
+      <el-table-column label="更新时间" align="center" prop="updateTime" sortable />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button

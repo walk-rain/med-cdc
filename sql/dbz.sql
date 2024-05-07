@@ -41,21 +41,24 @@ CREATE TABLE `dbz_cluster`  (
 DROP TABLE IF EXISTS `dbz_connectors`;
 CREATE TABLE `dbz_connectors`  (
     `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'id',
+    `cluster_id` bigint NOT NULL,
     `name` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '名称',
     `system_id` bigint NULL DEFAULT NULL COMMENT '所属系统',
     `state` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '运行状态',
     `type` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '同步类型',
+    `key` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT 'key',
+    `config` varchar(3000) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT 'connector配置',
+    `topic` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT 'topic名称',
     `create_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '创建者',
     `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
     `update_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '更新者',
     `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-    `cluster_id` bigint NOT NULL,
     PRIMARY KEY (`id`) USING BTREE,
-    UNIQUE INDEX `name`(`name` ASC) USING BTREE,
-    INDEX `dbz_connectors_FK`(`cluster_id` ASC) USING BTREE,
-    INDEX `FK_system_id`(`system_id` ASC) USING BTREE,
-    CONSTRAINT `dbz_connectors_FK` FOREIGN KEY (`cluster_id`) REFERENCES `dbz_cluster` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
-    CONSTRAINT `FK_system_id` FOREIGN KEY (`system_id`) REFERENCES `mc_system` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+    INDEX `dbz_connectors_cluster_fk`(`cluster_id` ASC) USING BTREE,
+    INDEX `dbz_connectors_system_fk`(`system_id` ASC) USING BTREE,
+    UNIQUE INDEX `dbz_connectors_uniq`(`cluster_id` ASC, `name` ASC) USING BTREE,
+    CONSTRAINT `dbz_connectors_cluster_fk` FOREIGN KEY (`cluster_id`) REFERENCES `dbz_cluster` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT `dbz_connectors_system_fk` FOREIGN KEY (`system_id`) REFERENCES `mc_system` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '同步进程表';
 
 -- ----------------------------

@@ -541,6 +541,10 @@ public class KafkaAPI {
     return consumerOffsets;
   }
 
+  /**
+   * 获取kafka集群中所有topic的分区信息，并用特定的处理器来处理这些信息。
+   * @param process
+   */
   public void processTopicPartitions(RecordProcess<KafkaTopicPartition> process) {
     // 配置 Kafka Admin Client
     Properties adminProperties = new Properties();
@@ -618,6 +622,70 @@ public class KafkaAPI {
     }
   }
 
+  public void processTopicPartitions(String topic, RecordProcess<KafkaTopicPartition> process) {
+    // 配置 Kafka Admin Client
+    Properties adminProperties = new Properties();
+    adminProperties.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+
+    try (AdminClient adminClient = AdminClient.create(adminProperties);
+         KafkaConsumer<String, String> consumer = getTopicConsumer()) {
+      // 获取 topic 的描述信息
+      DescribeTopicsResult topicsResult = adminClient.describeTopics(Collections.singletonList(topic));
+      TopicDescription topicDescription = topicsResult.values().get(topic).get();
+
+      // 创建线程池
+      ExecutorService executor = Executors.newCachedThreadPool();
+
+      for (TopicPartitionInfo partitionInfo : topicDescription.partitions()) {
+        // 提交任务到线程池
+        executor.submit(() -> {
+          TopicPartition topicPartition = new TopicPartition(topic, partitionInfo.partition());
+          // 订阅单个分区
+          consumer.assign(Collections.singleton(topicPartition));
+
+          // 获取最早和最新的偏移量
+          consumer.seekToBeginning(Collections.singleton(topicPartition));
+          long startOffset = consumer.position(topicPartition);
+
+          consumer.seekToEnd(Collections.singleton(topicPartition));
+          long endOffset = consumer.position(topicPartition);
+
+          KafkaTopicPartition item = new KafkaTopicPartition();
+          item.setTopic(topicPartition.topic());
+          item.setPartition(topicPartition.partition());
+          item.setStart(startOffset);
+          item.setEnd(endOffset);
+
+          if (endOffset > 0) {
+            consumer.seek(topicPartition, endOffset - 1);
+            ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(1000));
+            if (!records.isEmpty()) {
+              item.setLastTimestamp(records.iterator().next().timestamp());
+            }
+          }
+          process.process(item);
+          // 输出结果
+          System.out.println("Topic: " + topicPartition.topic() + ", Partition: " + topicPartition.partition() +
+              ", Start Offset: " + startOffset +
+              ", End Offset: " + endOffset +
+              ", Timestamp: " + item.getLastTimestamp());
+        });
+      }
+
+      // 关闭线程池
+      executor.shutdown();
+      try {
+        executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+      } catch (InterruptedException e) {
+        e.printStackTrace();
+      }
+
+    } catch (ExecutionException | InterruptedException e) {
+      e.printStackTrace();
+    }
+  }
+
+
   private KafkaConsumer<String, String> getTopicConsumer() {
     Properties prop = new Properties();
     prop.put("bootstrap.servers", bootstrapServers);
@@ -630,9 +698,47 @@ public class KafkaAPI {
     return new KafkaConsumer<>(prop);
   }
 
+  public boolean resetConsumerGroupOffset(String groupId, String topic) {
+    Properties adminProps = new Properties();
+    adminProps.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+
+    boolean result = false;
+    try (AdminClient adminClient = AdminClient.create(adminProps)) {
+
+      // Describe the consumer group to ensure it exists
+      DescribeConsumerGroupsResult describeResult = adminClient.describeConsumerGroups(Collections.singleton(groupId), new DescribeConsumerGroupsOptions());
+      KafkaFuture<Map<String, ConsumerGroupDescription>> groupDescription = describeResult.all();
+      ConsumerGroupDescription description = groupDescription.get().get(groupId);
+
+      // If the consumer group exists, reset the offsets
+      if (description != null) {
+        Map<TopicPartition, org.apache.kafka.clients.consumer.OffsetAndMetadata> resetOffsets = new HashMap<>();
+        try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(properties)) {
+          List<PartitionInfo> partitionInfoList = consumer.partitionsFor(topic);
+          for (PartitionInfo partitionInfo : partitionInfoList) {
+            resetOffsets.put(new TopicPartition(topic, partitionInfo.partition()), new org.apache.kafka.clients.consumer.OffsetAndMetadata(0L));
+          }
+        } catch (Exception ignored) {}
+        if (!resetOffsets.isEmpty()) {
+          AlterConsumerGroupOffsetsOptions options = new AlterConsumerGroupOffsetsOptions();
+          AlterConsumerGroupOffsetsResult resetResult = adminClient.alterConsumerGroupOffsets(groupId, resetOffsets, options);
+          KafkaFuture<Void> resetFuture = resetResult.all();
+          resetFuture.get();
+          System.out.println("Offsets for consumer group " + groupId + " have been reset successfully for topic " + topic);
+        }
+        result = true;
+      } else {
+        System.out.println("Consumer group " + groupId + " does not exist.");
+      }
+    } catch (ExecutionException | InterruptedException e) {
+      e.printStackTrace();
+    }
+    return result;
+  }
 
   public static void main(String[] args) {
 //    KafkaAPI api = new KafkaAPI("192.168.230.128:9092");
+//    api.resetConsumerGroupOffset("connect-sink_mysql_test2", "test2.data");
 //    KafkaTopicRecord record = api.getLastConnectOffsetByKey("[\"source_mysql_test1\",{\"server\":\"fullfillment\"}]");
 //    System.out.println(record);
 //    api.getConsumerGroupDescription("connect-sink_mysql_test2");

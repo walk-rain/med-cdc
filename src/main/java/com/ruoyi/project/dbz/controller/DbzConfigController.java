@@ -94,9 +94,16 @@ public class DbzConfigController extends BaseController {
 
   @PreAuthorize("@ss.hasPermi('dbz:config:query')")
   @GetMapping(value = "/consumer_offsets")
-  public AjaxResult getConsumerOffsets(@RequestParam("id") Long clusterId, @RequestParam("connectorName") String connectorName)
+  public AjaxResult getConsumerOffsets(@RequestParam("id") Long clusterId, @RequestParam("connectorName") String connectorName, @RequestParam("topic") String topic)
   {
-    return success(dbzConfigService.getConsumerOffsets(clusterId, connectorName));
+    return success(dbzConfigService.getConsumerOffsets(clusterId, connectorName, topic));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:config:edit')")
+  @GetMapping(value = "/reset_consumer_offsets")
+  public AjaxResult resetConsumerOffsets(@RequestParam("clusterId") Long clusterId, @RequestParam("groupId") String groupId, @RequestParam("topic") String topic)
+  {
+    return success(dbzConfigService.resetConsumerOffsets(clusterId, groupId, topic));
   }
 
 }

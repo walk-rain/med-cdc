@@ -63,5 +63,7 @@ public interface IDbzTopicPartitionsService
 
   public void getAllTopicPartitions(Long clusterId);
 
+  public void getTopicPartitions(Long clusterId, String topic);
+
   public void truncateDbzTopicPartitions();
 }

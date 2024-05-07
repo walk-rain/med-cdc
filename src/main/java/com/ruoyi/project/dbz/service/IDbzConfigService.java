@@ -32,5 +32,7 @@ public interface IDbzConfigService {
 
   public List<KafkaTopicRecord> getLastTopicRecords(Long clusterId, String regex);
 
-  public List<ConsumerOffset> getConsumerOffsets(Long clusterId, String connectorName);
+  public List<ConsumerOffset> getConsumerOffsets(Long clusterId, String connectorName, String topic);
+
+  public boolean resetConsumerOffsets(Long clusterId, String groupId, String topic);
 }

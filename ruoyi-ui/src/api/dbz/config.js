@@ -91,3 +91,11 @@ export function getConsumerOffsets(query) {
     params: query
   })
 }
+
+export function resetConsumerOffsets(data) {
+  return request({
+    url: '/dbz/config/reset_consumer_offsets',
+    method: 'get',
+    params: data
+  })
+}

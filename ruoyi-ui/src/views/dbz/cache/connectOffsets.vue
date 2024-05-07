@@ -58,6 +58,7 @@
           plain
           icon="el-icon-delete"
           size="mini"
+          :disabled="isBuilding"
           @click="handleTruncate"
           v-hasPermi="['dbz:offsets:remove']"
         >清空</el-button>

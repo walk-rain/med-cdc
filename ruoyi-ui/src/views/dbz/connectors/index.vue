@@ -125,26 +125,26 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="id" align="center" prop="id" v-if="false"/>
       <el-table-column label="集群id" align="center" prop="clusterId" v-if="false"/>
-      <el-table-column label="名称" align="center" prop="name" />
-      <el-table-column label="所属系统" align="center" prop="systemId" >
+      <el-table-column label="名称" align="center" prop="name" sortable />
+      <el-table-column label="所属系统" align="center" prop="systemId" sortable >
         <template slot-scope="scope">
           {{ getSystemName(scope.row.systemId) }}
         </template>
       </el-table-column>
-      <el-table-column label="运行状态" align="center" prop="state">
+      <el-table-column label="运行状态" align="center" prop="state" sortable>
         <template slot-scope="scope">
           <el-tag size="small" :type="scope.row.state === 'RUNNING' ? 'success' : 'danger'">{{scope.row.state}}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="同步类型" align="center" prop="type" />
+      <el-table-column label="同步类型" align="center" prop="type" sortable />
       <el-table-column label="配置" align="center" prop="config" :show-overflow-tooltip="true" >
         <template slot-scope="scope">
           <i v-if="scope.row.config" class="el-icon-search blue-icon" @click="showValueDialog(scope.row.config)"></i>
           <span>{{ scope.row.config }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="主题" align="center" prop="topic" />
-      <el-table-column label="延迟" align="center" prop="timestamp" >
+      <el-table-column label="主题" align="center" prop="topic" sortable />
+      <el-table-column label="延迟" align="center" prop="timestamp" sortable >
         <template slot-scope="scope">
           <span v-if="scope.row.timestamp" style="font-weight: bold; color: dodgerblue">
             {{ calculateDelay(scope.row.timestamp, new Date().getTime()) }}

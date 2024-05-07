@@ -67,7 +67,7 @@
 
           <br/>
 
-          <el-descriptions title="" direction="vertical" :column="3" border>
+          <el-descriptions title="" direction="vertical" :column="4" border>
             <el-descriptions-item label="名称">{{connector.name}}</el-descriptions-item>
             <el-descriptions-item label="状态">
               <el-tag size="small">{{connector.state}}</el-tag>
@@ -76,12 +76,34 @@
             <el-descriptions-item label="类型">
               <el-tag size="small">{{connector.type}}</el-tag>
             </el-descriptions-item>
-            <el-descriptions-item label="偏移量" span=2 v-if="connector.type === 'source'">{{kafkaMeta.connectOffset}}</el-descriptions-item>
             <el-descriptions-item label="模式历史主题" v-if="connector.type === 'source'">{{kafkaMeta.schemaHistoryTopic}}</el-descriptions-item>
             <el-descriptions-item label="模式变更主题" v-if="connector.type === 'source'">{{kafkaMeta.schemaChangeTopic}}</el-descriptions-item>
             <el-descriptions-item label="数据主题" v-if="connector.type === 'source'">{{kafkaMeta.dataTopicRegex}}</el-descriptions-item>
 
             <el-descriptions-item label="消费主题" v-if="connector.type === 'sink'">{{kafkaMeta.consumeTopic}}</el-descriptions-item>
+            <el-descriptions-item label="操作">
+              <el-button v-if="connector.type === 'sink'"
+                size="mini"
+                type="text"
+                icon="el-icon-refresh"
+                @click="resetConsumerOffsets()"
+                v-hasPermi="['dbz:config:edit']"
+              >重置偏移量</el-button>
+              <el-button v-if="connector.type === 'sink'"
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                v-hasPermi="['dbz:config:edit']"
+              >修改偏移量</el-button>
+              <el-button v-if="connector.type === 'source'"
+                         size="mini"
+                         type="text"
+                 icon="el-icon-refresh"
+                 v-hasPermi="['dbz:config:edit']"
+              >清空偏移量</el-button>
+            </el-descriptions-item>
+
+            <el-descriptions-item label="偏移量" span=2 v-if="connector.type === 'source'">{{kafkaMeta.connectOffset}}</el-descriptions-item>
           </el-descriptions>
 
           <el-table v-loading="loading" :data="taskList" style="margin-top: 25px">
@@ -254,7 +276,7 @@ import {
   restartWorker,
   start,
   stop,
-  update
+  update, resetConsumerOffsets
 } from "@/api/dbz/config";
 import { getVariableByName } from "@/api/dbz/variable";
 import { updateConnectors } from "@/api/dbz/connectors";
@@ -555,7 +577,8 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
             }
 
             const clusterId = this.clusterId;
-            getConsumerOffsets({ id: clusterId, connectorName: connectorName })
+            const topic = this.kafkaMeta.consumeTopic
+            getConsumerOffsets({ id: clusterId, connectorName: connectorName, topic: topic })
               .then((response) => {
                 if (response.data) {
                   this.consumerOffsets = response.data;
@@ -613,11 +636,38 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
           this.$modal.confirm('是否确认删除').then(function() {
             return deleteConfig(id);
           }).then((response) => {
-            this.$modal.msgSuccess("删除成功");
-            this.$store.dispatch("tagsView/delView", this.$route);
-            this.$router.push("/dbz/cluster-check/connectors/" + this.clusterId);
+            console.log(response)
+            if (response && response.data.good === true) {
+              const clusterId = this.clusterId;
+              const groupId = 'connect-' + this.connector.name;
+              const topic = this.kafkaMeta.consumeTopic;
+              if (this.connector.type === 'sink') {
+                this.resetConsumerOffsets();
+              }
+              this.$modal.msgSuccess("删除成功");
+              this.$store.dispatch("tagsView/delView", this.$route);
+              this.$router.push("/dbz/cluster-check/connectors/" + this.clusterId);
+            } else {
+              this.$modal.msgError("删除失败", response.data.msg);
+            }
           }).catch(() => {});
         },
+      resetConsumerOffsets() {
+        const clusterId = this.clusterId;
+        const groupId = 'connect-' + this.connector.name;
+        const topic = this.kafkaMeta.consumeTopic;
+        this.$modal.confirm('是否重置偏移量（确认前最好先停止任务）').then(function (){
+          resetConsumerOffsets({
+            clusterId: clusterId,
+            groupId: groupId,
+            topic: topic
+          }).then(res => {
+            console.log("reset consumer offsets result: " + res.data)
+          });
+        }).then(res => {
+          this.$modal.msgSuccess("成功重置偏移量");
+        })
+      },
       refreshData() {
           this.isRefresh = false;
         // 在这个方法中重新加载数据

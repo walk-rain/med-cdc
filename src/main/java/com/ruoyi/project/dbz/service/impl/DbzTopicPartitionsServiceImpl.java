@@ -145,6 +145,27 @@ public class DbzTopicPartitionsServiceImpl implements IDbzTopicPartitionsService
   }
 
   @Override
+  public void getTopicPartitions(Long clusterId, String topic) {
+    DbzVariable dbzVariable = new DbzVariable();
+    dbzVariable.setClusterId(clusterId);
+    dbzVariable.setVariableName("topic_partitions_cache");
+    dbzVariableService.updateVariableValue(dbzVariable, "no");
+    DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(clusterId);
+    KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
+    api.processTopicPartitions(topic, record -> {
+      DbzTopicPartitions partition = new DbzTopicPartitions();
+      partition.setClusterId(clusterId);
+      partition.setTopicName(record.getTopic());
+      partition.setPartition(record.getPartition());
+      partition.setStart(record.getStart());
+      partition.setEnd(record.getEnd());
+      partition.setLastTimestamp(record.getLastTimestamp());
+      upsertDbzTopicPartitions(partition);
+    });
+    dbzVariableService.updateVariableValue(dbzVariable, "yes");
+  }
+
+  @Override
   public void truncateDbzTopicPartitions() {
     dbzTopicPartitionsMapper.truncateDbzTopicPartitions();
     DbzVariable dbzVariable = new DbzVariable();

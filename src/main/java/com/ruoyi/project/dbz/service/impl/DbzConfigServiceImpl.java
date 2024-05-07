@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 public class DbzConfigServiceImpl implements IDbzConfigService {
@@ -26,6 +27,9 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
 
   @Autowired
   private IDbzConsumerOffsetsService dbzConsumerOffsetsService;
+
+  @Autowired
+  IDbzTopicPartitionsService dbzTopicPartitionsService;
 
   @Override
   public DbzConfig getInfo(Long connectorId) {
@@ -122,6 +126,7 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
     KafkaAPI api = new KafkaAPI(cluster.getBootstrapServers());
     api.processConnectOffsets(record -> {
       DbzConnectOffsets offset = new DbzConnectOffsets();
+      offset.setClusterId(clusterId);
       offset.setTopic(record.topic());
       offset.setKey(record.key());
       offset.setValue(record.value());
@@ -152,27 +157,36 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
   }
 
   @Override
-  public List<ConsumerOffset> getConsumerOffsets(Long clusterId, String connectorName) {
+  public List<ConsumerOffset> getConsumerOffsets(Long clusterId, String connectorName, String topic) {
     DbzCluster dbzCluster = getClusterById(clusterId);
     if (dbzCluster == null) {
       return null;
     }
 
-    // 获取最新的偏移量并保存到数据库
-    KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
-    api.processConsumerOffsets(record -> {
-      DbzConsumerOffsets offset = new DbzConsumerOffsets();
-      offset.setClusterId(clusterId);
-      offset.setConsumerGroup(record.getGroup());
-      offset.setTopic(record.getTopic());
-      offset.setPartition(record.getPartition());
-      offset.setStart(record.getStart());
-      offset.setEnd(record.getEnd());
-      offset.setOffset(record.getOffset());
-      offset.setLag(record.getLag());
-      offset.setLastCommit(record.getLastCommit());
-      dbzConsumerOffsetsService.upsertDbzConsumerOffsets(offset);
-    }, 100);
+    // 创建 CompletableFuture 对象来并行执行两个任务
+    CompletableFuture<Void> offsetsTask = CompletableFuture.runAsync(() -> {
+      KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
+      api.processConsumerOffsets(record -> {
+        DbzConsumerOffsets offset = new DbzConsumerOffsets();
+        offset.setClusterId(clusterId);
+        offset.setConsumerGroup(record.getGroup());
+        offset.setTopic(record.getTopic());
+        offset.setPartition(record.getPartition());
+        offset.setStart(record.getStart());
+        offset.setEnd(record.getEnd());
+        offset.setOffset(record.getOffset());
+        offset.setLag(record.getLag());
+        offset.setLastCommit(record.getLastCommit());
+        dbzConsumerOffsetsService.upsertDbzConsumerOffsets(offset);
+      }, 100);
+    });
+
+    CompletableFuture<Void> topicPartitionsTask = CompletableFuture.runAsync(() -> {
+      dbzTopicPartitionsService.getTopicPartitions(clusterId, topic);
+    });
+
+    // 等待两个任务完成
+    CompletableFuture.allOf(offsetsTask, topicPartitionsTask).join();
 
     // 从数据库查询结果
     DbzConsumerOffsets offsetsParam = new DbzConsumerOffsets();
@@ -182,6 +196,13 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
 
     // 映射对象并返回
     return mapConsumerOffsets(dbzConsumerOffsets);
+  }
+
+  @Override
+  public boolean resetConsumerOffsets(Long clusterId, String groupId, String topic) {
+    DbzCluster cluster = getClusterById(clusterId);
+    return cluster != null && !groupId.isEmpty() && !topic.isEmpty()
+        && new KafkaAPI(cluster.getBootstrapServers()).resetConsumerGroupOffset(groupId, topic);
   }
 
   private List<ConsumerOffset> mapConsumerOffsets(List<DbzConsumerOffsets> dbzConsumerOffsets) {

@@ -342,6 +342,7 @@ export default {
         this.form = response.data;
         this.open = true;
         this.title = "修改数据库连接信息";
+        this.dbTestResult = ""
       });
     },
     /** 提交按钮 */
