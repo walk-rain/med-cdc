@@ -5,6 +5,7 @@ import com.ruoyi.project.dbz.api.KafkaTopicRecord;
 import com.ruoyi.project.dbz.domain.DbzConfig;
 import com.ruoyi.project.dbz.domain.DbzResponse;
 import com.ruoyi.project.dbz.domain.DbzStatusBO;
+import com.ruoyi.project.dbz.domain.SinkOffset;
 
 import java.util.List;
 
@@ -35,4 +36,10 @@ public interface IDbzConfigService {
   public List<ConsumerOffset> getConsumerOffsets(Long clusterId, String connectorName, String topic);
 
   public boolean resetConsumerOffsets(Long clusterId, String groupId, String topic);
+
+  public List<SinkOffset> getSinkOffsets(Long clusterId, String connector);
+
+  public boolean alterSinkOffsets(Long clusterId, String connector, List<SinkOffset> offsets);
+
+  public boolean resetSourceOffset(Long clusterId, String key);
 }

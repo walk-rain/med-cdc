@@ -4,6 +4,9 @@ import kafka.common.OffsetAndMetadata;
 import kafka.coordinator.group.*;
 import org.apache.kafka.clients.admin.*;
 import org.apache.kafka.clients.consumer.*;
+import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.clients.producer.RecordMetadata;
 import org.apache.kafka.common.KafkaFuture;
 import org.apache.kafka.common.PartitionInfo;
 import org.apache.kafka.common.TopicPartition;
@@ -525,6 +528,12 @@ public class KafkaAPI {
     return offsets;
   }
 
+  /**
+   * 接收指定连接器名称的消费者偏移量信息，并更新这些偏移量与对应的分区起始和结束位置。
+   *
+   * @param connectorName 连接器名称，用于检索消费者的偏移量和分区信息。
+   * @return 一个包含更新后的消费者偏移量信息的HashMap，键为分区名称，值为ConsumerOffset对象。
+   */
   public HashMap<String, ConsumerOffset> receiveConsumerOffsets(String connectorName) {
     HashMap<String, ConsumerOffset> consumerOffsets = getConsumerOffsets(connectorName);
     HashMap<String, KafkaTopicPartition> consumerPartitions = getConsumerPartitions(connectorName);
@@ -543,7 +552,8 @@ public class KafkaAPI {
 
   /**
    * 获取kafka集群中所有topic的分区信息，并用特定的处理器来处理这些信息。
-   * @param process
+   * @param process 一个实现了RecordProcess接口的处理器，用于处理每个分区的信息。
+   *                其中，RecordProcess<KafkaTopicPartition>定义了处理单个分区信息的方法。
    */
   public void processTopicPartitions(RecordProcess<KafkaTopicPartition> process) {
     // 配置 Kafka Admin Client
@@ -622,6 +632,12 @@ public class KafkaAPI {
     }
   }
 
+  /**
+   * 处理指定主题的分区信息，并对每个分区执行指定的操作。
+   *
+   * @param topic 需要处理的Kafka主题名称。
+   * @param process 对每个分区进行操作的回调接口。该接口的实现应包含对分区具体操作的定义。
+   */
   public void processTopicPartitions(String topic, RecordProcess<KafkaTopicPartition> process) {
     // 配置 Kafka Admin Client
     Properties adminProperties = new Properties();
@@ -685,7 +701,11 @@ public class KafkaAPI {
     }
   }
 
-
+  /**
+   * 创建并返回一个配置好的KafkaConsumer实例，用于订阅Kafka主题。
+   *
+   * @return KafkaConsumer<String, String> 已配置好的Kafka消费者，用于消费String类型的键和值。
+   */
   private KafkaConsumer<String, String> getTopicConsumer() {
     Properties prop = new Properties();
     prop.put("bootstrap.servers", bootstrapServers);
@@ -698,6 +718,13 @@ public class KafkaAPI {
     return new KafkaConsumer<>(prop);
   }
 
+  /**
+   * 重置指定消费组对于指定主题的消费偏移量。
+   *
+   * @param groupId 消费组ID，需要重置偏移量的消费组的标识符。
+   * @param topic 需要重置偏移量的主题名称。
+   * @return 如果成功重置偏移量，则返回true；如果消费组不存在或发生异常，则返回false。
+   */
   public boolean resetConsumerGroupOffset(String groupId, String topic) {
     Properties adminProps = new Properties();
     adminProps.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
@@ -734,6 +761,94 @@ public class KafkaAPI {
       e.printStackTrace();
     }
     return result;
+  }
+
+  /**
+   * 修改指定消费者组的偏移量。
+   *
+   * @param groupId 消费者组ID，需要修改偏移量的消费者组的标识。
+   * @param newOffsets 一个映射，包含需要修改偏移量的主题分区及其新的偏移量。
+   * @return 如果偏移量修改成功，则返回true；如果消费者组不存在或其他错误发生，则返回false。
+   */
+  public boolean modifyConsumerGroupOffset(String groupId, Map<TopicPartition, Long> newOffsets) {
+    Properties adminProps = new Properties();
+    adminProps.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+
+    boolean result = false;
+    try (AdminClient adminClient = AdminClient.create(adminProps)) {
+
+      // Describe the consumer group to ensure it exists
+      DescribeConsumerGroupsResult describeResult = adminClient.describeConsumerGroups(Collections.singleton(groupId), new DescribeConsumerGroupsOptions());
+      KafkaFuture<Map<String, ConsumerGroupDescription>> groupDescription = describeResult.all();
+      ConsumerGroupDescription description = groupDescription.get().get(groupId);
+
+      // If the consumer group exists, modify the offsets
+      if (description != null) {
+        Map<TopicPartition, org.apache.kafka.clients.consumer.OffsetAndMetadata> newOffsetsMap = new HashMap<>();
+        for (Map.Entry<TopicPartition, Long> entry : newOffsets.entrySet()) {
+          newOffsetsMap.put(entry.getKey(), new org.apache.kafka.clients.consumer.OffsetAndMetadata(entry.getValue()));
+        }
+
+        AlterConsumerGroupOffsetsOptions options = new AlterConsumerGroupOffsetsOptions();
+        AlterConsumerGroupOffsetsResult modifyResult = adminClient.alterConsumerGroupOffsets(groupId, newOffsetsMap, options);
+        KafkaFuture<Void> modifyFuture = modifyResult.all();
+        modifyFuture.get();
+        System.out.println("Offsets for consumer group " + groupId + " have been modified successfully");
+        result = true;
+      } else {
+        System.out.println("Consumer group " + groupId + " does not exist.");
+      }
+    } catch (ExecutionException | InterruptedException e) {
+      e.printStackTrace();
+    }
+    return result;
+  }
+
+  /**
+   * 获取一个配置好的KafkaProducer实例，用于发送字符串类型的消息。
+   *
+   * @return KafkaProducer<String, String> 返回一个配置了bootstrap服务器和序列化器的KafkaProducer实例。
+   */
+  private KafkaProducer<String, String> getTopicProducer() {
+    Properties props = new Properties();
+    props.put("bootstrap.servers", bootstrapServers);
+    props.put("key.serializer", "org.apache.kafka.common.serialization.StringSerializer");
+    props.put("value.serializer", "org.apache.kafka.common.serialization.StringSerializer");
+    return new KafkaProducer<>(props);
+  }
+
+  public boolean resetSourceOffset(String key) {
+    return produceMessage(CONNECT_OFFSETS_TOPIC, key, null);
+  }
+
+  /**
+   * 向指定的主题发送消息。
+   *
+   * @param topic 需要发送消息的主题名称。
+   * @param key 消息的键，用于分区消息。
+   * @param value 消息的内容。
+   * @return 如果消息成功发送，则返回true；如果发送失败，则返回false。
+   */
+  public boolean produceMessage(String topic, String key, String value) {
+    try (KafkaProducer<String, String> producer = getTopicProducer()) {
+      ProducerRecord<String, String> record = new ProducerRecord<>(topic, key, value);
+
+      // 发送消息并等待发送结果
+      RecordMetadata metadata = producer.send(record).get();
+
+      // 如果发送结果不为 null，则表示发送成功
+      if (metadata != null) {
+        System.out.println("Message sent successfully to partition " + metadata.partition()
+            + " at offset " + metadata.offset());
+        return true;
+      } else {
+        System.err.println("Failed to send message: unknown error");
+        return false;
+      }
+    } catch (Exception e) {
+      e.printStackTrace();
+      return false;
+    }
   }
 
   public static void main(String[] args) {

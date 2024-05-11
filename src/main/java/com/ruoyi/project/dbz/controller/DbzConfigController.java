@@ -2,10 +2,13 @@ package com.ruoyi.project.dbz.controller;
 
 import com.ruoyi.framework.web.controller.BaseController;
 import com.ruoyi.framework.web.domain.AjaxResult;
+import com.ruoyi.project.dbz.domain.SinkOffset;
 import com.ruoyi.project.dbz.service.IDbzConfigService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/dbz/config")
@@ -106,4 +109,26 @@ public class DbzConfigController extends BaseController {
     return success(dbzConfigService.resetConsumerOffsets(clusterId, groupId, topic));
   }
 
+  @PreAuthorize("@ss.hasPermi('dbz:config:query')")
+  @GetMapping(value = "/sink_offsets")
+  public AjaxResult getSinkOffsets(@RequestParam("id") Long clusterId, @RequestParam("connector") String connector)
+  {
+    return success(dbzConfigService.getSinkOffsets(clusterId, connector));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:config:edit')")
+  @PostMapping(value = "/alter_sink_offsets")
+  public AjaxResult alterSinkOffsets(@RequestParam("id") Long clusterId,
+                                     @RequestParam("connector") String connector,
+                                     @RequestBody List<SinkOffset> offsets)
+  {
+    return success(dbzConfigService.alterSinkOffsets(clusterId, connector, offsets));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:config:edit')")
+  @GetMapping(value = "/reset_source_offsets")
+  public AjaxResult resetSourceOffset(@RequestParam("id") Long clusterId, @RequestParam("key") String key)
+  {
+    return success(dbzConfigService.resetSourceOffset(clusterId, key));
+  }
 }

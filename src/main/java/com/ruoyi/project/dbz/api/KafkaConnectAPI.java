@@ -102,6 +102,17 @@ public class KafkaConnectAPI {
     return result;
   }
 
+  public String getOffsets(String connector) {
+    try {
+      ResponseEntity<String> response = restTemplate.getForEntity(baseUrl + "/" + connector + "/offsets", String.class);
+      handleResponse(response);
+      return response.getBody();
+    } catch (RestClientException e) {
+      handleRestTemplateException(e);
+      return "";
+    }
+  }
+
   private void handleRestTemplateException(RestClientException e) {
     isRequestSuccessful = false;
     if (e instanceof HttpClientErrorException.NotFound) {

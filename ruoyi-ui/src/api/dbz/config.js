@@ -99,3 +99,28 @@ export function resetConsumerOffsets(data) {
     params: data
   })
 }
+
+export function getSinkOffsets(query) {
+  return request({
+    url: '/dbz/config/sink_offsets',
+    method: 'get',
+    params: query
+  })
+}
+
+export function alterSinkOffsets(param, data) {
+  return request({
+    url: '/dbz/config/alter_sink_offsets',
+    method: 'post',
+    params: param,
+    data: data
+  })
+}
+
+export function resetSourceOffset(query) {
+  return request({
+    url: '/dbz/config/reset_source_offsets',
+    method: 'get',
+    params: query
+  })
+}

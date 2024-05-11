@@ -93,12 +93,14 @@
                 size="mini"
                 type="text"
                 icon="el-icon-edit"
+                @click="showConsumerOffsetDialog()"
                 v-hasPermi="['dbz:config:edit']"
               >修改偏移量</el-button>
               <el-button v-if="connector.type === 'source'"
                          size="mini"
                          type="text"
                  icon="el-icon-refresh"
+                         @click="resetSourceOffset()"
                  v-hasPermi="['dbz:config:edit']"
               >清空偏移量</el-button>
             </el-descriptions-item>
@@ -177,6 +179,24 @@
             :close-on-click-modal="false"
           >
             <pre><code class="json" v-html="dialogContent"></code></pre>
+          </el-dialog>
+
+          <el-dialog :visible.sync="consumerOffsetDialogVisible" title="修改偏移量">
+            <el-table :data="sinkOffsets" v-loading="sinkOffsetsLoading"
+                      style="width: 100%" stripe max-height="500px"
+                      :default-sort="{prop: 'partition', order: 'ascending'}">
+              <el-table-column prop="topic" label="主题" sortable></el-table-column>
+              <el-table-column prop="partition" label="分区" sortable></el-table-column>
+              <el-table-column prop="offset" label="偏移量" sortable>
+                <template slot-scope="scope">
+                  <el-input-number v-model="scope.row.offset" controls-position="right" :min="0" />
+                </template>
+              </el-table-column>
+            </el-table>
+            <span slot="footer" class="dialog-footer">
+              <el-button @click="consumerOffsetDialogVisible = false">取消</el-button>
+              <el-button type="primary" @click="submitConsumerOffsets">提交</el-button>
+            </span>
           </el-dialog>
 
         </el-tab-pane>
@@ -276,7 +296,7 @@ import {
   restartWorker,
   start,
   stop,
-  update, resetConsumerOffsets
+  update, resetConsumerOffsets, getSinkOffsets, alterSinkOffsets, resetSourceOffset
 } from "@/api/dbz/config";
 import { getVariableByName } from "@/api/dbz/variable";
 import { updateConnectors } from "@/api/dbz/connectors";
@@ -331,6 +351,10 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
             offsetsLoading: true,
             isRefresh: true,
             maxLastCommit: null,
+            consumerOffsetDialogVisible: false,
+            sinkOffsets: [],
+            sinkOffsetsLoading: true,
+            sourceConnectKey: null,
           };
       },
     created() {
@@ -481,6 +505,7 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
               if (this.connectorId) {
                 if (this.configType === 'source') {
                   const key = '["' + this.form.properties['name'] + '",{"server":"' + this.form.properties['database.server.name'] + '"}]';
+                  this.sourceConnectKey = key;
                   updateConnectors({
                     id: this.connectorId,
                     key: key,
@@ -653,20 +678,26 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
           }).catch(() => {});
         },
       resetConsumerOffsets() {
-        const clusterId = this.clusterId;
-        const groupId = 'connect-' + this.connector.name;
-        const topic = this.kafkaMeta.consumeTopic;
-        this.$modal.confirm('是否重置偏移量（确认前最好先停止任务）').then(function (){
-          resetConsumerOffsets({
-            clusterId: clusterId,
-            groupId: groupId,
-            topic: topic
-          }).then(res => {
-            console.log("reset consumer offsets result: " + res.data)
-          });
-        }).then(res => {
-          this.$modal.msgSuccess("成功重置偏移量");
-        })
+        if (this.connector.state === 'RUNNING') {
+          this.$modal.msgError("请先停止任务后再试");
+        } else {
+          const clusterId = this.clusterId;
+          const groupId = 'connect-' + this.connector.name;
+          const topic = this.kafkaMeta.consumeTopic;
+          this.$modal.confirm('是否重置偏移量').then(function (){
+            return resetConsumerOffsets({
+              clusterId: clusterId,
+              groupId: groupId,
+              topic: topic
+            });
+          }).then(response => {
+            if (response && response.data) {
+              this.$modal.msgSuccess("成功重置偏移量");
+            } else {
+              this.$modal.msgError("重置偏移量失败", response.msg);
+            }
+          })
+        }
       },
       refreshData() {
           this.isRefresh = false;
@@ -723,7 +754,71 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
 
         // 重建对象
         return Object.fromEntries(entries);
-      }
+      },
+      showConsumerOffsetDialog() {
+        this.sinkOffsetsLoading = true;
+        // Here you should fetch Kafka connector consumer offsets and set them to this.offsets
+        // For demonstration purpose, I'm assuming you already have the offsets data
+        this.consumerOffsetDialogVisible = true;
+        const clusterId = this.clusterId;
+        const connector = this.connector.name
+        getSinkOffsets({ id: clusterId, connector: connector})
+          .then((response) => {
+            if (response.data) {
+              this.sinkOffsets = response.data;
+            }
+            this.sinkOffsetsLoading = false;
+          })
+          .catch(error => {
+            console.error("获取偏移量时发生错误:", error);
+            this.$modal.msgError("获取偏移量时发生错误，请稍后重试");
+          });
+      },
+      submitConsumerOffsets() {
+        // Handle submission of offsets here
+        // You can access modified offsets from this.offsets and perform necessary actions
+        // After handling, you can close the dialog
+
+        if (this.connector.state === 'RUNNING') {
+          this.$modal.msgError("请先停止任务后再试");
+        } else {
+          const clusterId = this.clusterId;
+          const connector = this.connector.name
+          alterSinkOffsets({ id: clusterId, connector: connector}, this.sinkOffsets)
+            .then((response) => {
+              console.log(response)
+              if (response.data) {
+                this.$modal.msgSuccess("成功修改偏移量");
+              } else {
+                this.$modal.msgError("修改偏移量失败", response.msg);
+              }
+            })
+            .catch(error => {
+              console.error("修改偏移量时发生错误:", error);
+              this.$modal.msgError("修改偏移量时发生错误，请稍后重试");
+            });
+          this.consumerOffsetDialogVisible = false;
+        }
+      },
+      resetSourceOffset() {
+        if (this.connector.state === 'RUNNING') {
+          this.$modal.msgError("请先停止任务后再试");
+        } else if (this.sourceConnectKey) {
+          const clusterId = this.clusterId;
+          const key = this.sourceConnectKey;
+          this.$modal.confirm('是否清空偏移量').then(function (){
+            return resetSourceOffset({ id: clusterId, key: key});
+          }).then(response => {
+            if (response && response.data) {
+              this.$modal.msgSuccess("成功清空偏移量");
+            } else {
+              this.$modal.msgError("清空偏移量失败");
+            }
+          })
+        } else {
+          this.$modal.msgError("获取 key 失败");
+        }
+      },
     }
   }
 </script>

@@ -52,7 +52,7 @@
             <if test="clusterId != null">cluster_id,</if>
             <if test="topic != null">topic,</if>
             <if test="key != null">`key`,</if>
-            <if test="value != null">`value`,</if>
+            <if test="key != null">`value`,</if>
             <if test="partition != null">`partition`,</if>
             <if test="offset != null">`offset`,</if>
             <if test="timestamp != null">`timestamp`,</if>
@@ -65,7 +65,7 @@
             <if test="clusterId != null">#{clusterId},</if>
             <if test="topic != null">#{topic},</if>
             <if test="key != null">#{key},</if>
-            <if test="value != null">#{value},</if>
+            <if test="key != null">#{value},</if>
             <if test="partition != null">#{partition},</if>
             <if test="offset != null">#{offset},</if>
             <if test="timestamp != null">#{timestamp},</if>
@@ -82,7 +82,7 @@
             <if test="clusterId != null">cluster_id = #{clusterId},</if>
             <if test="topic != null">topic = #{topic},</if>
             <if test="key != null">`key` = #{key},</if>
-            <if test="value != null">`value` = #{value},</if>
+            <if test="key != null">`value` = #{value},</if>
             <if test="partition != null">`partition` = #{partition},</if>
             <if test="offset != null">`offset` = #{offset},</if>
             <if test="timestamp != null">`timestamp` = #{timestamp},</if>

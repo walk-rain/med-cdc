@@ -1,16 +1,21 @@
 package com.ruoyi.project.dbz.service.impl;
 
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.project.dbz.api.ConsumerOffset;
 import com.ruoyi.project.dbz.api.KafkaAPI;
+import com.ruoyi.project.dbz.api.KafkaConnectAPI;
 import com.ruoyi.project.dbz.api.KafkaTopicRecord;
 import com.ruoyi.project.dbz.domain.*;
-import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
 import com.ruoyi.project.dbz.service.*;
+import org.apache.kafka.common.TopicPartition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 @Service
@@ -203,6 +208,49 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
     DbzCluster cluster = getClusterById(clusterId);
     return cluster != null && !groupId.isEmpty() && !topic.isEmpty()
         && new KafkaAPI(cluster.getBootstrapServers()).resetConsumerGroupOffset(groupId, topic);
+  }
+
+  @Override
+  public List<SinkOffset> getSinkOffsets(Long clusterId, String connector) {
+    List<SinkOffset> sinkOffsets = new ArrayList<>();
+    DbzCluster cluster = getClusterById(clusterId);
+    KafkaConnectAPI api = new KafkaConnectAPI(cluster.getConnectServers());
+    String result = api.getOffsets(connector);
+    try {
+      JSONObject jsonObject = JSONObject.parseObject(result);
+      JSONArray array = (JSONArray) jsonObject.get("offsets");
+      for (Object obj : array) {
+        JSONObject item = (JSONObject) obj;
+        JSONObject partitionJ = (JSONObject) item.get("partition");
+        JSONObject offsetJ = (JSONObject) item.get("offset");
+
+        SinkOffset offset = new SinkOffset();
+        offset.setPartition(partitionJ.getInteger("kafka_partition"));
+        offset.setTopic(partitionJ.getString("kafka_topic"));
+        offset.setOffset(offsetJ.getLong("kafka_offset"));
+        sinkOffsets.add(offset);
+      }
+    } catch (Exception ignored) {}
+    return sinkOffsets;
+  }
+
+  @Override
+  public boolean alterSinkOffsets(Long clusterId, String connector, List<SinkOffset> offsets) {
+    Map<TopicPartition, Long> partitions = new HashMap<>();
+    for (SinkOffset offset : offsets) {
+      TopicPartition partition = new TopicPartition(offset.getTopic(), offset.getPartition());
+      partitions.put(partition, offset.getOffset());
+    }
+    DbzCluster cluster = getClusterById(clusterId);
+    return cluster != null && !partitions.isEmpty()
+        && new KafkaAPI(cluster.getBootstrapServers()).modifyConsumerGroupOffset("connect-" + connector, partitions);
+  }
+
+  @Override
+  public boolean resetSourceOffset(Long clusterId, String key) {
+    DbzCluster cluster = getClusterById(clusterId);
+    return cluster != null && !key.isEmpty()
+        && new KafkaAPI(cluster.getBootstrapServers()).resetSourceOffset(key);
   }
 
   private List<ConsumerOffset> mapConsumerOffsets(List<DbzConsumerOffsets> dbzConsumerOffsets) {
