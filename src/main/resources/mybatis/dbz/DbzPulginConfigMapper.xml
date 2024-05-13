@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.dbz.mapper.DbzPluginConfigMapper">
+    
+    <resultMap type="DbzPluginConfig" id="DbzPluginConfigResult">
+        <result property="id"    column="id"    />
+        <result property="pid"    column="pid"    />
+        <result property="name"    column="name"    />
+        <result property="type"    column="type"   />
+        <result property="required"    column="required"    />
+        <result property="defaultValue"    column="default_value"    />
+        <result property="importance"    column="importance"    />
+        <result property="documentation"    column="documentation"    />
+        <result property="groupName"    column="group_name"    />
+        <result property="width"    column="width"    />
+        <result property="displayName"    column="display_name"    />
+        <result property="dependents"    column="dependents"    />
+        <result property="orderNum"    column="order_num"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectDbzPluginConfigVo">
+        select id, pid, `name`, `type`, required, default_value, importance, documentation, group_name, width, display_name, dependents, order_num, create_by, create_time, update_by, update_time from dbz_plugin_config
+    </sql>
+
+    <select id="selectDbzPluginConfigList" parameterType="DbzPluginConfig" resultMap="DbzPluginConfigResult">
+        <include refid="selectDbzPluginConfigVo"/>
+        <where>  
+            <if test="pid != null  and pid != ''"> and pid = #{pid}</if>
+            <if test="name != null  and name != ''"> and `name` like concat('%', #{name}, '%')</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="required != null"> and required = #{required}</if>
+            <if test="defaultValue != null  and defaultValue != ''"> and default_value = #{defaultValue}</if>
+            <if test="importance != null  and importance != ''"> and importance = #{importance}</if>
+            <if test="documentation != null  and documentation != ''"> and documentation = #{documentation}</if>
+            <if test="groupName != null  and groupName != ''"> and group_name = #{groupName}</if>
+            <if test="width != null  and width != ''"> and width = #{width}</if>
+            <if test="displayName != null  and displayName != ''"> and display_name = #{displayName}</if>
+            <if test="dependents != null  and dependents != ''"> and dependents = #{dependents}</if>
+            <if test="orderNum != null"> and order_num = #{orderNum}</if>
+        </where>
+    </select>
+    
+    <select id="selectDbzPluginConfigById" parameterType="Long" resultMap="DbzPluginConfigResult">
+        <include refid="selectDbzPluginConfigVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectDbzPluginConfigByPid" parameterType="Long" resultMap="DbzPluginConfigResult">
+        <include refid="selectDbzPluginConfigVo"/>
+        where pid = #{pid}
+    </select>
+
+    <select id="selectDbzPluginConfigByUniqueCols" parameterType="DbzPluginConfig" resultMap="DbzPluginConfigResult">
+        <include refid="selectDbzPluginConfigVo"/>
+        where pid = #{pid} and `name` = #{name}
+    </select>
+        
+    <insert id="insertDbzPluginConfig" parameterType="DbzPluginConfig" useGeneratedKeys="true" keyProperty="id">
+        insert into dbz_plugin_config
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="pid != null">pid,</if>
+            <if test="name != null">`name`,</if>
+            <if test="type != null">`type`,</if>
+            <if test="required != null">required,</if>
+            <if test="defaultValue != null">default_value,</if>
+            <if test="importance != null">importance,</if>
+            <if test="documentation != null">documentation,</if>
+            <if test="groupName != null">group_name,</if>
+            <if test="width != null">width,</if>
+            <if test="displayName != null">display_name,</if>
+            <if test="dependents != null">dependents,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="pid != null">#{pid},</if>
+            <if test="name != null">#{name},</if>
+            <if test="type != null">#{type},</if>
+            <if test="required != null">#{required},</if>
+            <if test="defaultValue != null">#{defaultValue},</if>
+            <if test="importance != null">#{importance},</if>
+            <if test="documentation != null">#{documentation},</if>
+            <if test="groupName != null">#{groupName},</if>
+            <if test="width != null">#{width},</if>
+            <if test="displayName != null">#{displayName},</if>
+            <if test="dependents != null">#{dependents},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDbzPluginConfig" parameterType="DbzPluginConfig">
+        update dbz_plugin_config
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="pid != null">pid = #{pid},</if>
+            <if test="name != null">`name` = #{name},</if>
+            <if test="type != null">`type` = #{type},</if>
+            <if test="required != null">required = #{required},</if>
+            <if test="defaultValue != null">default_value = #{defaultValue},</if>
+            <if test="importance != null">importance = #{importance},</if>
+            <if test="documentation != null">documentation = #{documentation},</if>
+            <if test="groupName != null">group_name = #{groupName},</if>
+            <if test="width != null">width = #{width},</if>
+            <if test="displayName != null">display_name = #{displayName},</if>
+            <if test="dependents != null">dependents = #{dependents},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDbzPluginConfigById" parameterType="Long">
+        delete from dbz_plugin_config where id = #{id}
+    </delete>
+
+    <delete id="deleteDbzPluginConfigByIds" parameterType="String">
+        delete from dbz_plugin_config where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

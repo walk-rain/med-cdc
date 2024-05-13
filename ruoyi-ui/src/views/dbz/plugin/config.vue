@@ -1,17 +1,17 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="配置名称" prop="key">
+      <el-form-item label="配置名称" prop="name">
         <el-input
-          v-model="queryParams.key"
+          v-model="queryParams.name"
           placeholder="请输入配置名称"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="配置分类" prop="configClass">
+      <el-form-item label="配置分类" prop="type">
         <el-input
-          v-model="queryParams.class"
+          v-model="queryParams.type"
           placeholder="请输入配置分类"
           clearable
           @keyup.enter.native="handleQuery"
@@ -20,6 +20,9 @@
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button v-if="pluginData.className" type="success" round :disabled=true>{{pluginData.className}}</el-button>
+        <el-button v-if="pluginData.type" type="primary" round :disabled=true>{{pluginData.type}}</el-button>
+        <el-button v-if="pluginData.version" type="warning" round :disabled=true>{{pluginData.version}}</el-button>
       </el-form-item>
     </el-form>
 
@@ -31,7 +34,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['dbz:property:add']"
+          v-hasPermi="['dbz:pluginConfig:add']"
         >新增</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -42,7 +45,7 @@
           size="mini"
           :disabled="single"
           @click="handleUpdate"
-          v-hasPermi="['dbz:property:edit']"
+          v-hasPermi="['dbz:pluginConfig:edit']"
         >修改</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -53,7 +56,7 @@
           size="mini"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['dbz:property:remove']"
+          v-hasPermi="['dbz:pluginConfig:remove']"
         >删除</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -63,27 +66,49 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          v-hasPermi="['dbz:property:export']"
+          v-hasPermi="['dbz:pluginConfig:export']"
         >导出</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          :icon="isPulling ? 'el-icon-loading' : 'el-icon-magic-stick'"
+          size="mini"
+          :disabled="isPulling"
+          @click="handlePullFromCluster"
+          v-hasPermi="['dbz:pluginConfig:add']"
+        >从集群拉取</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="propertyList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="configList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="id" align="center" prop="id" v-if="false" />
       <el-table-column label="插件id" align="center" prop="pid" v-if="false" />
-      <el-table-column label="配置名称" align="center" prop="key" />
-      <el-table-column label="配置分类" align="center" prop="configClass" />
-      <el-table-column label="是否必填" align="center" prop="isRequired" >
+      <el-table-column label="名称" align="center" prop="name" sortable />
+      <el-table-column label="类型" align="center" prop="type" sortable />
+      <el-table-column label="是否必填" align="center" prop="required" sortable >
         <template slot-scope="scope">
-          <el-tag size="small" :type="scope.row.isRequired === 1 ? 'primary' : 'warning'">
-            {{scope.row.isRequired === 1 ? '是' : '否'}}</el-tag>
+          <el-tag size="small" :type="scope.row.required === true ? 'primary' : 'warning'">
+            {{scope.row.required === true ? '是' : '否'}}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="值类型" align="center" prop="valueType" />
       <el-table-column label="默认值" align="center" prop="defaultValue" />
-      <el-table-column label="说明" align="center" prop="description" :show-overflow-tooltip="true"/>
+      <el-table-column label="重要性" align="center" prop="importance" sortable />
+      <el-table-column label="文档说明" align="center" prop="documentation" :show-overflow-tooltip="true" >
+        <template slot-scope="scope">
+          <i v-if="scope.row.documentation" class="el-icon-search blue-icon" @click="showValueDialog(scope.row.documentation)"></i>
+          <span>{{ scope.row.documentation }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="分组" align="center" prop="groupName" sortable />
+      <el-table-column label="宽度" align="center" prop="width" sortable />
+      <el-table-column label="显示名称" align="center" prop="displayName" />
+      <el-table-column label="依赖关系" align="center" prop="dependents" />
+      <el-table-column label="排序" align="center" prop="orderNum" sortable />
+<!--      <el-table-column label="说明" align="center" prop="description" :show-overflow-tooltip="true"/>-->
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -91,14 +116,14 @@
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
-            v-hasPermi="['dbz:property:edit']"
+            v-hasPermi="['dbz:pluginConfig:edit']"
           >修改</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['dbz:property:remove']"
+            v-hasPermi="['dbz:pluginConfig:remove']"
           >删除</el-button>
         </template>
       </el-table-column>
@@ -115,26 +140,26 @@
     <!-- 添加或修改同步配置对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="配置名称" prop="key">
-          <el-input v-model="form.key" placeholder="请输入配置名称" />
+        <el-form-item label="名称" prop="key">
+          <el-input v-model="form.name" placeholder="请输入名称" />
         </el-form-item>
-        <el-form-item label="配置分类" prop="class">
-          <el-input v-model="form.class" placeholder="请输入配置分类" />
+        <el-form-item label="类型" prop="class">
+          <el-input v-model="form.type" placeholder="请输入类型" />
         </el-form-item>
-        <el-form-item label="是否必填" prop="isRequired">
-          <el-radio-group v-model="form.isRequired">
+        <el-form-item label="是否必填" prop="required">
+          <el-radio-group v-model="form.required">
             <el-radio
               v-for="item in yesNoOptions"
-              :key="item.id"
-              :label="item.id"
+              :key="item.value"
+              :label="item.value"
             >{{item.label}}</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="默认值" prop="defaultValue">
           <el-input v-model="form.defaultValue" placeholder="请输入默认值" />
         </el-form-item>
-        <el-form-item label="说明" prop="description">
-          <el-input type="textarea" v-model="form.description"></el-input>
+        <el-form-item label="文档说明" prop="description">
+          <el-input type="textarea" v-model="form.documentation"></el-input>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -142,14 +167,24 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <el-dialog
+      title="Value Details"
+      :visible.sync="dialogVisible"
+      width="40%"
+      :close-on-click-modal="false"
+    >
+      <textarea v-model="dialogContent" class="dialog-textarea" readonly></textarea>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listProperty, getProperty, delProperty, addProperty, updateProperty, getPropertyByPid } from "@/api/dbz/property";
+import { listConfig, getConfig, delConfig, addConfig, updateConfig, getConfigByPid, pullFromCluster } from "@/api/dbz/pluginConfig";
+import { getPlugin } from "@/api/dbz/plugin";
 
 export default {
-  name: "Property",
+  name: "PluginConfig",
   data() {
     return {
       // 遮罩层
@@ -165,7 +200,7 @@ export default {
       // 总条数
       total: 0,
       // 同步配置表格数据
-      propertyList: [],
+      configList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -175,28 +210,41 @@ export default {
         pageNum: 1,
         pageSize: 10,
         pid: null,
-        key: null,
-        class: null,
-        valueType: null,
+        name: null,
+        type: null,
+        required: null,
+        importance: null,
+        groupName: null,
         defaultValue: null,
-        description: null,
+        documentation: null,
+        width: null,
+        displayName: null,
+        dependents: null,
+        orderNum: null,
       },
       // 表单参数
       form: {},
       // 表单校验
       rules: {
       },
-      yesNoOptions: [{id: 1, label: '是'}, {id: 0, label: '否'}],
+      yesNoOptions: [{value: true, label: '是'}, {value: false, label: '否'}],
+      isPulling: false,
+      dialogVisible: false,
+      dialogContent: '',
+      pluginData: null,
     };
   },
   created() {
     const pid = this.$route.params && this.$route.params.id;
     if (pid) {
       this.queryParams.pid = pid;
-      getPropertyByPid(pid).then(response => {
-        this.propertyList = response.rows;
+      getConfigByPid(pid).then(response => {
+        this.configList = response.rows;
         this.total = response.total;
         this.loading = false;
+      });
+      getPlugin(pid).then(response => {
+        this.pluginData = response.data;
       });
     } else {
       this.getList();
@@ -206,8 +254,8 @@ export default {
     /** 查询同步配置列表 */
     getList() {
       this.loading = true;
-      listProperty(this.queryParams).then(response => {
-        this.propertyList = response.rows;
+      listConfig(this.queryParams).then(response => {
+        this.configList = response.rows;
         this.total = response.total;
         this.loading = false;
       });
@@ -222,15 +270,17 @@ export default {
       this.form = {
         id: null,
         pid: null,
-        key: null,
-        configClass: null,
-        valueType: null,
+        name: null,
+        type: null,
+        required: null,
+        importance: null,
+        groupName: null,
         defaultValue: null,
-        description: null,
-        createBy: null,
-        createTime: null,
-        updateBy: null,
-        updateTime: null
+        documentation: null,
+        width: null,
+        displayName: null,
+        dependents: null,
+        orderNum: null,
       };
       this.resetForm("form");
     },
@@ -261,7 +311,7 @@ export default {
     handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids
-      getProperty(id).then(response => {
+      getConfig(id).then(response => {
         this.form = response.data;
         this.open = true;
         this.title = "修改同步配置";
@@ -272,13 +322,13 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.id != null) {
-            updateProperty(this.form).then(response => {
+            updateConfig(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
             });
           } else {
-            addProperty(this.form).then(response => {
+            addConfig(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
@@ -291,7 +341,7 @@ export default {
     handleDelete(row) {
       const ids = row.id || this.ids;
       this.$modal.confirm('是否确认删除同步配置编号为"' + ids + '"的数据项？').then(function() {
-        return delProperty(ids);
+        return delConfig(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
@@ -302,7 +352,55 @@ export default {
       this.download('dbz/property/export', {
         ...this.queryParams
       }, `property_${new Date().getTime()}.xlsx`)
-    }
+    },
+    handlePullFromCluster() {
+      if (this.queryParams.pid) {
+        this.$modal.confirm('是否确认从集群拉取数据').then(() => {
+          this.isPulling = true;
+          return pullFromCluster({ pluginId: this.queryParams.pid }).then(() => {
+            this.getList();
+            this.$modal.msgSuccess("拉取成功");
+          });
+        }).catch(() => {
+          // 在发生错误时处理
+        }).finally(() => {
+          this.isPulling= false;
+        });
+      }
+    },
+    showValueDialog(value) {
+      this.dialogVisible = true;
+      this.dialogContent = value;
+    },
   }
 };
 </script>
+<style lang="scss">
+.like {
+  cursor: pointer;
+  font-size: 25px;
+  display: inline-block;
+}
+.blue-icon {
+  color: blue; /* 设置图标颜色为蓝色 */
+  cursor: pointer; /* 将鼠标悬停样式设置为手型 */
+}
+
+.blue-icon:hover {
+  color: darkblue; /* 鼠标悬停时改变图标颜色 */
+}
+
+.dialog-textarea {
+  width: calc(100% - 10px); /* 20px是padding的总和 */
+  resize: vertical;
+  overflow-y: auto;
+  height: 300px;
+  word-break: keep-all;
+  border: 1px solid #ccc;
+  padding: 10px; /* 可选：根据需要调整 */
+}
+
+.el-tooltip__popper {
+  max-width: 800px;
+}
+</style>

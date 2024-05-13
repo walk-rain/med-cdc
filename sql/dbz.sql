@@ -65,40 +65,47 @@ CREATE TABLE `dbz_connectors`  (
 -- Table structure for dbz_plugin
 -- ----------------------------
 DROP TABLE IF EXISTS `dbz_plugin`;
-CREATE TABLE `dbz_plugin`  (
+CREATE TABLE `dbz_plugin` (
     `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'id',
-    `name` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '名称',
-    `type` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '同步类型',
-    `class_name` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '类名称',
-    `key` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '配置名称',
-    `create_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '创建者',
-    `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
-    `update_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '更新者',
-    `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-    PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '同步插件表';
+    `class_name` varchar(300) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT '' COMMENT '类名',
+    `type` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '类型',
+    `version` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT '' COMMENT '版本',
+    `cluster_id` bigint NOT NULL COMMENT '集群id',
+    `create_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT '' COMMENT '更新者',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    PRIMARY KEY (`id`) USING BTREE,
+    UNIQUE KEY `dbz_plugin_uniq` (`cluster_id`,`class_name`,`type`),
+    CONSTRAINT `dbz_plugin_cluster_FK` FOREIGN KEY (`cluster_id`) REFERENCES `dbz_cluster` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='同步插件表';
 
 -- ----------------------------
 -- Table structure for dbz_property
 -- ----------------------------
-DROP TABLE IF EXISTS `dbz_property`;
-CREATE TABLE `dbz_property`  (
-     `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'id',
-     `pid` bigint NOT NULL COMMENT '插件id',
-     `key` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '配置名称',
-     `class` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '配置分类',
-     `value_type` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '值类型',
-     `default_value` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '默认值',
-     `description` varchar(2000) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '说明',
-     `create_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '创建者',
-     `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
-     `update_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '更新者',
-     `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-     `is_required` tinyint NOT NULL COMMENT '是否必填（1：是，0：否）',
-     PRIMARY KEY (`id`) USING BTREE,
-     UNIQUE INDEX `connector_key`(`pid` ASC, `key` ASC) USING BTREE,
-     CONSTRAINT `dbz_property_FK` FOREIGN KEY (`pid`) REFERENCES `dbz_plugin` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '同步配置表';
+DROP TABLE IF EXISTS `dbz_plugin_config`;
+CREATE TABLE `dbz_plugin_config` (
+    `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'id',
+    `pid` bigint NOT NULL COMMENT '插件id',
+    `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '名称',
+    `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '类型',
+    `required` tinyint(1) DEFAULT '0' COMMENT '是否必需',
+    `default_value` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '默认值',
+    `importance` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '重要性',
+    `documentation` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '文档说明',
+    `group_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '分组名称',
+    `width` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '宽度',
+    `display_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '显示名称',
+    `dependents` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '依赖关系',
+    `order_num` int NOT NULL COMMENT '排序',
+    `create_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT '' COMMENT '更新者',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    PRIMARY KEY (`id`) USING BTREE,
+    UNIQUE KEY `dbz_plugin_config_uniq` (`pid`,`name`),
+    CONSTRAINT `dbz_plugin_config_FK` FOREIGN KEY (`pid`) REFERENCES `dbz_plugin` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='同步配置表';
 
 -- ----------------------------
 -- Table structure for mc_database

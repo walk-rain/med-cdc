@@ -4,14 +4,7 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.ruoyi.framework.aspectj.lang.annotation.Log;
 import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.ruoyi.project.dbz.domain.DbzPlugin;
@@ -100,5 +93,13 @@ public class DbzPluginController extends BaseController
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(dbzPluginService.deleteDbzPluginByIds(ids));
+    }
+
+    @PreAuthorize("@ss.hasPermi('dbz:plugin:edit')")
+    @Log(title = "同步插件", businessType = BusinessType.UPDATE)
+    @GetMapping("/pullFromCluster")
+    public AjaxResult pullFromCluster(@RequestParam(value = "clusterId", required =true) Long clusterId)
+    {
+        return toAjax(dbzPluginService.getPluginsFromClusterAndSave(clusterId));
     }
 }

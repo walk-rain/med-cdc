@@ -2,7 +2,7 @@ package com.ruoyi.project.dbz.service.impl;
 
 import com.ruoyi.project.dbz.domain.*;
 import com.ruoyi.project.dbz.mapper.DbzPluginMapper;
-import com.ruoyi.project.dbz.mapper.DbzPropertyMapper;
+import com.ruoyi.project.dbz.mapper.DbzPluginConfigMapper;
 import com.ruoyi.project.dbz.mapper.McDatabaseMapper;
 import com.ruoyi.project.dbz.service.IDbzCreateService;
 import com.ruoyi.project.dbz.v1.DatabaseDialect;
@@ -25,7 +25,7 @@ public class DbzCreateServiceImpl implements IDbzCreateService {
     @Autowired
     private McDatabaseMapper mcDatabaseMapper;
     @Autowired
-    private DbzPropertyMapper dbzPropertyMapper;
+    private DbzPluginConfigMapper dbzPropertyMapper;
     @Autowired
     private DbzPluginMapper dbzPluginMapper;
     @Override
@@ -67,13 +67,13 @@ public class DbzCreateServiceImpl implements IDbzCreateService {
     public DbzCreateResponse listProperties(DbzCreateRequest request) {
         DbzCreateResponse response = new DbzCreateResponse();
         if (request.getPluginId() != null) {
-            List<DbzProperty> properties = dbzPropertyMapper.getDbzPropertyByPid(request.getPluginId());
-            for (DbzProperty prop : properties) {
-                if (prop.getIsRequired() == 1) {
-                    response.addProperty(prop.getKey(), prop.getDefaultValue());
-                    response.setRequired(prop.getKey(), true);
+            List<DbzPluginConfig> properties = dbzPropertyMapper.selectDbzPluginConfigByPid(request.getPluginId());
+            for (DbzPluginConfig prop : properties) {
+                if (prop.isRequired()) {
+                    response.addProperty(prop.getName(), prop.getDefaultValue());
+                    response.setRequired(prop.getName(), true);
                 } else {
-                    response.addOthers(prop.getKey(), prop.getDefaultValue());
+                    response.addOthers(prop.getName(), prop.getDefaultValue());
                 }
             }
         }

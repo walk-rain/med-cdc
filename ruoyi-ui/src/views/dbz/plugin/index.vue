@@ -1,13 +1,41 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="名称" prop="name">
+      <el-form-item label="集群" prop="clusterId">
+        <el-select
+          v-model="queryParams.clusterId"
+          placeholder="请选择集群"
+          clearable
+        >
+          <el-option
+            v-for="item in clusterList"
+            :key="item.id"
+            :label="item.clusterName"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="类名" prop="className">
         <el-input
-          v-model="queryParams.name"
-          placeholder="请输入名称"
+          v-model="queryParams.className"
+          placeholder="请输入类名"
           clearable
           @keyup.enter.native="handleQuery"
         />
+      </el-form-item>
+      <el-form-item label="类型" prop="type">
+        <el-select
+          v-model="queryParams.type"
+          placeholder="请选择类型"
+          clearable
+        >
+          <el-option
+            v-for="item in typeList"
+            :key="item.key"
+            :label="item.key"
+            :value="item.key"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -58,20 +86,35 @@
           v-hasPermi="['dbz:plugin:export']"
         >导出</el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          :icon="isPulling ? 'el-icon-loading' : 'el-icon-magic-stick'"
+          size="mini"
+          :disabled="isPulling"
+          @click="handlePullFromCluster"
+          v-hasPermi="['dbz:plugin:add']"
+        >从集群拉取</el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="pluginList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="id" align="center" prop="id" v-if="false" />
-      <el-table-column label="名称" align="center" prop="name" />
+      <el-table-column label="集群" align="center" prop="clusterId" >
+        <template slot-scope="scope">
+          {{ getClusterName(scope.row.clusterId) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="类名" align="center" prop="className" />
       <el-table-column label="类型" align="center" prop="type" >
         <template slot-scope="scope">
           <el-tag size="small">{{scope.row.type}}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="类名称" align="center" prop="className" />
-<!--      <el-table-column label="配置名称" align="center" prop="key" />-->
+      <el-table-column label="版本" align="center" prop="version" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -110,11 +153,11 @@
     <!-- 添加或修改同步插件对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入名称" />
+        <el-form-item label="类名" prop="className">
+          <el-input v-model="form.className" placeholder="请输入类名" />
         </el-form-item>
-        <el-form-item label="同步类型" prop="type">
-          <el-select v-model="form.type" placeholder="请选择同步类型">
+        <el-form-item label="类型" prop="type">
+          <el-select v-model="form.type" placeholder="请选择类型">
             <el-option
               v-for="item in typeList"
               :key="item.key"
@@ -123,11 +166,11 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="类名称" prop="className">
-          <el-input type="textarea" v-model="form.className"></el-input>
+        <el-form-item label="版本" prop="version">
+          <el-input v-model="form.version" placeholder="请输入版本" />
         </el-form-item>
-<!--        <el-form-item label="配置名称" prop="key">-->
-<!--          <el-input v-model="form.key" placeholder="请输入配置名称" />-->
+<!--        <el-form-item label="类名称" prop="className">-->
+<!--          <el-input type="textarea" v-model="form.className"></el-input>-->
 <!--        </el-form-item>-->
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -139,7 +182,8 @@
 </template>
 
 <script>
-import { listPlugin, getPlugin, delPlugin, addPlugin, updatePlugin } from "@/api/dbz/plugin";
+import { listPlugin, getPlugin, delPlugin, addPlugin, updatePlugin, pullFromCluster } from "@/api/dbz/plugin";
+import {listCluster} from "@/api/dbz/cluster";
 
 export default {
   name: "Plugin",
@@ -177,13 +221,22 @@ export default {
       // 表单校验
       rules: {
       },
-      typeList: [{key: "source"}, {key:"sink"}]
+      typeList: [{key: "source"}, {key:"sink"}],
+      // 集群列表
+      clusterList: [],
+      isPulling: false,
     };
   },
   created() {
+    this.getClusters();
     this.getList();
   },
   methods: {
+    getClusters() {
+      listCluster().then(response => {
+        this.clusterList = response.rows;
+      });
+    },
     /** 查询同步插件列表 */
     getList() {
       this.loading = true;
@@ -285,7 +338,28 @@ export default {
     handleCheck(row) {
       const id = row.id;
       this.$router.push("/dbz/plugin-check/property/" + id);
-    }
+    },
+    handlePullFromCluster() {
+      if (this.queryParams.clusterId) {
+        this.$modal.confirm('是否确认从集群拉取数据').then(() => {
+          this.isPulling = true;
+          return pullFromCluster({ clusterId: this.queryParams.clusterId }).then(() => {
+            this.getList();
+            this.$modal.msgSuccess("拉取成功");
+          });
+        }).catch(() => {
+          // 在发生错误时处理
+        }).finally(() => {
+          this.isPulling = false;
+        });
+      } else {
+        this.$modal.msgError("请选择集群");
+      }
+    },
+    getClusterName(clusterId) {
+      const cluster = this.clusterList.find(item => item.id === clusterId);
+      return cluster ? cluster.clusterName : '未知集群';
+    },
   }
 };
 </script>

@@ -18,21 +18,21 @@ public class DbzPlugin extends BaseEntity
     /** id */
     private Long id;
 
-    /** 名称 */
-    @Excel(name = "名称")
-    private String name;
-
-    /** 同步类型 */
-    @Excel(name = "同步类型")
-    private String type;
-
-    /** 类名称 */
+    /** 类名 */
     @Excel(name = "类名称")
     private String className;
 
-    /** 配置名称 */
-    @Excel(name = "配置名称")
-    private String key;
+    /** 类型 */
+    @Excel(name = "类型")
+    private String type;
+
+    /** 版本 */
+    @Excel(name = "版本")
+    private String version;
+
+    /** 集群id */
+    @Excel(name = "集群id")
+    private Long clusterId;
 
     public void setId(Long id)
     {
@@ -43,55 +43,47 @@ public class DbzPlugin extends BaseEntity
     {
         return id;
     }
-    public void setName(String name)
-    {
-        this.name = name;
+
+    public String getClassName() {
+        return className;
     }
 
-    public String getName()
-    {
-        return name;
-    }
-    public void setType(String type)
-    {
-        this.type = type;
-    }
-
-    public String getType()
-    {
-        return type;
-    }
-    public void setClassName(String className)
-    {
+    public void setClassName(String className) {
         this.className = className;
     }
 
-    public String getClassName()
-    {
-        return className;
-    }
-    public void setKey(String key)
-    {
-        this.key = key;
+    public String getType() {
+        return type;
     }
 
-    public String getKey()
-    {
-        return key;
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getVersion() {
+        return version;
+    }
+
+    public void setVersion(String version) {
+        this.version = version;
+    }
+
+    public Long getClusterId() {
+        return clusterId;
+    }
+
+    public void setClusterId(Long clusterId) {
+        this.clusterId = clusterId;
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-                .append("id", getId())
-                .append("name", getName())
-                .append("type", getType())
-                .append("className", getClassName())
-                .append("key", getKey())
-                .append("createBy", getCreateBy())
-                .append("createTime", getCreateTime())
-                .append("updateBy", getUpdateBy())
-                .append("updateTime", getUpdateTime())
-                .toString();
+        return "DbzPlugin{" +
+            "id=" + id +
+            ", className='" + className + '\'' +
+            ", type='" + type + '\'' +
+            ", version='" + version + '\'' +
+            ", clusterId=" + clusterId +
+            '}';
     }
 }

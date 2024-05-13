@@ -58,4 +58,6 @@ public interface IDbzPluginService
      * @return 结果
      */
     public int deleteDbzPluginById(Long id);
+
+    public int getPluginsFromClusterAndSave(Long clusterId);
 }

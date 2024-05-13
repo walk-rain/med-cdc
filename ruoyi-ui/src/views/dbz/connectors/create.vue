@@ -24,7 +24,7 @@
                 <el-option
                   v-for="item in pluginList"
                   :key="item.id"
-                  :label="item.name"
+                  :label="item.className"
                   :value="item.id"
                   :item="item"
                 ></el-option>

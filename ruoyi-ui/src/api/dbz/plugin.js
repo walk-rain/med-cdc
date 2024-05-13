@@ -42,3 +42,11 @@ export function delPlugin(id) {
     method: 'delete'
   })
 }
+
+export function pullFromCluster(query) {
+  return request({
+    url: '/dbz/plugin/pullFromCluster',
+    method: 'get',
+    params: query
+  })
+}

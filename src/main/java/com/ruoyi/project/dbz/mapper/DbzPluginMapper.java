@@ -58,4 +58,6 @@ public interface DbzPluginMapper
      * @return 结果
      */
     public int deleteDbzPluginByIds(Long[] ids);
+
+    public List<DbzPlugin> selectDbzPluginByUniqueCols(DbzPlugin dbzPlugin);
 }

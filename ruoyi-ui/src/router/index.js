@@ -204,7 +204,7 @@ export const dynamicRoutes = [
     children: [
       {
         path: 'property/:id',
-        component: () => import('@/views/dbz/property/index'),
+        component: () => import('@/views/dbz/plugin/config'),
         name: 'Property',
         meta: { title: '配置项', activeMenu: '/dbz/plugin' }
       }

@@ -1,7 +1,13 @@
 package com.ruoyi.project.dbz.service.impl;
 
 import java.util.List;
+
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.project.dbz.api.KafkaConnectAPI;
+import com.ruoyi.project.dbz.domain.DbzCluster;
+import com.ruoyi.project.dbz.service.IDbzClusterService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.project.dbz.mapper.DbzPluginMapper;
@@ -19,6 +25,9 @@ public class DbzPluginServiceImpl implements IDbzPluginService
 {
     @Autowired
     private DbzPluginMapper dbzPluginMapper;
+
+    @Autowired
+    private IDbzClusterService dbzClusterService;
 
     /**
      * 查询同步插件
@@ -92,5 +101,45 @@ public class DbzPluginServiceImpl implements IDbzPluginService
     public int deleteDbzPluginById(Long id)
     {
         return dbzPluginMapper.deleteDbzPluginById(id);
+    }
+
+    @Override
+    public int getPluginsFromClusterAndSave(Long clusterId) {
+        DbzCluster cluster = getClusterById(clusterId);
+        if (cluster == null) {
+            return 0;
+        }
+        KafkaConnectAPI api = new KafkaConnectAPI(cluster.getConnectServers());
+        String result = api.getConnectorPlugins();
+        int cnt = 0;
+        try {
+            JSONArray array = JSONArray.parseArray(result);
+            for (Object obj : array) {
+                JSONObject item = (JSONObject) obj;
+                DbzPlugin plugin = new DbzPlugin();
+                plugin.setClusterId(clusterId);
+                plugin.setVersion(item.getString("version"));
+                plugin.setType(item.getString("type"));
+                plugin.setClassName(item.getString("class"));
+                if (!plugin.getClassName().isEmpty() && !plugin.getType().isEmpty()) {
+                    List<DbzPlugin> dbzPlugins = dbzPluginMapper.selectDbzPluginByUniqueCols(plugin);
+                    if (dbzPlugins!=null && !dbzPlugins.isEmpty()) {
+                        plugin.setId(dbzPlugins.get(0).getId());
+                        plugin.setUpdateTime(DateUtils.getNowDate());
+                        dbzPluginMapper.updateDbzPlugin(plugin);
+                    } else {
+                        plugin.setCreateTime(DateUtils.getNowDate());
+                        dbzPluginMapper.insertDbzPlugin(plugin);
+                    }
+                    cnt ++;
+                }
+            }
+        } catch (Exception ignored) {}
+
+        return cnt;
+    }
+
+    private DbzCluster getClusterById(Long clusterId) {
+        return dbzClusterService.selectDbzClusterById(clusterId);
     }
 }

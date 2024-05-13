@@ -11,6 +11,7 @@ import java.util.List;
 public class KafkaConnectAPI {
   private final RestTemplate restTemplate = new RestTemplate();
   private final String baseUrl;
+  private final String homeUrl;
   private String message;
   private String statusCode;
   private boolean isRequestSuccessful;
@@ -29,6 +30,7 @@ public class KafkaConnectAPI {
 
   public KafkaConnectAPI(String endPoint) {
     this.baseUrl = "http://" + endPoint + "/connectors";
+    this.homeUrl = "http://" + endPoint;
   }
 
   public static void main(String[] args) {
@@ -105,6 +107,28 @@ public class KafkaConnectAPI {
   public String getOffsets(String connector) {
     try {
       ResponseEntity<String> response = restTemplate.getForEntity(baseUrl + "/" + connector + "/offsets", String.class);
+      handleResponse(response);
+      return response.getBody();
+    } catch (RestClientException e) {
+      handleRestTemplateException(e);
+      return "";
+    }
+  }
+
+  public String getConnectorPlugins() {
+    try {
+      ResponseEntity<String> response = restTemplate.getForEntity(homeUrl + "/connector-plugins", String.class);
+      handleResponse(response);
+      return response.getBody();
+    } catch (RestClientException e) {
+      handleRestTemplateException(e);
+      return "";
+    }
+  }
+
+  public String getConnectorPluginConfigs(String pluginName) {
+    try {
+      ResponseEntity<String> response = restTemplate.getForEntity(homeUrl + "/connector-plugins/" + pluginName + "/config" , String.class);
       handleResponse(response);
       return response.getBody();
     } catch (RestClientException e) {

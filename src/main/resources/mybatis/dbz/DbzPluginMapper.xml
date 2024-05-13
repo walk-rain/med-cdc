@@ -6,10 +6,10 @@
 
     <resultMap type="DbzPlugin" id="DbzPluginResult">
         <result property="id"    column="id"    />
-        <result property="name"    column="name"    />
-        <result property="type"    column="type"    />
         <result property="className"    column="class_name"    />
-        <result property="key"    column="key"    />
+        <result property="type"    column="type"    />
+        <result property="version"    column="version"    />
+        <result property="clusterId"    column="cluster_id"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -17,16 +17,16 @@
     </resultMap>
 
     <sql id="selectDbzPluginVo">
-        select id, name, type, class_name, `key`, create_by, create_time, update_by, update_time from dbz_plugin
+        select id, class_name, type, version, cluster_id, create_by, create_time, update_by, update_time from dbz_plugin
     </sql>
 
     <select id="selectDbzPluginList" parameterType="DbzPlugin" resultMap="DbzPluginResult">
         <include refid="selectDbzPluginVo"/>
         <where>
-            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
             <if test="type != null  and type != ''"> and type = #{type}</if>
             <if test="className != null  and className != ''"> and class_name like concat('%', #{className}, '%')</if>
-            <if test="key != null  and key != ''"> and `key` = #{key}</if>
+            <if test="version != null  and version != ''"> and `version` = #{version}</if>
+            <if test="clusterId != null"> and `cluster_id` = #{clusterId}</if>
         </where>
     </select>
 
@@ -35,23 +35,32 @@
         where id = #{id}
     </select>
 
+    <select id="selectDbzPluginByUniqueCols" parameterType="DbzPlugin" resultMap="DbzPluginResult">
+        <include refid="selectDbzPluginVo"/>
+        <where>
+            <if test="type != null and type != ''"> and type = #{type}</if>
+            <if test="className != null and className != ''"> and class_name = #{className}</if>
+            <if test="clusterId != null"> and `cluster_id` = #{clusterId}</if>
+        </where>
+    </select>
+
     <insert id="insertDbzPlugin" parameterType="DbzPlugin" useGeneratedKeys="true" keyProperty="id">
         insert into dbz_plugin
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="name != null">name,</if>
-            <if test="type != null">type,</if>
             <if test="className != null">class_name,</if>
-            <if test="key != null">`key`,</if>
+            <if test="type != null">`type`,</if>
+            <if test="version != null">version,</if>
+            <if test="clusterId != null">`cluster_id`,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="name != null">#{name},</if>
-            <if test="type != null">#{type},</if>
             <if test="className != null">#{className},</if>
-            <if test="key != null">#{key},</if>
+            <if test="type != null">#{type},</if>
+            <if test="version != null">#{version},</if>
+            <if test="clusterId != null">#{clusterId},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -62,10 +71,10 @@
     <update id="updateDbzPlugin" parameterType="DbzPlugin">
         update dbz_plugin
         <trim prefix="SET" suffixOverrides=",">
-            <if test="name != null">name = #{name},</if>
-            <if test="type != null">type = #{type},</if>
             <if test="className != null">class_name = #{className},</if>
-            <if test="key != null">`key` = #{key},</if>
+            <if test="type != null">`type` = #{type},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="clusterId != null">`cluster_id` = #{clusterId},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
