@@ -37,11 +37,7 @@
 
     <select id="selectDbzPluginByUniqueCols" parameterType="DbzPlugin" resultMap="DbzPluginResult">
         <include refid="selectDbzPluginVo"/>
-        <where>
-            <if test="type != null and type != ''"> and type = #{type}</if>
-            <if test="className != null and className != ''"> and class_name = #{className}</if>
-            <if test="clusterId != null"> and `cluster_id` = #{clusterId}</if>
-        </where>
+        where `type` = #{type} and class_name = #{className} and `cluster_id` = #{clusterId}
     </select>
 
     <insert id="insertDbzPlugin" parameterType="DbzPlugin" useGeneratedKeys="true" keyProperty="id">

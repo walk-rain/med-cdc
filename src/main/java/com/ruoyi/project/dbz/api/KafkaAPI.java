@@ -649,12 +649,7 @@ public class KafkaAPI {
       DescribeTopicsResult topicsResult = adminClient.describeTopics(Collections.singletonList(topic));
       TopicDescription topicDescription = topicsResult.values().get(topic).get();
 
-      // 创建线程池
-      ExecutorService executor = Executors.newCachedThreadPool();
-
       for (TopicPartitionInfo partitionInfo : topicDescription.partitions()) {
-        // 提交任务到线程池
-        executor.submit(() -> {
           TopicPartition topicPartition = new TopicPartition(topic, partitionInfo.partition());
           // 订阅单个分区
           consumer.assign(Collections.singleton(topicPartition));
@@ -685,19 +680,9 @@ public class KafkaAPI {
               ", Start Offset: " + startOffset +
               ", End Offset: " + endOffset +
               ", Timestamp: " + item.getLastTimestamp());
-        });
       }
-
-      // 关闭线程池
-      executor.shutdown();
-      try {
-        executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
-      } catch (InterruptedException e) {
-        e.printStackTrace();
-      }
-
-    } catch (ExecutionException | InterruptedException e) {
-      e.printStackTrace();
+    } catch (InterruptedException | ExecutionException ex) {
+      ex.printStackTrace();
     }
   }
 

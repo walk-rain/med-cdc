@@ -60,4 +60,6 @@ public interface IDbzPluginService
     public int deleteDbzPluginById(Long id);
 
     public int getPluginsFromClusterAndSave(Long clusterId);
+
+    public DbzPlugin selectDbzPluginByUniqueCols(DbzPlugin dbzPlugin);
 }

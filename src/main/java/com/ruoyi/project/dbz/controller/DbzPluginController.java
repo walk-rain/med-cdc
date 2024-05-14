@@ -102,4 +102,18 @@ public class DbzPluginController extends BaseController
     {
         return toAjax(dbzPluginService.getPluginsFromClusterAndSave(clusterId));
     }
+
+    @PreAuthorize("@ss.hasPermi('dbz:plugin:query')")
+    @GetMapping(value = "/get_by_unique")
+    public AjaxResult getPluginByUniqueCols(@RequestParam("clusterId") Long clusterId,
+                                            @RequestParam("className") String className,
+                                            @RequestParam("type") String type)
+    {
+        DbzPlugin dbzPlugin = new DbzPlugin();
+        dbzPlugin.setClusterId(clusterId);
+        dbzPlugin.setClassName(className);
+        dbzPlugin.setType(type);
+        return success(dbzPluginService.selectDbzPluginByUniqueCols(dbzPlugin));
+    }
+
 }

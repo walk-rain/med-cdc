@@ -139,6 +139,16 @@ public class DbzPluginServiceImpl implements IDbzPluginService
         return cnt;
     }
 
+    @Override
+    public DbzPlugin selectDbzPluginByUniqueCols(DbzPlugin dbzPlugin) {
+        List<DbzPlugin> plugins = dbzPluginMapper.selectDbzPluginByUniqueCols(dbzPlugin);
+        if (plugins == null || plugins.isEmpty()) {
+            return null;
+        } else {
+            return plugins.get(0);
+        }
+    }
+
     private DbzCluster getClusterById(Long clusterId) {
         return dbzClusterService.selectDbzClusterById(clusterId);
     }

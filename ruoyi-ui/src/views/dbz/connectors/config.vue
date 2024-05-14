@@ -79,7 +79,6 @@
             <el-descriptions-item label="模式历史主题" v-if="connector.type === 'source'">{{kafkaMeta.schemaHistoryTopic}}</el-descriptions-item>
             <el-descriptions-item label="模式变更主题" v-if="connector.type === 'source'">{{kafkaMeta.schemaChangeTopic}}</el-descriptions-item>
             <el-descriptions-item label="数据主题" v-if="connector.type === 'source'">{{kafkaMeta.dataTopicRegex}}</el-descriptions-item>
-
             <el-descriptions-item label="消费主题" v-if="connector.type === 'sink'">{{kafkaMeta.consumeTopic}}</el-descriptions-item>
             <el-descriptions-item label="操作">
               <el-button v-if="connector.type === 'sink'"
@@ -140,13 +139,13 @@
             <el-table-column label="Offset" align="center" prop="offset" sortable />
             <el-table-column label="Key" align="center" prop="key" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <i class="el-icon-search blue-icon" @click="showValueDialog(scope.row.key)"></i>
+                <i v-if="scope.row.key" class="el-icon-search blue-icon" @click="showValueDialog(scope.row.key)"></i>
                 <span>{{ scope.row.key }}</span>
               </template>
             </el-table-column>
             <el-table-column label="Value" align="center" prop="value" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <i class="el-icon-search blue-icon" @click="showValueDialog(scope.row.value)"></i>
+                <i v-if="scope.row.value" class="el-icon-search blue-icon" @click="showValueDialog(scope.row.value)"></i>
                 <span>{{ scope.row.value }}</span>
               </template>
             </el-table-column>
@@ -300,6 +299,7 @@ import {
 } from "@/api/dbz/config";
 import { getVariableByName } from "@/api/dbz/variable";
 import { updateConnectors } from "@/api/dbz/connectors";
+import { getPluginByUnique } from "@/api/dbz/plugin"
 import hljs from "highlight.js/lib/highlight";
 import "highlight.js/styles/github-gist.css";
 
@@ -325,6 +325,8 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
               dataTopicRegex: null,
               schemaChangeTopic: null,
               consumeTopic: null,
+              serverName: null,
+              connectKey: null,
             },
               taskList: [],
               taskStatistics: {
@@ -475,25 +477,45 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
                 //   console.log(this.configMap[key])
                 // }
                 if (this.configType === 'source') {
-                  this.kafkaMeta.schemaHistoryTopic = this.form.properties['database.history.kafka.topic'];
-                  this.kafkaMeta.schemaChangeTopic = this.form.properties['database.server.name'];
-                  if (this.form.properties['transforms.Reroute.topic.replacement']) {
-                    this.kafkaMeta.dataTopicRegex = this.form.properties['transforms.Reroute.topic.replacement'];
-                  } else {
-                    if (this.form.properties['table.include.list']) {
-                      const tableArray = this.form.properties['table.include.list'].split(',');
-                      const subExpressions = tableArray.map(table => {
-                        const [dbName, tableName] = table.split('.');
-                        return `${dbName}\\.${tableName}`;
-                      });
-                      this.kafkaMeta.dataTopicRegex = this.form.properties['database.server.name'] + `\\.((` + subExpressions.join(')|(') + `))`
-                    } else if (this.form.properties['database.include.list']) {
-                      const tableArray = this.form.properties['database.include.list'].split(',');
-                      this.kafkaMeta.dataTopicRegex = this.form.properties['database.server.name'] + `\\.(` + tableArray.join('|') + `)\\.\\w+`
-                    }
+                  if (this.clusterId && this.form.properties['connector.class'] && this.configType) {
+                    getPluginByUnique({
+                      clusterId: this.clusterId,
+                      className: this.form.properties['connector.class'],
+                      type: this.configType}).then(res => {
+                        if (res.data) {
+                          const version = res.data.version;
+                          console.log(version)
+                          if (this.compareVersions(version, '2.3') > 0) {
+                            this.kafkaMeta.schemaHistoryTopic = this.form.properties['schema.history.internal.kafka.topic'];
+                            this.kafkaMeta.serverName = this.form.properties['topic.prefix'];
+                            this.kafkaMeta.connectKey = '["' + this.form.properties['name'] + '",{"server":"' + this.kafkaMeta.serverName + '","database":"' + this.form.properties['database.names'] + '"}]';
+                          } else {
+                            this.kafkaMeta.schemaHistoryTopic = this.form.properties['database.history.kafka.topic'];
+                            this.kafkaMeta.serverName = this.form.properties['database.server.name'];
+                            this.kafkaMeta.connectKey = '["' + this.form.properties['name'] + '",{"server":"' + this.kafkaMeta.serverName + '"}]';
+                          }
+                          this.kafkaMeta.schemaChangeTopic = this.kafkaMeta.serverName;
+                          if (this.form.properties['transforms.Reroute.topic.replacement']) {
+                            this.kafkaMeta.dataTopicRegex = this.form.properties['transforms.Reroute.topic.replacement'];
+                          } else {
+                            if (this.form.properties['table.include.list']) {
+                              const tableArray = this.form.properties['table.include.list'].split(',');
+                              const subExpressions = tableArray.map(table => {
+                                const [dbName, tableName] = table.split('.');
+                                return `${dbName}\\.${tableName}`;
+                              });
+                              this.kafkaMeta.dataTopicRegex = this.kafkaMeta.serverName + `\\.((` + subExpressions.join(')|(') + `))`
+                            } else if (this.form.properties['database.include.list']) {
+                              const tableArray = this.form.properties['database.include.list'].split(',');
+                              this.kafkaMeta.dataTopicRegex = this.kafkaMeta.serverName + `\\.(` + tableArray.join('|') + `)\\.\\w+`
+                            }
+                          }
+                        }
+
+                      this.lastConnectOffset();
+                    });
                   }
 
-                  this.lastConnectOffset();
                   this.readLastTopicRecords();
                 } else if (this.configType === 'sink') {
                   this.kafkaMeta.consumeTopic = this.form.properties['topics']
@@ -504,11 +526,9 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
 
               if (this.connectorId) {
                 if (this.configType === 'source') {
-                  const key = '["' + this.form.properties['name'] + '",{"server":"' + this.form.properties['database.server.name'] + '"}]';
-                  this.sourceConnectKey = key;
                   updateConnectors({
                     id: this.connectorId,
-                    key: key,
+                    key: this.kafkaMeta.connectKey,
                     config: this.form.json,
                     topic: this.kafkaMeta.dataTopicRegex
                   });
@@ -530,12 +550,11 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
                 if (response.data) {
                   const isAvailable = response.data.variableValue === 'yes';
                   if (isAvailable) {
-                    if (this.form.properties['name'] && this.form.properties['database.server.name']) {
+                    if (this.kafkaMeta.connectKey) {
                       const clusterId = this.clusterId;
-                      const key = '["' + this.form.properties['name'] + '",{"server":"' + this.form.properties['database.server.name'] + '"}]';
+                      const key = this.kafkaMeta.connectKey;
                       getLastConnectOffset({ id: clusterId, key: key })
                         .then((response) => {
-                          console.log(response)
                           if (response.msg) {
                             this.kafkaMeta.connectOffset = response.msg;
                           } else {
@@ -546,7 +565,7 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
                           this.$modal.msgError("获取连接偏移量时发生错误，请稍后重试");
                         });
                     } else {
-                      this.$modal.msgError("表单属性 'name' 和 'database.server.name' 不能为空");
+                      this.$modal.msgError("未获取到connect-offsets的Key");
                     }
                   } else {
                     this.$modal.msgError("缓存数据不可用，请重建");
@@ -819,6 +838,23 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
           this.$modal.msgError("获取 key 失败");
         }
       },
+      compareVersions(version1, version2) {
+        const parts1 = version1.split('.').map(Number);
+        const parts2 = version2.split('.').map(Number);
+
+        for (let i = 0; i < Math.max(parts1.length, parts2.length); i++) {
+          const part1 = parts1[i] || 0;
+          const part2 = parts2[i] || 0;
+
+          if (part1 < part2) {
+            return -1;
+          } else if (part1 > part2) {
+            return 1;
+          }
+        }
+
+        return 0;
+      }
     }
   }
 </script>
@@ -835,5 +871,9 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
 
 .blue-icon:hover {
   color: darkblue; /* 鼠标悬停时改变图标颜色 */
+}
+
+.el-tooltip__popper {
+  max-width: 800px;
 }
 </style>

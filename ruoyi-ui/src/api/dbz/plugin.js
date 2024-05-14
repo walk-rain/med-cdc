@@ -50,3 +50,12 @@ export function pullFromCluster(query) {
     params: query
   })
 }
+
+export function getPluginByUnique(query) {
+  return request({
+    url: '/dbz/plugin/get_by_unique',
+    method: 'get',
+    params: query
+  })
+}
+
