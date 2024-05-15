@@ -1,7 +1,11 @@
 package com.ruoyi.project.dbz.mapper;
 
 import java.util.List;
+
+import com.ruoyi.project.dbz.api.KafkaTopicRecord;
+import com.ruoyi.project.dbz.domain.DbzTopic;
 import com.ruoyi.project.dbz.domain.DbzTopicPartitions;
+import com.ruoyi.project.dbz.domain.TopicQuery;
 
 /**
  * 主题分区信息Mapper接口
@@ -60,5 +64,7 @@ public interface DbzTopicPartitionsMapper
   public int deleteDbzTopicPartitionsByIds(Long[] ids);
 
   public void truncateDbzTopicPartitions();
+
+  public List<DbzTopic> selectDbzTopicList(DbzTopic dbzTopic);
 }
 

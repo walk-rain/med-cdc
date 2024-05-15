@@ -1,7 +1,13 @@
 package com.ruoyi.project.dbz.service;
 
 import java.util.List;
+import java.util.Map;
+
+import com.ruoyi.project.dbz.api.KafkaTopicRecord;
+import com.ruoyi.project.dbz.domain.DbzTopic;
 import com.ruoyi.project.dbz.domain.DbzTopicPartitions;
+import com.ruoyi.project.dbz.domain.TopicCreate;
+import com.ruoyi.project.dbz.domain.TopicQuery;
 
 /**
  * 主题分区信息Service接口
@@ -66,4 +72,16 @@ public interface IDbzTopicPartitionsService
   public void getTopicPartitions(Long clusterId, String topic);
 
   public void truncateDbzTopicPartitions();
+
+  public List<DbzTopic> selectDbzTopicList(DbzTopic dbzTopic);
+
+  public List<KafkaTopicRecord> getTopicRecords(TopicQuery query);
+
+  public List<String> getTopics(Long clusterId);
+
+  public Map<String,String> getTopicConfigs(Long clusterId, String topicName);
+
+  public boolean updateTopicConfigs(Long clusterId, String topicName, Map<String, String> configMap);
+
+  public boolean createTopic(TopicCreate topicCreate);
 }

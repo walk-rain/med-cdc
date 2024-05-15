@@ -76,10 +76,30 @@
             <el-descriptions-item label="类型">
               <el-tag size="small">{{connector.type}}</el-tag>
             </el-descriptions-item>
-            <el-descriptions-item label="模式历史主题" v-if="connector.type === 'source'">{{kafkaMeta.schemaHistoryTopic}}</el-descriptions-item>
-            <el-descriptions-item label="模式变更主题" v-if="connector.type === 'source'">{{kafkaMeta.schemaChangeTopic}}</el-descriptions-item>
-            <el-descriptions-item label="数据主题" v-if="connector.type === 'source'">{{kafkaMeta.dataTopicRegex}}</el-descriptions-item>
-            <el-descriptions-item label="消费主题" v-if="connector.type === 'sink'">{{kafkaMeta.consumeTopic}}</el-descriptions-item>
+            <el-descriptions-item label="模式历史主题" v-if="connector.type === 'source'">
+              <template>
+                <i v-if="kafkaMeta.schemaHistoryTopic" class="el-icon-search blue-icon" @click="checkTopicRecords(clusterId, kafkaMeta.schemaHistoryTopic)"></i>
+                <span>{{kafkaMeta.schemaHistoryTopic}}</span>
+              </template>
+            </el-descriptions-item>
+            <el-descriptions-item label="模式变更主题" v-if="connector.type === 'source'">
+              <template>
+                <i v-if="kafkaMeta.schemaChangeTopic" class="el-icon-search blue-icon" @click="checkTopicRecords(clusterId, kafkaMeta.schemaChangeTopic)"></i>
+                <span>{{kafkaMeta.schemaChangeTopic}}</span>
+              </template>
+            </el-descriptions-item>
+            <el-descriptions-item label="数据主题" v-if="connector.type === 'source'">
+              <template>
+                <i v-if="kafkaMeta.dataTopicRegex" class="el-icon-search blue-icon" @click="checkTopicRecords(clusterId, kafkaMeta.dataTopicRegex)"></i>
+                <span>{{kafkaMeta.dataTopicRegex}}</span>
+              </template>
+            </el-descriptions-item>
+            <el-descriptions-item label="消费主题" v-if="connector.type === 'sink'">
+              <template>
+                <i v-if="kafkaMeta.consumeTopic" class="el-icon-search blue-icon" @click="checkTopicRecords(clusterId, kafkaMeta.consumeTopic)"></i>
+                <span>{{kafkaMeta.consumeTopic}}</span>
+              </template>
+            </el-descriptions-item>
             <el-descriptions-item label="操作">
               <el-button v-if="connector.type === 'sink'"
                 size="mini"
@@ -139,13 +159,15 @@
             <el-table-column label="Offset" align="center" prop="offset" sortable />
             <el-table-column label="Key" align="center" prop="key" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <i v-if="scope.row.key" class="el-icon-search blue-icon" @click="showValueDialog(scope.row.key)"></i>
+                <el-button v-if="scope.row.key" size="mini" type="text"
+                           icon="el-icon-search" @click="showValueDialog(scope.row.key)" />
                 <span>{{ scope.row.key }}</span>
               </template>
             </el-table-column>
             <el-table-column label="Value" align="center" prop="value" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <i v-if="scope.row.value" class="el-icon-search blue-icon" @click="showValueDialog(scope.row.value)"></i>
+                <el-button v-if="scope.row.value" size="mini" type="text"
+                           icon="el-icon-search" @click="showValueDialog(scope.row.value)" />
                 <span>{{ scope.row.value }}</span>
               </template>
             </el-table-column>
@@ -854,7 +876,21 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
         }
 
         return 0;
-      }
+      },
+      checkTopicRecords(clusterId, topicName) {
+        if (clusterId && topicName) {
+          const input = clusterId + '@' + topicName
+          this.$router.push({
+            path: "/dbz/cache-check/connect",
+            name: 'TopicRecords',
+            params: {
+              input: input,
+              clusterId: clusterId,
+              topicName: topicName
+            }
+          });
+        }
+      },
     }
   }
 </script>

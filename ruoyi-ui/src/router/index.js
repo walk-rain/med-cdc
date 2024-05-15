@@ -278,6 +278,20 @@ export const dynamicRoutes = [
       }
     ]
   },
+  {
+    path: '/dbz/topic-check',
+    component: Layout,
+    hidden: true,
+    permissions: ['dbz:partitions:edit'],
+    children: [
+      {
+        path: 'records/:input',
+        component: () => import('@/views/dbz/topic/records.vue'),
+        name: 'TopicRecords',
+        meta: { title: '主题数据', activeMenu: '/dbz/topic' },
+      },
+    ]
+  },
 ]
 
 // 防止连续点击多次路由报错

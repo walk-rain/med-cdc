@@ -57,4 +57,51 @@ export function truncate() {
   })
 }
 
+export function listTopic(query) {
+  return request({
+    url: '/dbz/partitions/list_topic',
+    method: 'get',
+    params: query
+  })
+}
 
+export function getTopicRecords(query) {
+  return request({
+    url: '/dbz/partitions/get_topic_records',
+    method: 'get',
+    params: query
+  })
+}
+
+export function getTopics(query) {
+  return request({
+    url: '/dbz/partitions/get_topics',
+    method: 'get',
+    params: query
+  })
+}
+
+export function getTopicConfigs(query) {
+  return request({
+    url: '/dbz/partitions/get_topic_configs',
+    method: 'get',
+    params: query
+  })
+}
+
+export function updateTopicConfigs(param, data) {
+  return request({
+    url: '/dbz/partitions/update_topic_configs',
+    method: 'post',
+    params: param,
+    data: data
+  })
+}
+
+export function createTopic(data) {
+  return request({
+    url: '/dbz/partitions/create_topic',
+    method: 'post',
+    data: data
+  })
+}

@@ -11,6 +11,7 @@ import org.apache.kafka.common.KafkaFuture;
 import org.apache.kafka.common.PartitionInfo;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.TopicPartitionInfo;
+import org.apache.kafka.common.config.ConfigResource;
 
 import java.nio.ByteBuffer;
 import java.time.Duration;
@@ -836,8 +837,145 @@ public class KafkaAPI {
     }
   }
 
+  public List<KafkaTopicRecord> getTopicRecords(String topicName, Integer partition, Long start, Long end, String retrieveType) {
+    try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(properties)) {
+      List<PartitionInfo> partitionInfos = consumer.partitionsFor(topicName);
+      ExecutorService executorService = Executors.newFixedThreadPool(partitionInfos.size());
+      List<KafkaTopicRecord> topicRecords = new ArrayList<>();
+
+      int maxRecordsPerPartition = Math.max(20 / partitionInfos.size(), 1);
+
+      for (PartitionInfo partitionInfo : partitionInfos) {
+        if (partition == null || partition == partitionInfo.partition()) {
+          executorService.submit(() -> {
+            try (KafkaConsumer<String, String> threadConsumer = new KafkaConsumer<>(properties)) {
+              TopicPartition topicPartition = new TopicPartition(topicName, partitionInfo.partition());
+              threadConsumer.assign(Collections.singletonList(topicPartition));
+
+              long minOffset = threadConsumer.beginningOffsets(Collections.singleton(topicPartition)).get(topicPartition);
+              long maxOffset = threadConsumer.endOffsets(Collections.singleton(topicPartition)).get(topicPartition);
+
+              long startOffset = start != null ? start : minOffset;;
+              long endOffset = end != null ? Math.min(end, maxOffset) : maxOffset;
+
+              long fromOffset = Math.max(startOffset, minOffset);;
+              if ("newest".equalsIgnoreCase(retrieveType)) {
+                fromOffset = Math.max(endOffset - maxRecordsPerPartition, fromOffset);
+              }
+
+              threadConsumer.seek(topicPartition, fromOffset);
+              ConsumerRecords<String, String> records = threadConsumer.poll(Duration.ofMillis(1000));
+
+              int count = 0;
+              for (ConsumerRecord<String, String> record : records) {
+                if ((count > maxRecordsPerPartition) || (record.offset() > endOffset)) {
+                  break;
+                }
+                KafkaTopicRecord topicRecord = new KafkaTopicRecord();
+                topicRecord.setTopic(topicName);
+                topicRecord.setKey(record.key());
+                topicRecord.setValue(record.value());
+                topicRecord.setPartition(record.partition());
+                topicRecord.setOffset(record.offset());
+                topicRecord.setTimestamp(record.timestamp());
+                topicRecords.add(topicRecord);
+                count++;
+              }
+            }
+          });
+        }
+      }
+
+      executorService.shutdown();
+      executorService.awaitTermination(Long.MAX_VALUE, TimeUnit.MILLISECONDS);
+      return topicRecords;
+    } catch (Exception e) {
+      e.printStackTrace();
+      return Collections.emptyList();
+    }
+  }
+
+  public Map<String, String> getTopicConfigurations(String topicName) {
+    Properties adminProps = new Properties();
+    adminProps.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+    try (AdminClient adminClient = AdminClient.create(adminProps)) {
+      ConfigResource topicConfigResource = new ConfigResource(ConfigResource.Type.TOPIC, topicName);
+      DescribeConfigsResult describeConfigsResult = adminClient.describeConfigs(Collections.singletonList(topicConfigResource));
+      Config config = describeConfigsResult.all().get().get(topicConfigResource);
+
+      Map<String, String> topicConfigurations = new HashMap<>();
+      for (ConfigEntry configEntry : config.entries()) {
+        topicConfigurations.put(configEntry.name(), configEntry.value());
+      }
+      return topicConfigurations;
+    } catch (InterruptedException | ExecutionException e) {
+      e.printStackTrace();
+      return Collections.emptyMap();
+    }
+  }
+
+  public boolean updateTopicConfigurations(String topicName, Map<String, String> configMap) {
+    // 设置 Kafka 集群的地址
+    Properties adminProps = new Properties();
+    adminProps.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+
+    // 创建 AdminClient
+    try (AdminClient adminClient = AdminClient.create(adminProps)) {
+      // 创建要增量更新的配置项列表
+      List<AlterConfigOp> configOps = new ArrayList<>();
+      for (Map.Entry<String, String> entry : configMap.entrySet()) {
+        configOps.add(new AlterConfigOp(new ConfigEntry(entry.getKey(), entry.getValue()), AlterConfigOp.OpType.SET));
+      }
+
+      // 创建 ConfigResource 对象，指定主题和配置类型
+      ConfigResource configResource = new ConfigResource(ConfigResource.Type.TOPIC, topicName);
+
+      // 创建 Map，用于存储主题及其配置
+      Map<ConfigResource, Collection<AlterConfigOp>> configs = new HashMap<>();
+      configs.put(configResource, configOps);
+
+      // 使用 AdminClient 来增量更新主题配置
+      adminClient.incrementalAlterConfigs(configs).all().get();
+      System.out.println("Topic configuration updated successfully.");
+      return true;
+    } catch (InterruptedException | ExecutionException e) {
+      e.printStackTrace();
+      return false;
+    }
+  }
+
+  public boolean createTopic(String topicName, int partitions, short replicationFactor) {
+    // 设置 Kafka 集群的地址
+    Properties props = new Properties();
+    props.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+
+    // 创建 AdminClient
+    try (AdminClient adminClient = AdminClient.create(props)) {
+
+      // 创建 NewTopic 对象
+      NewTopic newTopic = new NewTopic(topicName, partitions, replicationFactor);
+
+      // 使用 AdminClient 来创建主题
+      adminClient.createTopics(Collections.singletonList(newTopic)).all().get();
+      System.out.println("Topic " + topicName + " created successfully.");
+      return true;
+    } catch (InterruptedException | ExecutionException e) {
+      e.printStackTrace();
+      return false;
+    }
+  }
+
   public static void main(String[] args) {
-//    KafkaAPI api = new KafkaAPI("192.168.230.128:9092");
+    KafkaAPI api = new KafkaAPI("192.168.230.128:9092");
+    Map<String, String> map = new HashMap<>();
+    map.put("delete.retention.ms", "86400020");
+    System.out.println(api.updateTopicConfigurations("test2.data",map));
+//    Map<String, String> topicConfigurations = api.getTopicConfigurations("test2.data");
+//    System.out.println(topicConfigurations);
+//    List<KafkaTopicRecord> newest = api.getTopicRecords("test2.data", null, null, 9l, "newest");
+//    for (KafkaTopicRecord record : newest) {
+//      System.out.println(record);
+//    }
 //    api.resetConsumerGroupOffset("connect-sink_mysql_test2", "test2.data");
 //    KafkaTopicRecord record = api.getLastConnectOffsetByKey("[\"source_mysql_test1\",{\"server\":\"fullfillment\"}]");
 //    System.out.println(record);

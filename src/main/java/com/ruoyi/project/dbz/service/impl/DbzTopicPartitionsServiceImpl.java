@@ -1,18 +1,19 @@
 package com.ruoyi.project.dbz.service.impl;
 
 import java.util.List;
+import java.util.Map;
+
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.project.dbz.api.KafkaAPI;
 import com.ruoyi.project.dbz.api.KafkaTopicPartition;
+import com.ruoyi.project.dbz.api.KafkaTopicRecord;
 import com.ruoyi.project.dbz.api.RecordProcess;
-import com.ruoyi.project.dbz.domain.DbzCluster;
-import com.ruoyi.project.dbz.domain.DbzVariable;
+import com.ruoyi.project.dbz.domain.*;
 import com.ruoyi.project.dbz.service.IDbzClusterService;
 import com.ruoyi.project.dbz.service.IDbzVariableService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.project.dbz.mapper.DbzTopicPartitionsMapper;
-import com.ruoyi.project.dbz.domain.DbzTopicPartitions;
 import com.ruoyi.project.dbz.service.IDbzTopicPartitionsService;
 
 /**
@@ -171,6 +172,59 @@ public class DbzTopicPartitionsServiceImpl implements IDbzTopicPartitionsService
     DbzVariable dbzVariable = new DbzVariable();
     dbzVariable.setVariableName("topic_partitions_cache");
     dbzVariableService.updateVariableValue(dbzVariable, "no");
+  }
+
+  @Override
+  public List<DbzTopic> selectDbzTopicList(DbzTopic dbzTopic) {
+    return dbzTopicPartitionsMapper.selectDbzTopicList(dbzTopic);
+  }
+
+  @Override
+  public List<KafkaTopicRecord> getTopicRecords(TopicQuery query) {
+    if (query.getClusterId() != null) {
+      DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(query.getClusterId());
+      if (dbzCluster != null) {
+        KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
+        return api.getTopicRecords(query.getTopicName(), query.getPartition(), query.getStart(), query.getEnd(), query.getRetrieveType());
+      }
+    }
+    return null;
+  }
+
+  @Override
+  public List<String> getTopics(Long clusterId) {
+      DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(clusterId);
+      if (dbzCluster != null) {
+        return new KafkaAPI(dbzCluster.getBootstrapServers()).retrieveTopics();
+      }
+      return null;
+  }
+
+  @Override
+  public Map<String, String> getTopicConfigs(Long clusterId, String topicName) {
+    DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(clusterId);
+    if (dbzCluster != null) {
+      return new KafkaAPI(dbzCluster.getBootstrapServers()).getTopicConfigurations(topicName);
+    }
+    return null;
+  }
+
+  @Override
+  public boolean updateTopicConfigs(Long clusterId, String topicName, Map<String, String> configMap) {
+    DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(clusterId);
+    if (dbzCluster != null) {
+      return new KafkaAPI(dbzCluster.getBootstrapServers()).updateTopicConfigurations(topicName, configMap);
+    }
+    return false;
+  }
+
+  @Override
+  public boolean createTopic(TopicCreate topicCreate) {
+    DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(topicCreate.getClusterId());
+    if (dbzCluster != null) {
+      return new KafkaAPI(dbzCluster.getBootstrapServers()).createTopic(topicCreate.getTopicName(), topicCreate.getPartitions(), topicCreate.getReplicationFactor());
+    }
+    return false;
   }
 }
 

@@ -10,9 +10,9 @@ public class KafkaTopicRecord {
   private String topic;
   private String key;
   private String value;
-  private int partition;
-  private long offset;
-  private long timestamp;
+  private Integer partition;
+  private Long offset;
+  private Long timestamp;
 
   public String getTopic() {
     return topic;
@@ -38,27 +38,27 @@ public class KafkaTopicRecord {
     this.value = value;
   }
 
-  public int getPartition() {
+  public Integer getPartition() {
     return partition;
   }
 
-  public void setPartition(int partition) {
+  public void setPartition(Integer partition) {
     this.partition = partition;
   }
 
-  public long getOffset() {
+  public Long getOffset() {
     return offset;
   }
 
-  public void setOffset(long offset) {
+  public void setOffset(Long offset) {
     this.offset = offset;
   }
 
-  public long getTimestamp() {
+  public Long getTimestamp() {
     return timestamp;
   }
 
-  public void setTimestamp(long timestamp) {
+  public void setTimestamp(Long timestamp) {
     this.timestamp = timestamp;
   }
 

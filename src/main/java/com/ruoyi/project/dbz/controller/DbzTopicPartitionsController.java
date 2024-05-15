@@ -1,17 +1,17 @@
 package com.ruoyi.project.dbz.controller;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.project.dbz.api.KafkaTopicRecord;
+import com.ruoyi.project.dbz.domain.DbzTopic;
+import com.ruoyi.project.dbz.domain.TopicCreate;
+import com.ruoyi.project.dbz.domain.TopicQuery;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.ruoyi.framework.aspectj.lang.annotation.Log;
 import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.ruoyi.project.dbz.domain.DbzTopicPartitions;
@@ -115,6 +115,57 @@ public class DbzTopicPartitionsController extends BaseController
   public void truncate()
   {
     dbzTopicPartitionsService.truncateDbzTopicPartitions();
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:list')")
+  @GetMapping("/list_topic")
+  public TableDataInfo listTopic(DbzTopic dbzTopic)
+  {
+    startPage();
+    List<DbzTopic> list = dbzTopicPartitionsService.selectDbzTopicList(dbzTopic);
+    return getDataTable(list);
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:list')")
+  @GetMapping("/get_topic_records")
+  public TableDataInfo getTopicRecords(TopicQuery query)
+  {
+    List<KafkaTopicRecord> list = dbzTopicPartitionsService.getTopicRecords(query);
+    return getDataTable(list);
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:list')")
+  @GetMapping("/get_topics")
+  public AjaxResult getTopics(@RequestParam("clusterId") Long clusterId)
+  {
+    List<String> list = dbzTopicPartitionsService.getTopics(clusterId);
+    Collections.sort(list);
+    return success(list);
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:list')")
+  @GetMapping("/get_topic_configs")
+  public AjaxResult getTopicConfigs(@RequestParam("clusterId") Long clusterId,
+                                    @RequestParam("topicName") String topicName)
+  {
+    Map<String, String> map = dbzTopicPartitionsService.getTopicConfigs(clusterId, topicName);
+    return success(map);
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:edit')")
+  @PostMapping("/update_topic_configs")
+  public AjaxResult updateTopicConfigs(@RequestParam("clusterId") Long clusterId,
+                                    @RequestParam("topicName") String topicName,
+                                    @RequestBody Map<String, String> configMap)
+  {
+    return success(dbzTopicPartitionsService.updateTopicConfigs(clusterId, topicName, configMap));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:add')")
+  @PostMapping("/create_topic")
+  public AjaxResult createTopic(@RequestBody TopicCreate topicCreate)
+  {
+    return success(dbzTopicPartitionsService.createTopic(topicCreate));
   }
 
 }

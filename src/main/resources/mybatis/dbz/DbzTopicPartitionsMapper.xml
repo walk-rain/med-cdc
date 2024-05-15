@@ -18,8 +18,20 @@
         <result property="updateTime"    column="update_time"    />
     </resultMap>
 
+    <resultMap type="DbzTopic" id="DbzTopicResult">
+        <result property="clusterId"    column="cluster_id"    />
+        <result property="topicName"    column="topic_name"    />
+        <result property="partitionNum"    column="partition_num"    />
+        <result property="topicSize"    column="topic_size"    />
+        <result property="lastTimestamp"    column="last_timestamp"    />
+    </resultMap>
+
     <sql id="selectDbzTopicPartitionsVo">
         select id, cluster_id, topic_name, `partition`, `start`, `end`, last_timestamp, create_by, create_time, update_by, update_time from dbz_topic_partitions
+    </sql>
+
+    <sql id="selectDbzTopicVo">
+        select * from (select cluster_id, topic_name, count(`partition`) as partition_num, sum(end-start) as topic_size, max(last_timestamp) as last_timestamp from dbz_topic_partitions GROUP BY cluster_id, topic_name) r
     </sql>
 
     <select id="selectDbzTopicPartitionsList" parameterType="DbzTopicPartitions" resultMap="DbzTopicPartitionsResult">
@@ -31,6 +43,14 @@
             <if test="start != null "> and `start` = #{start}</if>
             <if test="end != null "> and `end` = #{end}</if>
             <if test="lastTimestamp != null "> and last_timestamp = #{lastTimestamp}</if>
+        </where>
+    </select>
+
+    <select id="selectDbzTopicList" parameterType="DbzTopic" resultMap="DbzTopicResult">
+        <include refid="selectDbzTopicVo"/>
+        <where>
+            <if test="clusterId != null"> and `cluster_id` = #{clusterId}</if>
+            <if test="topicName != null and topicName != ''"> and topic_name like concat('%', #{topicName}, '%')</if>
         </where>
     </select>
 
