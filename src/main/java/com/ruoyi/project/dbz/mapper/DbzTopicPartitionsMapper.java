@@ -66,5 +66,7 @@ public interface DbzTopicPartitionsMapper
   public void truncateDbzTopicPartitions();
 
   public List<DbzTopic> selectDbzTopicList(DbzTopic dbzTopic);
+
+  public int deleteDbzTopic(DbzTopic dbzTopic);
 }
 

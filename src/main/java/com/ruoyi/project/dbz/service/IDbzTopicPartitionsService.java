@@ -84,4 +84,8 @@ public interface IDbzTopicPartitionsService
   public boolean updateTopicConfigs(Long clusterId, String topicName, Map<String, String> configMap);
 
   public boolean createTopic(TopicCreate topicCreate);
+
+  public boolean deleteTopic(Long clusterId, String topicName);
+
+  public int deleteCacheTopic(DbzTopic dbzTopic);
 }

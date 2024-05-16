@@ -26,6 +26,24 @@ public class KafkaAPI {
   private static final String CONNECT_OFFSETS_TOPIC = "connect-offsets";
   private static final String CONSUMER_OFFSETS_TOPIC = "__consumer_offsets";
   private static final Integer MAX_POLL = 100;
+  private String message;
+  private String code;
+
+  public String getMessage() {
+    return message;
+  }
+
+  public void setMessage(String message) {
+    this.message = message;
+  }
+
+  public String getCode() {
+    return code;
+  }
+
+  public void setCode(String code) {
+    this.code = code;
+  }
 
   public KafkaAPI(String bootstrapServers) {
     this.bootstrapServers = bootstrapServers;
@@ -959,6 +977,39 @@ public class KafkaAPI {
       adminClient.createTopics(Collections.singletonList(newTopic)).all().get();
       System.out.println("Topic " + topicName + " created successfully.");
       return true;
+    } catch (InterruptedException | ExecutionException e) {
+      e.printStackTrace();
+      return false;
+    }
+  }
+
+  public boolean deleteTopic(String topicName) {
+    // 设置 Kafka 集群的地址
+    Properties props = new Properties();
+    props.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+
+    try (AdminClient adminClient = AdminClient.create(props)) {
+
+      if (!adminClient.listTopics().names().get().contains(topicName)) {
+        this.message = "主题不存在";
+        return true;
+      }
+      // 删除主题
+      DeleteTopicsResult deleteTopicsResult = adminClient.deleteTopics(Collections.singleton(topicName));
+
+      // 等待删除操作完成
+      KafkaFuture<Void> future = deleteTopicsResult.all();
+      future.get(); // 阻塞直到操作完成
+
+      // 检查是否删除成功
+      // 主题不存在了，删除成功，否则删除失败
+      if (!adminClient.listTopics().names().get().contains(topicName)) {
+        this.message = "删除成功";
+        return true;
+      } else {
+        this.message = "删除失败";
+        return false;
+      }
     } catch (InterruptedException | ExecutionException e) {
       e.printStackTrace();
       return false;

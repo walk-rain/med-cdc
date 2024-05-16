@@ -105,3 +105,28 @@ export function createTopic(data) {
     data: data
   })
 }
+
+export function deleteTopic(query) {
+  return request({
+    url: '/dbz/partitions/delete_topic',
+    method: 'delete',
+    params: query
+  })
+}
+
+export function deleteCacheTopic(query) {
+  return request({
+    url: '/dbz/partitions/delete_cache_topic',
+    method: 'delete',
+    params: query
+  })
+}
+
+export function getTopicPartitions(query) {
+  return request({
+    url: '/dbz/partitions/get_topic_partitions',
+    method: 'get',
+    params: query
+  })
+}
+

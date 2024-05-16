@@ -235,7 +235,7 @@ VALUES ('集群配置导出', @parentId, 5, '#', '', NULL, 1, 0, 'F', '0', '0', 
 -- 缓存相关
 -- 菜单 SQL
 insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('缓存列表', @parentId0, '1', 'variable', 'dbz/cache/index', 1, 0, 'C', '0', '0', 'dbz:variable:list', 'redis', 'admin', sysdate(), '', null, '变量信息菜单');
+values('缓存列表', @parentId0, '3', 'variable', 'dbz/cache/index', 1, 0, 'C', '0', '0', 'dbz:variable:list', 'redis', 'admin', sysdate(), '', null, '变量信息菜单');
 
 -- 按钮父菜单ID
 SELECT @parentId := LAST_INSERT_ID();
@@ -255,3 +255,6 @@ values('缓存列表删除', @parentId, '4',  '#', '', 1, 0, 'F', '0', '0', 'dbz
 
 insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
 values('缓存列表导出', @parentId, '5',  '#', '', 1, 0, 'F', '0', '0', 'dbz:variable:export',       '#', 'admin', sysdate(), '', null, '');
+
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('主题列表', @parentId0, '4', 'topic', 'dbz/topic/index', 1, 0, 'C', '0', '0', 'dbz:partitions:list', 'redis', 'admin', sysdate(), '', null, '主题列表菜单');

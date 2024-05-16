@@ -226,5 +226,19 @@ public class DbzTopicPartitionsServiceImpl implements IDbzTopicPartitionsService
     }
     return false;
   }
+
+  @Override
+  public boolean deleteTopic(Long clusterId, String topicName) {
+    DbzCluster dbzCluster = dbzClusterService.selectDbzClusterById(clusterId);
+    if (dbzCluster != null) {
+      return new KafkaAPI(dbzCluster.getBootstrapServers()).deleteTopic(topicName);
+    }
+    return false;
+  }
+
+  @Override
+  public int deleteCacheTopic(DbzTopic dbzTopic) {
+    return dbzTopicPartitionsMapper.deleteDbzTopic(dbzTopic);
+  }
 }
 

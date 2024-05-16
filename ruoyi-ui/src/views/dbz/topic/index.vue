@@ -51,16 +51,16 @@
           v-hasPermi="['dbz:partitions:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-close"
-          size="mini"
-          @click="handleTruncate"
-          v-hasPermi="['dbz:partitions:remove']"
-        >清空记录</el-button>
-      </el-col>
+<!--      <el-col :span="1.5">-->
+<!--        <el-button-->
+<!--          type="warning"-->
+<!--          plain-->
+<!--          icon="el-icon-close"-->
+<!--          size="mini"-->
+<!--          @click="handleTruncate"-->
+<!--          v-hasPermi="['dbz:partitions:remove']"-->
+<!--        >清空记录</el-button>-->
+<!--      </el-col>-->
       <el-col :span="1.5">
         <el-button
           type="success"
@@ -183,8 +183,8 @@
 </template>
 
 <script>
-import {listCluster} from "@/api/dbz/cluster";
-import { getTopicConfigs, listTopic, updateTopicConfigs, createTopic, listAll } from "@/api/dbz/topics"
+import { listCluster } from "@/api/dbz/cluster";
+import { getTopicConfigs, listTopic, updateTopicConfigs, createTopic, listAll, deleteTopic, deleteCacheTopic, getTopicPartitions } from "@/api/dbz/topics"
 
 export default {
   name: "Plugin",
@@ -193,7 +193,7 @@ export default {
       // 遮罩层
       loading: true,
       // 选中数组
-      ids: [],
+      selectedTopics: [],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -279,15 +279,10 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        id: null,
-        name: null,
-        type: null,
-        className: null,
-        key: null,
-        createBy: null,
-        createTime: null,
-        updateBy: null,
-        updateTime: null
+        clusterId: null,
+        topicName: null,
+        partitions: null,
+        replicationFactor: null,
       };
       this.resetForm("form");
     },
@@ -303,7 +298,9 @@ export default {
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.id)
+      this.selectedTopics = selection.map(item => {
+        return { clusterId: item.clusterId, topicName: item.topicName }
+      });
       this.single = selection.length!==1
       this.multiple = !selection.length
     },
@@ -316,8 +313,6 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-      const id = row.id || this.ids
-
     },
     /** 提交按钮 */
     submitForm() {
@@ -326,6 +321,7 @@ export default {
           createTopic(this.form).then(response => {
             if (response.data) {
               this.$modal.msgSuccess("新增成功");
+              getTopicPartitions({ clusterId: this.form.clusterId, topic: this.form.topicName});
             } else {
               this.$modal.msgError("新增失败");
             }
@@ -337,11 +333,28 @@ export default {
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除同步插件编号为"' + ids + '"的数据项？').then(function() {
-      }).then(() => {
-        this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      const selectedTopics = this.selectedTopics;
+      // 使用 reduce 方法创建一个 Promise 链
+      selectedTopics.reduce((promise, topic) => {
+        return promise.then(() => {
+          const { clusterId, topicName } = topic;
+
+          return this.$modal.confirm('是否确认删除主题：' + topicName).then(() => {
+            // 调用删除主题的方法
+            return deleteTopic({ clusterId: clusterId, topicName: topicName }).then(response => {
+              if (response.data) {
+                this.$modal.msgSuccess(topicName + "删除成功");
+                return deleteCacheTopic({ clusterId: clusterId, topicName: topicName });
+              } else {
+                this.$modal.msgError(topicName + "删除失败");
+              }
+            });
+          }).catch(() => {});
+        });
+      }, Promise.resolve()).then(() => {
+        // 所有删除操作完成后刷新页面
+        this.getList();
+      });
     },
     /** 导出按钮操作 */
     handleExport() {

@@ -115,6 +115,11 @@
         </foreach>
     </delete>
 
+    <delete id="deleteDbzTopic" parameterType="DbzTopic">
+        delete from dbz_topic_partitions
+        where cluster_id = #{clusterId} and topic_name = #{topicName}
+    </delete>
+
     <update id="truncateDbzTopicPartitions" >
         TRUNCATE TABLE dbz_topic_partitions
     </update>

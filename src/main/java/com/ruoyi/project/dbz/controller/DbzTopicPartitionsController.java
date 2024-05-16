@@ -109,6 +109,15 @@ public class DbzTopicPartitionsController extends BaseController
     dbzTopicPartitionsService.getAllTopicPartitions(clusterId);
   }
 
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:edit')")
+  @Log(title = "获取全部的分区", businessType = BusinessType.UPDATE)
+  @GetMapping("/get_topic_partitions")
+  public void getTopicPartitions(@RequestParam Long clusterId,
+                                 @RequestParam String topic) {
+    dbzTopicPartitionsService.getTopicPartitions(clusterId, topic);
+  }
+
+
   @PreAuthorize("@ss.hasPermi('dbz:partitions:remove')")
   @Log(title = "主题分区信息", businessType = BusinessType.DELETE)
   @DeleteMapping("/truncate")
@@ -166,6 +175,25 @@ public class DbzTopicPartitionsController extends BaseController
   public AjaxResult createTopic(@RequestBody TopicCreate topicCreate)
   {
     return success(dbzTopicPartitionsService.createTopic(topicCreate));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:remove')")
+  @DeleteMapping("/delete_topic")
+  public AjaxResult deleteTopic(@RequestParam("clusterId") Long clusterId,
+                                @RequestParam("topicName") String topicName)
+  {
+    return success(dbzTopicPartitionsService.deleteTopic(clusterId, topicName));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:remove')")
+  @DeleteMapping("/delete_cache_topic")
+  public AjaxResult deleteCacheTopic(@RequestParam("clusterId") Long clusterId,
+                                @RequestParam("topicName") String topicName)
+  {
+    DbzTopic topic = new DbzTopic();
+    topic.setClusterId(clusterId);
+    topic.setTopicName(topicName);
+    return success(dbzTopicPartitionsService.deleteCacheTopic(topic));
   }
 
 }
