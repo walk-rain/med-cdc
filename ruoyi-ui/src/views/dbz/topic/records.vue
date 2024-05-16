@@ -118,7 +118,7 @@
       <el-table-column label="value" align="center" prop="value" :show-overflow-tooltip="true" >
         <template slot-scope="scope">
           <i v-if="scope.row.value" class="el-icon-search blue-icon" @click="showValueDialog(scope.row.value)"></i>
-          <span>{{ scope.row.value }}</span>
+          <span>{{ scope.row.value.length > 2000 ? scope.row.value.substr(0,2000) + '...' : scope.row.value }}</span>
         </template>
       </el-table-column>
       <el-table-column label="时间戳" align="center" prop="timestamp" sortable >

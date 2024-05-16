@@ -168,7 +168,7 @@
               <template slot-scope="scope">
                 <el-button v-if="scope.row.value" size="mini" type="text"
                            icon="el-icon-search" @click="showValueDialog(scope.row.value)" />
-                <span>{{ scope.row.value }}</span>
+                <span>{{ scope.row.value.length > 2000 ? scope.row.value.substr(0,2000) + '...' : scope.row.value }}</span>
               </template>
             </el-table-column>
             <el-table-column label="Timestamp" align="center" prop="timestamp" sortable >
@@ -535,10 +535,9 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
                         }
 
                       this.lastConnectOffset();
+                      this.readLastTopicRecords();
                     });
                   }
-
-                  this.readLastTopicRecords();
                 } else if (this.configType === 'sink') {
                   this.kafkaMeta.consumeTopic = this.form.properties['topics']
                   this.readConsumerOffsets();
@@ -605,6 +604,7 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
           }
         },
       readLastTopicRecords() {
+        this.recordsLoading = true;
         if (this.kafkaMeta.dataTopicRegex) {
           const clusterId = this.clusterId
           getLastTopicRecords({id: clusterId, regex: this.kafkaMeta.dataTopicRegex}).then((response) => {
@@ -621,6 +621,8 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
             }
             this.recordsLoading = false;
           });
+        } else {
+          this.recordsLoading = false;
         }
       },
       readConsumerOffsets() {
