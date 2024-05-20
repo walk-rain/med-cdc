@@ -378,7 +378,6 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
             consumerOffsetDialogVisible: false,
             sinkOffsets: [],
             sinkOffsetsLoading: true,
-            sourceConnectKey: null,
           };
       },
     created() {
@@ -846,9 +845,9 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
       resetSourceOffset() {
         if (this.connector.state === 'RUNNING') {
           this.$modal.msgError("请先停止任务后再试");
-        } else if (this.sourceConnectKey) {
+        } else if (this.kafkaMeta.connectKey) {
           const clusterId = this.clusterId;
-          const key = this.sourceConnectKey;
+          const key = this.kafkaMeta.connectKey;
           this.$modal.confirm('是否清空偏移量').then(function (){
             return resetSourceOffset({ id: clusterId, key: key});
           }).then(response => {
