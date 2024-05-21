@@ -200,7 +200,7 @@ export const dynamicRoutes = [
     path: '/dbz/plugin-check',
     component: Layout,
     hidden: true,
-    permissions: ['dbz:plugin:edit'],
+    permissions: ['dbz:plugin:query'],
     children: [
       {
         path: 'property/:id',
@@ -256,7 +256,7 @@ export const dynamicRoutes = [
     path: '/dbz/cache-check',
     component: Layout,
     hidden: true,
-    permissions: ['dbz:cache:edit'],
+    permissions: ['dbz:variable:query'],
     children: [
       {
         path: 'connect/:input',

@@ -105,7 +105,7 @@
             type="text"
             icon="el-icon-search"
             @click="handleCheck(scope.row)"
-            v-hasPermi="['dbz:partitions:check']"
+            v-hasPermi="['dbz:partitions:query']"
           >查询</el-button>
         </template>
       </el-table-column>

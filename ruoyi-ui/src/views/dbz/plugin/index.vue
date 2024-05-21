@@ -136,7 +136,7 @@
             type="text"
             icon="el-icon-check"
             @click="handleCheck(scope.row)"
-            v-hasPermi="['dbz:plugin:check']"
+            v-hasPermi="['dbz:plugin:query']"
           >配置项</el-button>
         </template>
       </el-table-column>

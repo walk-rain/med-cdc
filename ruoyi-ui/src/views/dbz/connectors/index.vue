@@ -165,7 +165,7 @@
             type="text"
             icon="el-icon-circle-check"
             @click="handleCheck(scope.row)"
-            v-hasPermi="['dbz:connectors:check']"
+            v-hasPermi="['dbz:connectors:query']"
           >详细</el-button>
         </template>
       </el-table-column>

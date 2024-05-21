@@ -30,7 +30,7 @@ public class DbzPluginConfigController extends BaseController
     /**
      * 查询同步配置列表
      */
-    @PreAuthorize("@ss.hasPermi('dbz:pluginConfig:list')")
+    @PreAuthorize("@ss.hasPermi('dbz:plugin:list')")
     @GetMapping("/list")
     public TableDataInfo list(DbzPluginConfig DbzPluginConfig)
     {
@@ -42,7 +42,7 @@ public class DbzPluginConfigController extends BaseController
     /**
      * 导出同步配置列表
      */
-    @PreAuthorize("@ss.hasPermi('dbz:pluginConfig:export')")
+    @PreAuthorize("@ss.hasPermi('dbz:plugin:export')")
     @Log(title = "同步配置", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, DbzPluginConfig DbzPluginConfig)
@@ -55,7 +55,7 @@ public class DbzPluginConfigController extends BaseController
     /**
      * 获取同步配置详细信息
      */
-    @PreAuthorize("@ss.hasPermi('dbz:pluginConfig:query')")
+    @PreAuthorize("@ss.hasPermi('dbz:plugin:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -65,7 +65,7 @@ public class DbzPluginConfigController extends BaseController
     /**
      * 新增同步配置
      */
-    @PreAuthorize("@ss.hasPermi('dbz:pluginConfig:add')")
+    @PreAuthorize("@ss.hasPermi('dbz:plugin:add')")
     @Log(title = "同步配置", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody DbzPluginConfig DbzPluginConfig)
@@ -76,7 +76,7 @@ public class DbzPluginConfigController extends BaseController
     /**
      * 修改同步配置
      */
-    @PreAuthorize("@ss.hasPermi('dbz:pluginConfig:edit')")
+    @PreAuthorize("@ss.hasPermi('dbz:plugin:edit')")
     @Log(title = "同步配置", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody DbzPluginConfig DbzPluginConfig)
@@ -87,7 +87,7 @@ public class DbzPluginConfigController extends BaseController
     /**
      * 删除同步配置
      */
-    @PreAuthorize("@ss.hasPermi('dbz:pluginConfig:remove')")
+    @PreAuthorize("@ss.hasPermi('dbz:plugin:remove')")
     @Log(title = "同步配置", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)
@@ -98,7 +98,7 @@ public class DbzPluginConfigController extends BaseController
     /**
      * 根据pid查询同步配置列表
      */
-    @PreAuthorize("@ss.hasPermi('dbz:pluginConfig:list')")
+    @PreAuthorize("@ss.hasPermi('dbz:plugin:list')")
     @GetMapping("/getByPid/{pid}")
     public TableDataInfo getByPid(@PathVariable("pid") Long pid)
     {
@@ -107,7 +107,7 @@ public class DbzPluginConfigController extends BaseController
         return getDataTable(list);
     }
 
-    @PreAuthorize("@ss.hasPermi('dbz:pluginConfig:edit')")
+    @PreAuthorize("@ss.hasPermi('dbz:plugin:edit')")
     @Log(title = "同步配置", businessType = BusinessType.UPDATE)
     @GetMapping("/pullFromCluster")
     public AjaxResult pullFromCluster(@RequestParam(value = "pluginId", required =true) Long pluginId)
