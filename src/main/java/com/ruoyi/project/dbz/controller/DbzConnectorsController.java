@@ -124,4 +124,11 @@ public class DbzConnectorsController extends BaseController
   {
     return success(dbzConnectorsService.getStateCountByClusterId(id));
   }
+
+  @PreAuthorize("@ss.hasPermi('dbz:connectors:query')")
+  @GetMapping("/refreshDelay/{id}")
+  public AjaxResult refreshDelay(@PathVariable Long id)
+  {
+    return success(dbzConnectorsService.refreshDelay(id));
+  }
 }

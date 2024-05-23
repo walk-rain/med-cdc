@@ -1,12 +1,14 @@
 package com.ruoyi.project.dbz.service.impl;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.project.alert.mapper.ProcessMonitorConfigMapper;
 import com.ruoyi.project.dbz.domain.*;
 import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
+import com.ruoyi.project.dbz.service.IDbzConfigService;
 import com.ruoyi.project.dbz.service.KafkaConnectService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +35,9 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
 
   @Autowired
   private ProcessMonitorConfigMapper processMonitorConfigMapper;
+
+  @Autowired
+  private IDbzConfigService dbzConfigService;
 
   /**
    * 查询同步进程
@@ -142,6 +147,7 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
       dbzConnectors.setName(status.getConnector().getName());
       dbzConnectors.setState(status.getState());
       dbzConnectors.setType(status.getConnector().getType());
+      dbzConnectors.setTaskNum(status.getTasks().size());
 //      insertOrUpdateDbzConnectors(dbzConnectors);
       DbzConnectors dbc = selectDbzConnectorsByName(dbzConnectors.getName());
       if (dbc == null) {
@@ -199,5 +205,21 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   @Override
   public Long[] selectDbzConnectorIdsByName(ConnectorParam connectorParam) {
     return dbzConnectorsMapper.selectDbzConnectorIdsByName(connectorParam);
+  }
+
+  @Override
+  public boolean refreshDelay(Long clusterId) {
+    // 创建 CompletableFuture 对象来并行执行两个任务
+    CompletableFuture<Void> connectTask = CompletableFuture.runAsync(() -> {
+      dbzConfigService.updateConnectOffset(clusterId);
+    });
+
+    CompletableFuture<Void> consumerTask = CompletableFuture.runAsync(() -> {
+      dbzConfigService.updateConsumerOffsets(clusterId);
+    });
+
+    // 等待两个任务完成
+    CompletableFuture.allOf(connectTask, consumerTask).join();
+    return true;
   }
 }

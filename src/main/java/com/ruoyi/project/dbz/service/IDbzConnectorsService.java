@@ -77,5 +77,7 @@ public interface IDbzConnectorsService
   public DbzConnectorsCount getStateCountByClusterId(Long clusterId);
 
   public Long[] selectDbzConnectorIdsByName(ConnectorParam connectorParam);
+
+  public boolean refreshDelay(Long clusterId);
 }
 

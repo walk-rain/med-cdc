@@ -48,6 +48,16 @@ public class DbzConnectors extends BaseEntity
 
   private Long timestamp;
 
+  private Integer taskNum;
+
+  public Integer getTaskNum() {
+    return taskNum;
+  }
+
+  public void setTaskNum(Integer taskNum) {
+    this.taskNum = taskNum;
+  }
+
   public void setId(Long id)
   {
     this.id = id;

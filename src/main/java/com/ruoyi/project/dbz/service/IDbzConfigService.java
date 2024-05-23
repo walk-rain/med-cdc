@@ -42,4 +42,8 @@ public interface IDbzConfigService {
   public boolean alterSinkOffsets(Long clusterId, String connector, List<SinkOffset> offsets);
 
   public boolean resetSourceOffset(Long clusterId, String key);
+
+  public void updateConnectOffset(Long clusterId);
+
+  public void updateConsumerOffsets(Long clusterId);
 }

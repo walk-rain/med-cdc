@@ -118,6 +118,17 @@
           v-hasPermi="['dbz:connectors:export']"
         >导出</el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          :icon="isRefreshDelay ? 'el-icon-loading' : 'el-icon-magic-stick'"
+          size="mini"
+          :disabled="isRefreshDelay"
+          @click="handleRefreshDelay"
+          v-hasPermi="['dbz:connectors:query']"
+        >刷新延迟</el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -134,8 +145,18 @@
       <el-table-column label="运行状态" align="center" prop="state" sortable>
         <template slot-scope="scope">
           <el-tag size="small" :type="scope.row.state === 'RUNNING' ? 'success' : 'danger'">{{scope.row.state}}</el-tag>
+          <span v-if="scope.row.taskNum != null" class="task-num-circle">
+            {{ scope.row.taskNum }}
+          </span>
         </template>
       </el-table-column>
+<!--      <el-table-column label="任务数" align="center" prop="taskNum" sortable >-->
+<!--        <template slot-scope="scope">-->
+<!--          <span v-if="scope.row.taskNum" class="task-num-circle">-->
+<!--            {{ scope.row.taskNum }}-->
+<!--          </span>-->
+<!--        </template>-->
+<!--      </el-table-column>-->
       <el-table-column label="同步类型" align="center" prop="type" sortable />
       <el-table-column label="配置" align="center" prop="config" :show-overflow-tooltip="true" >
         <template slot-scope="scope">
@@ -222,7 +243,7 @@
 </template>
 
 <script>
-    import { listConnectors, getConnectors, delConnectors, addConnectors, updateConnectors, listConnectorsByClusterId, getCountByClusterId} from "@/api/dbz/connectors";
+    import { listConnectors, getConnectors, delConnectors, addConnectors, updateConnectors, listConnectorsByClusterId, getCountByClusterId, refreshDelay} from "@/api/dbz/connectors";
     import { listPlugin } from "@/api/dbz/plugin";
     import { listSystem } from "@/api/dbz/mcsystem"
     import hljs from "highlight.js/lib/highlight";
@@ -284,6 +305,8 @@
                 {code: "STOPPED"}],
               dialogVisible: false,
               dialogContent: '',
+              isRefreshDelay: false,
+
             };
         },
         created() {
@@ -484,6 +507,16 @@
           padZero(num) {
             return num < 10 ? `0${num}` : num;
           },
+          handleRefreshDelay() {
+              if (this.clusterId) {
+                this.isRefreshDelay = true;
+                refreshDelay(this.clusterId).then(response => {
+                  this.getList();
+                  this.$modal.msgSuccess("刷新成功");
+                  this.isRefreshDelay = false;
+                });
+              }
+          },
         }
     };
 </script>
@@ -500,5 +533,18 @@
 
 .blue-icon:hover {
   color: darkblue; /* 鼠标悬停时改变图标颜色 */
+}
+
+.task-num-circle {
+  display: inline-block;
+  font-weight: bold;
+  color: white;
+  background-color: cornflowerblue;
+  padding: 5px; /* 适当的内边距，使内容位于圆形中心 */
+  border-radius: 50%; /* 圆形边框 */
+  text-align: center; /* 使文本居中 */
+  width: 24px; /* 固定宽度和高度，确保是圆形 */
+  height: 24px; /* 固定宽度和高度，确保是圆形 */
+  line-height: 14px; /* 控制行高，使文本在圆形中居中 */
 }
 </style>

@@ -6,6 +6,7 @@ import com.ruoyi.project.dbz.api.ConsumerOffset;
 import com.ruoyi.project.dbz.api.KafkaAPI;
 import com.ruoyi.project.dbz.api.KafkaConnectAPI;
 import com.ruoyi.project.dbz.api.KafkaTopicRecord;
+import com.ruoyi.project.dbz.common.TimeUtil;
 import com.ruoyi.project.dbz.domain.*;
 import com.ruoyi.project.dbz.service.*;
 import org.apache.kafka.common.TopicPartition;
@@ -127,20 +128,7 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
       return null;
     }
 
-    // 获取最新的偏移量并保存到数据库
-    KafkaAPI api = new KafkaAPI(cluster.getBootstrapServers());
-    api.processConnectOffsets(record -> {
-      DbzConnectOffsets offset = new DbzConnectOffsets();
-      offset.setClusterId(clusterId);
-      offset.setTopic(record.topic());
-      offset.setKey(record.key());
-      offset.setValue(record.value());
-      offset.setPartition(record.partition());
-      offset.setOffset(record.offset());
-      offset.setTimestamp(record.timestamp());
-      System.out.println("获取到了数据：" + offset);
-      dbzConnectOffsetsService.upsertDbzConnectOffsetsByKey(offset);
-    }, 100);
+    updateConnectOffset(cluster);
 
     // 从数据库中查询
     DbzConnectOffsets dbzConnectOffsets = dbzConnectOffsetsService.selectDbzConnectOffsetsByKey(clusterId, key);
@@ -150,9 +138,33 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
     if (dbzConnectOffsets != null) {
       result = "partition=" + dbzConnectOffsets.getPartition() + " offset=" + dbzConnectOffsets.getOffset() +
           " key=" + dbzConnectOffsets.getKey() + " value=" + dbzConnectOffsets.getValue() +
-          " timestamp=" + dbzConnectOffsets.getTimestamp();
+          " timestamp=" + dbzConnectOffsets.getTimestamp() +
+          "(" + TimeUtil.convertTimestampToDateTime(dbzConnectOffsets.getTimestamp()) + ")";
     }
     return result;
+  }
+
+  public void updateConnectOffset(Long clusterId) {
+    DbzCluster cluster = getClusterById(clusterId);
+    if (cluster != null) {
+      updateConnectOffset(cluster);
+    }
+  }
+
+  public void updateConnectOffset(DbzCluster cluster) {
+    // 获取最新的偏移量并保存到数据库
+    KafkaAPI api = new KafkaAPI(cluster.getBootstrapServers());
+    api.processConnectOffsets(record -> {
+      DbzConnectOffsets offset = new DbzConnectOffsets();
+      offset.setClusterId(cluster.getId());
+      offset.setTopic(record.topic());
+      offset.setKey(record.key());
+      offset.setValue(record.value());
+      offset.setPartition(record.partition());
+      offset.setOffset(record.offset());
+      offset.setTimestamp(record.timestamp());
+      dbzConnectOffsetsService.upsertDbzConnectOffsetsByKey(offset);
+    }, 100);
   }
 
   @Override
@@ -170,20 +182,7 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
 
     // 创建 CompletableFuture 对象来并行执行两个任务
     CompletableFuture<Void> offsetsTask = CompletableFuture.runAsync(() -> {
-      KafkaAPI api = new KafkaAPI(dbzCluster.getBootstrapServers());
-      api.processConsumerOffsets(record -> {
-        DbzConsumerOffsets offset = new DbzConsumerOffsets();
-        offset.setClusterId(clusterId);
-        offset.setConsumerGroup(record.getGroup());
-        offset.setTopic(record.getTopic());
-        offset.setPartition(record.getPartition());
-        offset.setStart(record.getStart());
-        offset.setEnd(record.getEnd());
-        offset.setOffset(record.getOffset());
-        offset.setLag(record.getLag());
-        offset.setLastCommit(record.getLastCommit());
-        dbzConsumerOffsetsService.upsertDbzConsumerOffsets(offset);
-      }, 100);
+      updateConsumerOffsets(dbzCluster);
     });
 
     CompletableFuture<Void> topicPartitionsTask = CompletableFuture.runAsync(() -> {
@@ -201,6 +200,30 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
 
     // 映射对象并返回
     return mapConsumerOffsets(dbzConsumerOffsets);
+  }
+
+  public void updateConsumerOffsets(Long clusterId) {
+    DbzCluster cluster = getClusterById(clusterId);
+    if (cluster != null) {
+      updateConsumerOffsets(cluster);
+    }
+  }
+
+  public void updateConsumerOffsets(DbzCluster cluster) {
+    KafkaAPI api = new KafkaAPI(cluster.getBootstrapServers());
+    api.processConsumerOffsets(record -> {
+      DbzConsumerOffsets offset = new DbzConsumerOffsets();
+      offset.setClusterId(cluster.getId());
+      offset.setConsumerGroup(record.getGroup());
+      offset.setTopic(record.getTopic());
+      offset.setPartition(record.getPartition());
+      offset.setStart(record.getStart());
+      offset.setEnd(record.getEnd());
+      offset.setOffset(record.getOffset());
+      offset.setLag(record.getLag());
+      offset.setLastCommit(record.getLastCommit());
+      dbzConsumerOffsetsService.upsertDbzConsumerOffsets(offset);
+    }, 100);
   }
 
   @Override

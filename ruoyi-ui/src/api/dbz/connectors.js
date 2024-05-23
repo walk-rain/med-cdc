@@ -56,3 +56,10 @@ export function getCountByClusterId(id) {
     method: 'get'
   })
 }
+
+export function refreshDelay(id) {
+  return request({
+    url: '/dbz/connectors/refreshDelay/' + id,
+    method: 'get'
+  })
+}
