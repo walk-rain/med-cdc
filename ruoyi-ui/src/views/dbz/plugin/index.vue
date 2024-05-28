@@ -103,18 +103,18 @@
     <el-table v-loading="loading" :data="pluginList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="id" align="center" prop="id" v-if="false" />
-      <el-table-column label="集群" align="center" prop="clusterId" >
+      <el-table-column label="集群" align="center" prop="clusterId" sortable >
         <template slot-scope="scope">
           {{ getClusterName(scope.row.clusterId) }}
         </template>
       </el-table-column>
-      <el-table-column label="类名" align="center" prop="className" />
-      <el-table-column label="类型" align="center" prop="type" >
+      <el-table-column label="类名" align="center" prop="className" sortable />
+      <el-table-column label="类型" align="center" prop="type" sortable >
         <template slot-scope="scope">
           <el-tag size="small">{{scope.row.type}}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="版本" align="center" prop="version" />
+      <el-table-column label="版本" align="center" prop="version" sortable />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button

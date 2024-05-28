@@ -34,7 +34,7 @@
         <where>
             <if test="clusterId != null"> and cluster_id = #{clusterId}</if>
             <if test="topic != null  and topic != ''"> and topic = #{topic}</if>
-            <if test="consumerGroup != null "> and consumer_group = #{consumerGroup}</if>
+            <if test="consumerGroup != null and consumerGroup != ''"> and consumer_group like concat('%', #{consumerGroup}, '%')</if>
             <if test="partition != null"> and `partition` = #{partition}</if>
             <if test="start != null "> and `start` = #{start}</if>
             <if test="end != null "> and `end` = #{end}</if>

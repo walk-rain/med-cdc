@@ -535,6 +535,10 @@
   color: darkblue; /* 鼠标悬停时改变图标颜色 */
 }
 
+.el-tooltip__popper {
+  max-width: 800px;
+}
+
 .task-num-circle {
   display: inline-block;
   font-weight: bold;

@@ -87,9 +87,9 @@
     <el-table v-loading="loading" :data="databaseList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="主键" align="center" prop="id" v-if="false"/>
-      <el-table-column label="名称" align="center" prop="name"/>
-      <el-table-column label="所属系统" align="center" prop="system.systemName" />
-      <el-table-column label="数据库类型" align="center" prop="dbType" />
+      <el-table-column label="名称" align="center" prop="name" sortable />
+      <el-table-column label="所属系统" align="center" prop="system.systemName" sortable />
+      <el-table-column label="数据库类型" align="center" prop="dbType" sortable />
       <el-table-column label="ip地址" align="center" prop="ipAddr" />
       <el-table-column label="端口号" align="center" prop="dbPort" />
       <el-table-column label="jdbc url" align="center" prop="jdbcUrl" :show-overflow-tooltip="true" />

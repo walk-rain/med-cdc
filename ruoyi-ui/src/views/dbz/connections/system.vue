@@ -88,14 +88,14 @@
     <el-table v-loading="loading" :data="systemList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="主键" align="center" prop="id" v-if="false" />
-      <el-table-column label="系统代码" align="center" prop="systemCode" />
-      <el-table-column label="系统名称" align="center" prop="systemName" />
-      <el-table-column label="上线日期" align="center" prop="launchDate" width="180">
+      <el-table-column label="系统代码" align="center" prop="systemCode" sortable />
+      <el-table-column label="系统名称" align="center" prop="systemName" sortable />
+      <el-table-column label="上线日期" align="center" prop="launchDate" width="180" sortable >
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.launchDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="厂商名称" align="center" prop="manufacturer" />
+      <el-table-column label="厂商名称" align="center" prop="manufacturer" sortable />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button

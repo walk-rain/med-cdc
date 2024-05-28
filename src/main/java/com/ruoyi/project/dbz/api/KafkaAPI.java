@@ -695,10 +695,10 @@ public class KafkaAPI {
           }
           process.process(item);
           // 输出结果
-          System.out.println("Topic: " + topicPartition.topic() + ", Partition: " + topicPartition.partition() +
-              ", Start Offset: " + startOffset +
-              ", End Offset: " + endOffset +
-              ", Timestamp: " + item.getLastTimestamp());
+//          System.out.println("Topic: " + topicPartition.topic() + ", Partition: " + topicPartition.partition() +
+//              ", Start Offset: " + startOffset +
+//              ", End Offset: " + endOffset +
+//              ", Timestamp: " + item.getLastTimestamp());
       }
     } catch (InterruptedException | ExecutionException ex) {
       ex.printStackTrace();

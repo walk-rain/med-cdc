@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.dbz.mapper.DbzTopicOffsetsHistoryMapper">
+
+    <resultMap type="DbzTopicOffsetsHistory" id="DbzTopicOffsetsHistoryResult">
+        <result property="id"    column="id"    />
+        <result property="clusterId"    column="cluster_id"    />
+        <result property="topicName"    column="topic_name"    />
+        <result property="offset"    column="offset"    />
+        <result property="timestamp"    column="timestamp"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap type="DbzTopicOffsetsIncrement" id="DbzTopicOffsetsIncrementResult">
+        <result property="topicName"    column="topic_name"    />
+        <result property="offset"    column="offset"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="offsetIncrement"    column="offset_increment"    />
+    </resultMap>
+
+    <sql id="selectDbzTopicOffsetsHistoryVo">
+        select id, cluster_id, topic_name, `offset`, `timestamp`, create_by, create_time, update_by, update_time from dbz_topic_offsets_history
+    </sql>
+
+    <select id="selectDbzTopicOffsetsHistoryList" parameterType="DbzTopicOffsetsHistory" resultMap="DbzTopicOffsetsHistoryResult">
+        <include refid="selectDbzTopicOffsetsHistoryVo"/>
+        <where>
+            <if test="clusterId != null "> and cluster_id = #{clusterId}</if>
+            <if test="topicName != null  and topicName != ''"> and topic_name like concat('%', #{topicName}, '%')</if>
+            <if test="offset != null "> and `offset` = #{offset}</if>
+        </where>
+    </select>
+
+    <select id="selectDbzTopicOffsetsIncrement" parameterType="Long" resultMap="DbzTopicOffsetsIncrementResult">
+        select `timestamp`, sum(offset) as offset, sum(offset_increment) as offset_increment from (
+            SELECT
+            topic_name,
+            offset,
+            timestamp,
+            offset - LAG(offset, 1, offset) OVER (PARTITION BY topic_name ORDER BY `timestamp`) AS offset_increment
+            FROM
+            dbz_topic_offsets_history where cluster_id = 17
+            ORDER BY
+            topic_name, `timestamp`) t group by `timestamp` order by `timestamp` asc
+    </select>
+
+    <select id="selectDbzTopicOffsetsHistoryById" parameterType="Long" resultMap="DbzTopicOffsetsHistoryResult">
+        <include refid="selectDbzTopicOffsetsHistoryVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDbzTopicOffsetsHistory" parameterType="DbzTopicOffsetsHistory" useGeneratedKeys="true" keyProperty="id">
+        insert into dbz_topic_offsets_history
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id,</if>
+            <if test="topicName != null and topicName != ''">topic_name,</if>
+            <if test="offset != null">`offset`,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="timestamp != null">`timestamp`,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">#{clusterId},</if>
+            <if test="topicName != null and topicName != ''">#{topicName},</if>
+            <if test="offset != null">#{offset},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="timestamp != null">#{timestamp},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDbzTopicOffsetsHistory" parameterType="DbzTopicOffsetsHistory">
+        update dbz_topic_offsets_history
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id = #{clusterId},</if>
+            <if test="topicName != null and topicName != ''">topic_name = #{topicName},</if>
+            <if test="offset != null">offsets = #{offset},</if>
+            <if test="timestamp != null">`timestamp` = #{timestamp},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDbzTopicOffsetsHistoryById" parameterType="Long">
+        delete from dbz_topic_offsets_history where id = #{id}
+    </delete>
+
+    <delete id="deleteDbzTopicOffsetsHistoryByIds" parameterType="String">
+        delete from dbz_topic_offsets_history where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.dbz.mapper.DbzConsumerOffsetsHistoryMapper">
+
+    <resultMap type="DbzConsumerOffsetsHistory" id="DbzConsumerOffsetsHistoryResult">
+        <result property="id"    column="id"    />
+        <result property="clusterId"    column="cluster_id"    />
+        <result property="consumerGroup"    column="consumer_group"    />
+        <result property="offset"    column="offset"    />
+        <result property="timestamp"    column="timestamp"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap type="DbzConsumerOffsetsIncrement" id="DbzConsumerOffsetsIncrementResult">
+        <result property="consumerGroup"    column="consumer_group"    />
+        <result property="offset"    column="offset"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="offsetIncrement"    column="offset_increment"    />
+    </resultMap>
+
+    <sql id="selectDbzConsumerOffsetsHistoryVo">
+        select id, cluster_id, consumer_group, offset, timestamp, create_by, create_time, update_by, update_time from dbz_consumer_offsets_history
+    </sql>
+
+    <select id="selectDbzConsumerOffsetsHistoryList" parameterType="DbzConsumerOffsetsHistory" resultMap="DbzConsumerOffsetsHistoryResult">
+        <include refid="selectDbzConsumerOffsetsHistoryVo"/>
+        <where>
+            <if test="clusterId != null "> and cluster_id = #{clusterId}</if>
+            <if test="consumerGroup != null  and consumerGroup != ''"> and consumer_group = #{consumerGroup}</if>
+            <if test="offset != null "> and offset = #{offset}</if>
+            <if test="timestamp != null "> and timestamp = #{timestamp}</if>
+        </where>
+    </select>
+
+    <select id="selectDbzConsumerOffsetsIncrement" parameterType="Long" resultMap="DbzConsumerOffsetsIncrementResult">
+        SELECT `timestamp`, sum(offset) AS offset, sum(offset_increment) AS offset_increment  FROM(
+          SELECT consumer_group, offset, timestamp,
+             offset - LAG(offset, 1, offset) OVER (PARTITION BY consumer_group ORDER BY `timestamp`) AS offset_increment
+          FROM dbz_consumer_offsets_history WHERE cluster_id = #{clusterId} ORDER BY consumer_group, `timestamp`
+        ) t GROUP BY `timestamp` ORDER BY `timestamp` asc
+    </select>
+
+    <select id="selectDbzConsumerOffsetsHistoryById" parameterType="Long" resultMap="DbzConsumerOffsetsHistoryResult">
+        <include refid="selectDbzConsumerOffsetsHistoryVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDbzConsumerOffsetsHistory" parameterType="DbzConsumerOffsetsHistory" useGeneratedKeys="true" keyProperty="id">
+        insert into dbz_consumer_offsets_history
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id,</if>
+            <if test="consumerGroup != null and consumerGroup != ''">consumer_group,</if>
+            <if test="offset != null">offset,</if>
+            <if test="timestamp != null">timestamp,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">#{clusterId},</if>
+            <if test="consumerGroup != null and consumerGroup != ''">#{consumerGroup},</if>
+            <if test="offset != null">#{offset},</if>
+            <if test="timestamp != null">#{timestamp},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDbzConsumerOffsetsHistory" parameterType="DbzConsumerOffsetsHistory">
+        update dbz_consumer_offsets_history
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id = #{clusterId},</if>
+            <if test="consumerGroup != null and consumerGroup != ''">consumer_group = #{consumerGroup},</if>
+            <if test="offset != null">offset = #{offset},</if>
+            <if test="timestamp != null">timestamp = #{timestamp},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDbzConsumerOffsetsHistoryById" parameterType="Long">
+        delete from dbz_consumer_offsets_history where id = #{id}
+    </delete>
+
+    <delete id="deleteDbzConsumerOffsetsHistoryByIds" parameterType="String">
+        delete from dbz_consumer_offsets_history where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
