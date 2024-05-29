@@ -3,6 +3,7 @@ package com.ruoyi.project.dbz.service;
 import java.util.List;
 import com.ruoyi.project.dbz.domain.DbzTopicOffsetsHistory;
 import com.ruoyi.project.dbz.domain.DbzTopicOffsetsIncrement;
+import com.ruoyi.project.dbz.domain.OffsetsParam;
 
 /**
  * 主题偏移量历史记录Service接口
@@ -62,5 +63,5 @@ public interface IDbzTopicOffsetsHistoryService
 
   public void receiveTopicOffsetsFromCluster(Long clusterId);
 
-  public List<DbzTopicOffsetsIncrement> selectDbzTopicOffsetsIncrement(Long clusterId);
+  public List<DbzTopicOffsetsIncrement> selectDbzTopicOffsetsIncrement(OffsetsParam param);
 }

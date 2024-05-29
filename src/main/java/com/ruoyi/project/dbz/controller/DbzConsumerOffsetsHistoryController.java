@@ -2,16 +2,12 @@ package com.ruoyi.project.dbz.controller;
 
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.project.dbz.common.TimeUtil;
+import com.ruoyi.project.dbz.domain.OffsetsParam;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.ruoyi.framework.aspectj.lang.annotation.Log;
 import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.ruoyi.project.dbz.domain.DbzConsumerOffsetsHistory;
@@ -103,10 +99,15 @@ public class DbzConsumerOffsetsHistoryController extends BaseController
   }
 
   @PreAuthorize("@ss.hasPermi('dbz:offsets:query')")
-  @GetMapping(value = "/increment/{id}")
-  public AjaxResult getIncrement(@PathVariable("id") Long clusterId)
+  @GetMapping(value = "/increment")
+  public AjaxResult getIncrement(@RequestParam("clusterId") Long clusterId,
+                                 @RequestParam("hours") Integer hours)
   {
-    return success(dbzConsumerOffsetsHistoryService.selectDbzConsumerOffsetsIncrement(clusterId));
+    OffsetsParam param = new OffsetsParam();
+    param.setClusterId(clusterId);
+    param.setHours(hours);
+    param.setStartDate(TimeUtil.getNowDateMinusHours(hours));
+    return success(dbzConsumerOffsetsHistoryService.selectDbzConsumerOffsetsIncrement(param));
   }
 }
 

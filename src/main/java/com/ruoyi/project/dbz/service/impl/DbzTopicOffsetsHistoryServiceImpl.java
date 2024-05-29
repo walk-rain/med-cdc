@@ -10,6 +10,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.project.dbz.api.KafkaAPI;
 import com.ruoyi.project.dbz.domain.DbzCluster;
 import com.ruoyi.project.dbz.domain.DbzTopicOffsetsIncrement;
+import com.ruoyi.project.dbz.domain.OffsetsParam;
 import com.ruoyi.project.dbz.service.IDbzClusterService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -145,7 +146,7 @@ public class DbzTopicOffsetsHistoryServiceImpl implements IDbzTopicOffsetsHistor
   }
 
   @Override
-  public List<DbzTopicOffsetsIncrement> selectDbzTopicOffsetsIncrement(Long clusterId) {
-    return dbzTopicOffsetsHistoryMapper.selectDbzTopicOffsetsIncrement(clusterId);
+  public List<DbzTopicOffsetsIncrement> selectDbzTopicOffsetsIncrement(OffsetsParam param) {
+    return dbzTopicOffsetsHistoryMapper.selectDbzTopicOffsetsIncrement(param);
   }
 }

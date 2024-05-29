@@ -89,7 +89,29 @@
     <el-row>
       <el-col :span="24" class="card-box">
         <el-card>
-          <div slot="header"><span><i class="el-icon-data-line"></i> topic出入量</span></div>
+          <div slot="header" class="clearfix">
+            <span><i class="el-icon-data-line"></i> topic出入量</span>
+<!--            <el-button style="float: right; padding: 3px 0" type="text">操作按钮</el-button>-->
+<!--            <el-select style="float: right" v-model="selectedTimeRange" @change="onTimeRangeChange">-->
+<!--              <el-option value="3h">近3个小时</el-option>-->
+<!--              <el-option value="12h">近12个小时</el-option>-->
+<!--              <el-option value="1d">近一天</el-option>-->
+<!--              <el-option value="1w">近一周</el-option>-->
+<!--            </el-select>-->
+            <el-select
+              v-model="lastHours"
+              @change="onTimeRangeChange"
+              placeholder="请选择时间范围"
+              style="float: right; width: 240px"
+            >
+              <el-option
+                v-for="item in timeRangeList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </div>
           <line-chart :offsetsData="offsetsData" />
         </el-card>
       </el-col>
@@ -142,6 +164,13 @@ export default {
         sinkInc: [],
       },
       consumerOffsetList: null,
+      lastHours: 24,
+      timeRangeList: [
+        { value: 3, key: '3h', label: '近3个小时'},
+        { value: 12, key: '12h', label: '近12个小时'},
+        { value: 24, key: '1d', label: '近一天'},
+        { value: 168, key: '1w', label: '近一周'}
+      ],
     };
   },
   created() {
@@ -160,7 +189,9 @@ export default {
             this.kafka.servers = this.currentCluster.bootstrapServers
             this.connect.servers = this.currentCluster.connectServers
           }
-          this.getData();
+          this.getAllTopics();
+          this.getTopicOffsetsIncrement();
+          this.getTopicOffsetsIncrement();
         }
       });
     },
@@ -171,9 +202,11 @@ export default {
     openLoading() {
       // this.$modal.loading("正在加载数据，请稍候！");
     },
-    getData() {
-      listTopic({ clusterId: this.clusterId, pageSize: 10000 }).then(response => {
+    getAllTopics() {
+      listTopic({clusterId: this.clusterId, pageSize: 10000}).then(response => {
         this.topicRecordCountList = response.rows;
+        this.topicRecordCountData.topics = [];
+        this.topicRecordCountData.counts = [];
         this.kafka.topicNum = this.topicRecordCountList.length;
         let count = 0;
         for (let i = 0; i < this.topicRecordCountList.length; i++) {
@@ -183,8 +216,13 @@ export default {
         }
         this.kafka.recordNum = count;
       });
-      getIncrement(this.clusterId).then(response => {
+    },
+    getTopicOffsetsIncrement() {
+      getIncrement({clusterId: this.clusterId, hours: this.lastHours}).then(response => {
         this.offsetList = response.data
+        this.offsetsData.source = [];
+        this.offsetsData.sourceInc = [];
+        console.log('length:' + this.offsetList.length)
         for (let i = 0; i < this.offsetList.length; i++) {
           this.offsetsData.source.push([this.offsetList[i].timestamp, this.offsetList[i].offset])
           this.offsetsData.sourceInc.push([this.offsetList[i].timestamp, this.offsetList[i].offsetIncrement])
@@ -207,8 +245,12 @@ export default {
           }
         }
       });
-      getConsumerIncrement(this.clusterId).then(response => {
+    },
+    getConsumerOffsetsIncrement() {
+      getConsumerIncrement({ clusterId: this.clusterId, hours: this.lastHours }).then(response => {
         this.consumerOffsetList = response.data
+        this.offsetsData.sink = [];
+        this.offsetsData.sinkInc = [];
         this.connect.num = this.consumerOffsetList.length;
         for (let i = 0; i < this.consumerOffsetList.length; i++) {
           this.offsetsData.sink.push([this.consumerOffsetList[i].timestamp, this.consumerOffsetList[i].offset])
@@ -233,6 +275,10 @@ export default {
           }
         }
       });
+    },
+    onTimeRangeChange() {
+      this.getTopicOffsetsIncrement();
+      this.getConsumerOffsetsIncrement();
     },
   }
 };

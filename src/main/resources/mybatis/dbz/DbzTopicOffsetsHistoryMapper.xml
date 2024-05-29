@@ -36,7 +36,7 @@
         </where>
     </select>
 
-    <select id="selectDbzTopicOffsetsIncrement" parameterType="Long" resultMap="DbzTopicOffsetsIncrementResult">
+    <select id="selectDbzTopicOffsetsIncrement" parameterType="OffsetsParam" resultMap="DbzTopicOffsetsIncrementResult">
         select `timestamp`, sum(offset) as offset, sum(offset_increment) as offset_increment from (
             SELECT
             topic_name,
@@ -44,7 +44,7 @@
             timestamp,
             offset - LAG(offset, 1, offset) OVER (PARTITION BY topic_name ORDER BY `timestamp`) AS offset_increment
             FROM
-            dbz_topic_offsets_history where cluster_id = 17
+            dbz_topic_offsets_history where cluster_id = #{clusterId} and `timestamp` >= #{startDate}
             ORDER BY
             topic_name, `timestamp`) t group by `timestamp` order by `timestamp` asc
     </select>

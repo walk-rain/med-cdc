@@ -43,9 +43,10 @@ export function delHistory(id) {
   })
 }
 
-export function getConsumerIncrement(id) {
+export function getConsumerIncrement(query) {
   return request({
-    url: '/dbz/consumer_offsets_history/increment/' + id,
-    method: 'get'
+    url: '/dbz/consumer_offsets_history/increment',
+    method: 'get',
+    params: query
   })
 }

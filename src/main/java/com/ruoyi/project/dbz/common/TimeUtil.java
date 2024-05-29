@@ -1,9 +1,11 @@
 package com.ruoyi.project.dbz.common;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Date;
 
 public class TimeUtil {
   /**
@@ -25,6 +27,17 @@ public class TimeUtil {
     return dateTime.format(formatter);
   }
 
+  public static Date getNowDateMinusHours(int hours) {
+    // 获取当前时间
+    LocalDateTime now = LocalDateTime.now();
+
+    // 减去指定的小时数
+    LocalDateTime adjustedTime = now.minusHours(hours);
+
+    // 转换为 Date 对象
+    return Date.from(adjustedTime.atZone(ZoneId.systemDefault()).toInstant());
+  }
+
   public static void main(String[] args) {
     // 示例时间戳
     long timestamp = 1715683448369L;
@@ -34,5 +47,7 @@ public class TimeUtil {
 
     // 输出结果
     System.out.println(formattedDateTime);
+
+    System.out.println(getNowDateMinusHours(3));
   }
 }

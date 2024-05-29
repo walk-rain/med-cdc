@@ -3,6 +3,7 @@ package com.ruoyi.project.dbz.service;
 import java.util.List;
 import com.ruoyi.project.dbz.domain.DbzConsumerOffsetsHistory;
 import com.ruoyi.project.dbz.domain.DbzConsumerOffsetsIncrement;
+import com.ruoyi.project.dbz.domain.OffsetsParam;
 
 /**
  * 消费者偏移量历史记录Service接口
@@ -62,6 +63,6 @@ public interface IDbzConsumerOffsetsHistoryService
 
   public void receiveConsumerOffsetsFromCluster(Long clusterId);
 
-  public List<DbzConsumerOffsetsIncrement> selectDbzConsumerOffsetsIncrement(Long clusterId);
+  public List<DbzConsumerOffsetsIncrement> selectDbzConsumerOffsetsIncrement(OffsetsParam param);
 }
 

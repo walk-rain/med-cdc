@@ -43,9 +43,10 @@ export function delHistory(id) {
   })
 }
 
-export function getIncrement(id) {
+export function getIncrement(query) {
   return request({
-    url: '/dbz/topic_offsets_history/increment/' + id,
-    method: 'get'
+    url: '/dbz/topic_offsets_history/increment',
+    method: 'get',
+    params: query
   })
 }

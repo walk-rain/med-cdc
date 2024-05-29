@@ -7,14 +7,11 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.project.dbz.api.KafkaConnectAPI;
-import com.ruoyi.project.dbz.domain.DbzCluster;
-import com.ruoyi.project.dbz.domain.DbzConsumerOffsetsIncrement;
-import com.ruoyi.project.dbz.domain.SinkOffset;
+import com.ruoyi.project.dbz.domain.*;
 import com.ruoyi.project.dbz.service.IDbzClusterService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.project.dbz.mapper.DbzConsumerOffsetsHistoryMapper;
-import com.ruoyi.project.dbz.domain.DbzConsumerOffsetsHistory;
 import com.ruoyi.project.dbz.service.IDbzConsumerOffsetsHistoryService;
 
 /**
@@ -134,8 +131,8 @@ public class DbzConsumerOffsetsHistoryServiceImpl implements IDbzConsumerOffsets
   }
 
   @Override
-  public List<DbzConsumerOffsetsIncrement> selectDbzConsumerOffsetsIncrement(Long clusterId) {
-    return dbzConsumerOffsetsHistoryMapper.selectDbzConsumerOffsetsIncrement(clusterId);
+  public List<DbzConsumerOffsetsIncrement> selectDbzConsumerOffsetsIncrement(OffsetsParam param) {
+    return dbzConsumerOffsetsHistoryMapper.selectDbzConsumerOffsetsIncrement(param);
   }
 
   private DbzCluster getClusterById(Long clusterId) {
