@@ -57,7 +57,6 @@ export default {
   methods: {
     initChart() {
       this.chart = echarts.init(this.$el, 'macarons')
-      console.log(this.topicRecordCountData)
       this.setOptions(this.topicRecordCountData)
     },
     setOptions({ topics, counts } = {}) {

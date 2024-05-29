@@ -67,7 +67,10 @@
               <tr>
                 <td class="el-table__cell is-leaf"><div class="cell">处理速度</div></td>
                 <td class="el-table__cell is-leaf"><div class="cell" v-if="connect">
-                  {{ kafka.produceSpeed + ' 条/秒 (生产), ' + connect.consumerSpeed + ' 条/秒 (消费)' }}
+                  <span>
+                    <strong class="highlight">{{ kafka.produceSpeed }}</strong> 条/秒 (生产),
+                    <strong class="highlight">{{ connect.consumerSpeed }}</strong> 条/秒 (消费)
+                  </span>
                 </div></td>
               </tr>
               </tbody>
@@ -191,7 +194,7 @@ export default {
           }
           this.getAllTopics();
           this.getTopicOffsetsIncrement();
-          this.getTopicOffsetsIncrement();
+          this.getConsumerOffsetsIncrement();
         }
       });
     },
@@ -222,7 +225,6 @@ export default {
         this.offsetList = response.data
         this.offsetsData.source = [];
         this.offsetsData.sourceInc = [];
-        console.log('length:' + this.offsetList.length)
         for (let i = 0; i < this.offsetList.length; i++) {
           this.offsetsData.source.push([this.offsetList[i].timestamp, this.offsetList[i].offset])
           this.offsetsData.sourceInc.push([this.offsetList[i].timestamp, this.offsetList[i].offsetIncrement])
@@ -241,7 +243,7 @@ export default {
           const timestampDifference = (lastTimestamp - secondLastTimestamp) / 1000;
 
           if (timestampDifference > 0) {
-            this.kafka.produceSpeed = lastData.offsetIncrement / timestampDifference;
+            this.kafka.produceSpeed = parseFloat((lastData.offsetIncrement / timestampDifference).toFixed(1));
           }
         }
       });
@@ -271,7 +273,7 @@ export default {
           const timestampDifference = (lastTimestamp - secondLastTimestamp) / 1000;
 
           if (timestampDifference > 0) {
-            this.connect.consumerSpeed = lastData.offsetIncrement / timestampDifference;
+            this.connect.consumerSpeed = parseFloat((lastData.offsetIncrement / timestampDifference).toFixed(1));
           }
         }
       });
@@ -283,3 +285,9 @@ export default {
   }
 };
 </script>
+<style scoped>
+.highlight {
+  font-weight: bold;
+  color: dodgerblue;
+}
+</style>

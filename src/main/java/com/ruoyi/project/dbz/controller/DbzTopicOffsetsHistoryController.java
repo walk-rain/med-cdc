@@ -33,7 +33,7 @@ public class DbzTopicOffsetsHistoryController extends BaseController
   /**
    * 查询主题偏移量历史记录列表
    */
-  @PreAuthorize("@ss.hasPermi('dbz:partition:list')")
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:list')")
   @GetMapping("/list")
   public TableDataInfo list(DbzTopicOffsetsHistory dbzTopicOffsetsHistory)
   {
@@ -45,7 +45,7 @@ public class DbzTopicOffsetsHistoryController extends BaseController
   /**
    * 导出主题偏移量历史记录列表
    */
-  @PreAuthorize("@ss.hasPermi('dbz:partition:export')")
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:export')")
   @Log(title = "主题偏移量历史记录", businessType = BusinessType.EXPORT)
   @PostMapping("/export")
   public void export(HttpServletResponse response, DbzTopicOffsetsHistory dbzTopicOffsetsHistory)
@@ -58,7 +58,7 @@ public class DbzTopicOffsetsHistoryController extends BaseController
   /**
    * 获取主题偏移量历史记录详细信息
    */
-  @PreAuthorize("@ss.hasPermi('dbz:partition:query')")
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:query')")
   @GetMapping(value = "/{id}")
   public AjaxResult getInfo(@PathVariable("id") Long id)
   {
@@ -68,7 +68,7 @@ public class DbzTopicOffsetsHistoryController extends BaseController
   /**
    * 新增主题偏移量历史记录
    */
-  @PreAuthorize("@ss.hasPermi('dbz:partition:add')")
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:add')")
   @Log(title = "主题偏移量历史记录", businessType = BusinessType.INSERT)
   @PostMapping
   public AjaxResult add(@RequestBody DbzTopicOffsetsHistory dbzTopicOffsetsHistory)
@@ -79,7 +79,7 @@ public class DbzTopicOffsetsHistoryController extends BaseController
   /**
    * 修改主题偏移量历史记录
    */
-  @PreAuthorize("@ss.hasPermi('dbz:partition:edit')")
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:edit')")
   @Log(title = "主题偏移量历史记录", businessType = BusinessType.UPDATE)
   @PutMapping
   public AjaxResult edit(@RequestBody DbzTopicOffsetsHistory dbzTopicOffsetsHistory)
@@ -90,7 +90,7 @@ public class DbzTopicOffsetsHistoryController extends BaseController
   /**
    * 删除主题偏移量历史记录
    */
-  @PreAuthorize("@ss.hasPermi('dbz:partition:remove')")
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:remove')")
   @Log(title = "主题偏移量历史记录", businessType = BusinessType.DELETE)
   @DeleteMapping("/{ids}")
   public AjaxResult remove(@PathVariable Long[] ids)
@@ -98,7 +98,7 @@ public class DbzTopicOffsetsHistoryController extends BaseController
     return toAjax(dbzTopicOffsetsHistoryService.deleteDbzTopicOffsetsHistoryByIds(ids));
   }
 
-  @PreAuthorize("@ss.hasPermi('dbz:partition:query')")
+  @PreAuthorize("@ss.hasPermi('dbz:partitions:query')")
   @GetMapping(value = "/increment")
   public AjaxResult getIncrement(@RequestParam("clusterId") Long clusterId,
                                  @RequestParam("hours") Integer hours)
