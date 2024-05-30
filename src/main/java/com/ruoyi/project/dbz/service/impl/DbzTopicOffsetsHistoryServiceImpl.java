@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.project.dbz.api.KafkaAPI;
@@ -116,17 +117,18 @@ public class DbzTopicOffsetsHistoryServiceImpl implements IDbzTopicOffsetsHistor
     ExecutorService executorService = Executors.newFixedThreadPool(topics.size());
     Date nowDate = DateUtils.getNowDate();
     for (String topic : topics) {
+      if (isSystemTopic(topic)) {
+        continue;
+      }
       executorService.submit(() -> {
-        final long[] maxOffset = {0L};
+        AtomicLong totalOffset = new AtomicLong(0L);
         api.processTopicPartitions(topic, (item) -> {
-          if (item.getEnd() > maxOffset[0]) {
-            maxOffset[0] += item.getEnd();
-          }
+          totalOffset.addAndGet(item.getEnd());
         });
         DbzTopicOffsetsHistory offset = new DbzTopicOffsetsHistory();
         offset.setClusterId(clusterId);
         offset.setTopicName(topic);
-        offset.setOffset(maxOffset[0]);
+        offset.setOffset(totalOffset.get());
         offset.setTimestamp(nowDate);
         offset.setCreateTime(DateUtils.getNowDate());
         dbzTopicOffsetsHistoryMapper.insertDbzTopicOffsetsHistory(offset);
@@ -153,5 +155,12 @@ public class DbzTopicOffsetsHistoryServiceImpl implements IDbzTopicOffsetsHistor
   @Override
   public int deleteDbzTopicOffsetsHistoryOld(Date timestamp) {
     return dbzTopicOffsetsHistoryMapper.deleteDbzTopicOffsetsHistoryOld(timestamp);
+  }
+
+  private boolean isSystemTopic(String topic) {
+    return topic.equals("__consumer_offsets") ||
+        topic.equals("connect-configs") ||
+        topic.equals("connect-offsets") ||
+        topic.equals("connect-status");
   }
 }
