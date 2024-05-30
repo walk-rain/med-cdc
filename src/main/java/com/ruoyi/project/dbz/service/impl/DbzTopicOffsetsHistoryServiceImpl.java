@@ -120,7 +120,7 @@ public class DbzTopicOffsetsHistoryServiceImpl implements IDbzTopicOffsetsHistor
         final long[] maxOffset = {0L};
         api.processTopicPartitions(topic, (item) -> {
           if (item.getEnd() > maxOffset[0]) {
-            maxOffset[0] = item.getEnd();
+            maxOffset[0] += item.getEnd();
           }
         });
         DbzTopicOffsetsHistory offset = new DbzTopicOffsetsHistory();
@@ -148,5 +148,10 @@ public class DbzTopicOffsetsHistoryServiceImpl implements IDbzTopicOffsetsHistor
   @Override
   public List<DbzTopicOffsetsIncrement> selectDbzTopicOffsetsIncrement(OffsetsParam param) {
     return dbzTopicOffsetsHistoryMapper.selectDbzTopicOffsetsIncrement(param);
+  }
+
+  @Override
+  public int deleteDbzTopicOffsetsHistoryOld(Date timestamp) {
+    return dbzTopicOffsetsHistoryMapper.deleteDbzTopicOffsetsHistoryOld(timestamp);
   }
 }

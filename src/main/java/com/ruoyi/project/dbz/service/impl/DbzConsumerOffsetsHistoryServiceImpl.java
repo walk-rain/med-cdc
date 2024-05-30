@@ -109,7 +109,9 @@ public class DbzConsumerOffsetsHistoryServiceImpl implements IDbzConsumerOffsets
     KafkaConnectAPI api = new KafkaConnectAPI(cluster.getConnectServers());
     List<String> connectors = api.listConnectors();
     Date nowDate = DateUtils.getNowDate();
+    boolean skip;
     for (String connector : connectors) {
+      skip = false;
       String result = api.getOffsets(connector);
       long offset = 0;
       try {
@@ -118,8 +120,13 @@ public class DbzConsumerOffsetsHistoryServiceImpl implements IDbzConsumerOffsets
         for (Object obj : array) {
           JSONObject item = (JSONObject) obj;
           JSONObject offsetJ = (JSONObject) item.get("offset");
+          if (offsetJ.getLong("kafka_offset") == null) {
+            skip = true;
+            continue;
+          }
           offset += offsetJ.getLong("kafka_offset");
         }
+        if (skip) continue;
       } catch (Exception ignored) {}
       DbzConsumerOffsetsHistory history =   new DbzConsumerOffsetsHistory();
       history.setClusterId(clusterId);
@@ -133,6 +140,11 @@ public class DbzConsumerOffsetsHistoryServiceImpl implements IDbzConsumerOffsets
   @Override
   public List<DbzConsumerOffsetsIncrement> selectDbzConsumerOffsetsIncrement(OffsetsParam param) {
     return dbzConsumerOffsetsHistoryMapper.selectDbzConsumerOffsetsIncrement(param);
+  }
+
+  @Override
+  public int deleteDbzConsumerOffsetsHistoryOld(Date timestamp) {
+    return dbzConsumerOffsetsHistoryMapper.deleteDbzConsumerOffsetsHistoryOld(timestamp);
   }
 
   private DbzCluster getClusterById(Long clusterId) {

@@ -1,5 +1,6 @@
 package com.ruoyi.project.dbz.service;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.project.dbz.domain.DbzConsumerOffsetsHistory;
 import com.ruoyi.project.dbz.domain.DbzConsumerOffsetsIncrement;
@@ -64,5 +65,7 @@ public interface IDbzConsumerOffsetsHistoryService
   public void receiveConsumerOffsetsFromCluster(Long clusterId);
 
   public List<DbzConsumerOffsetsIncrement> selectDbzConsumerOffsetsIncrement(OffsetsParam param);
+
+  public int deleteDbzConsumerOffsetsHistoryOld(Date timestamp);
 }
 

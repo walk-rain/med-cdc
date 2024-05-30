@@ -103,4 +103,8 @@
             #{id}
         </foreach>
     </delete>
+
+    <delete id="deleteDbzTopicOffsetsHistoryOld" parameterType="Date">
+        delete from dbz_topic_offsets_history where `timestamp` < #{timestamp}
+    </delete>
 </mapper>
