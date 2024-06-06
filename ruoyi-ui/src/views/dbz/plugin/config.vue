@@ -174,7 +174,7 @@
       width="40%"
       :close-on-click-modal="false"
     >
-      <textarea v-model="dialogContent" class="dialog-textarea" readonly></textarea>
+      <pre class="pre-wrap">{{ dialogContent }}</pre>
     </el-dialog>
   </div>
 </template>
@@ -402,5 +402,21 @@ export default {
 
 .el-tooltip__popper {
   max-width: 800px;
+}
+
+.pre-wrap {
+  white-space: pre-wrap; /* 保持格式化的同时自动换行 */
+  background: #f0f0f0;
+  padding: 10px;
+  overflow: auto;
+  border-radius: 5px;
+  word-wrap: break-word; /* 自动换行 */
+}
+
+pre {
+  background: #f0f0f0;
+  padding: 10px;
+  overflow: auto;
+  border-radius: 5px;
 }
 </style>

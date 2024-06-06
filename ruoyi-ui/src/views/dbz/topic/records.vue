@@ -517,5 +517,12 @@ export default {
 .modified-cell {
   color: orange;
 }
+
+pre {
+  background: #f0f0f0;
+  padding: 10px;
+  overflow: auto;
+  border-radius: 5px;
+}
 </style>
 

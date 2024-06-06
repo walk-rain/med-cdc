@@ -589,6 +589,7 @@ public class KafkaAPI {
       for (final String topic : topics) {
         // 提交任务到线程池
         executor.submit(() -> {
+          //Thread.currentThread().setContextClassLoader(null);
           try (KafkaConsumer<String, String> consumer = getTopicConsumer()) {
             // 获取 topic 的描述信息
             DescribeTopicsResult topicsResult = adminClient.describeTopics(Collections.singletonList(topic));
@@ -597,12 +598,6 @@ public class KafkaAPI {
               TopicPartition topicPartition = new TopicPartition(topic, partitionInfo.partition());
               // 订阅单个分区
               consumer.assign(Collections.singleton(topicPartition));
-
-//              // 获取指定时间戳的偏移量
-//              long timestampToSearch = System.currentTimeMillis();
-//              Map<TopicPartition, OffsetAndTimestamp> timestampOffsets = consumer.offsetsForTimes(Collections.singletonMap(topicPartition, timestampToSearch));
-
-              // 获取最早和最新的偏移量
               consumer.seekToBeginning(Collections.singleton(topicPartition));
               long startOffset = consumer.position(topicPartition);
 
@@ -622,15 +617,7 @@ public class KafkaAPI {
                   item.setLastTimestamp(records.iterator().next().timestamp());
                 }
               }
-//              if (timestampOffsets.containsKey(topicPartition)) {
-//                item.setLastTimestamp(timestampToSearch);
-//              }
               process.process(item);
-              // 输出结果
-              System.out.println("Topic: " + topicPartition.topic() + ", Partition: " + topicPartition.partition() +
-                  ", Start Offset: " + startOffset +
-                  ", End Offset: " + endOffset +
-                  ", Timestamp: " + item.getLastTimestamp());
             }
           } catch (InterruptedException | ExecutionException e) {
             e.printStackTrace();
@@ -662,6 +649,7 @@ public class KafkaAPI {
     Properties adminProperties = new Properties();
     adminProperties.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
 
+    //Thread.currentThread().setContextClassLoader(null);
     try (AdminClient adminClient = AdminClient.create(adminProperties);
          KafkaConsumer<String, String> consumer = getTopicConsumer()) {
       // 获取 topic 的描述信息
@@ -694,11 +682,6 @@ public class KafkaAPI {
             }
           }
           process.process(item);
-          // 输出结果
-//          System.out.println("Topic: " + topicPartition.topic() + ", Partition: " + topicPartition.partition() +
-//              ", Start Offset: " + startOffset +
-//              ", End Offset: " + endOffset +
-//              ", Timestamp: " + item.getLastTimestamp());
       }
     } catch (InterruptedException | ExecutionException ex) {
       ex.printStackTrace();
@@ -716,7 +699,6 @@ public class KafkaAPI {
     prop.put("group.id", "topic-offset-retriever-group");
     prop.put("enable.auto.commit", "true");
     prop.put("auto.commit.interval.ms", "1000");
-    prop.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
     prop.put("key.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");
     prop.put("value.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");
     return new KafkaConsumer<>(prop);
@@ -1016,11 +998,83 @@ public class KafkaAPI {
     }
   }
 
+  public void processAllSchemaChange(List<String> topics, RecordProcess<ConsumerRecord<String, String>> process, boolean isFromBeginning) {
+    // 配置 Kafka Admin Client
+    Properties adminProperties = new Properties();
+    adminProperties.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+
+    try (AdminClient adminClient = AdminClient.create(adminProperties)) {
+      // 创建线程池
+      ExecutorService executor = Executors.newCachedThreadPool();
+
+      for (final String topic : topics) {
+        // 提交任务到线程池
+        executor.submit(() -> {
+          try (KafkaConsumer<String, String> consumer = getSchemaChangeConsumer()) {
+            // 获取 topic 的描述信息
+            DescribeTopicsResult topicsResult = adminClient.describeTopics(Collections.singletonList(topic));
+            TopicDescription topicDescription = topicsResult.values().get(topic).get();
+            for (TopicPartitionInfo partitionInfo : topicDescription.partitions()) {
+              TopicPartition topicPartition = new TopicPartition(topic, partitionInfo.partition());
+              // 订阅单个分区
+              consumer.assign(Collections.singleton(topicPartition));
+              if (isFromBeginning) {
+                consumer.seekToBeginning(Collections.singleton(topicPartition));
+              }
+
+              while (true) {
+                ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(1000));
+                if (records.isEmpty()) {
+                  break;
+                }
+                for (ConsumerRecord<String, String> record : records) {
+                  try {
+                    process.process(record);
+                  } catch (Exception e) {
+                    // 捕获并打印异常信息
+                    e.printStackTrace();
+                  }
+                }
+              }
+            }
+          } catch (InterruptedException | ExecutionException e) {
+            e.printStackTrace();
+          }
+        });
+      }
+
+      // 关闭线程池
+      executor.shutdown();
+      try {
+        executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+      } catch (InterruptedException e) {
+        e.printStackTrace();
+      }
+    }
+  }
+
+  private KafkaConsumer<String, String> getSchemaChangeConsumer() {
+    Properties prop = new Properties();
+    prop.put("bootstrap.servers", bootstrapServers);
+    prop.put("group.id", "schema-change-retriever-group");
+    prop.put("enable.auto.commit", "true");
+    prop.put("auto.commit.interval.ms", "1000");
+    prop.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+    prop.put("key.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");
+    prop.put("value.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");
+    return new KafkaConsumer<>(prop);
+  }
+
   public static void main(String[] args) {
     KafkaAPI api = new KafkaAPI("192.168.230.128:9092");
-    Map<String, String> map = new HashMap<>();
-    map.put("delete.retention.ms", "86400020");
-    System.out.println(api.updateTopicConfigurations("test2.data",map));
+//    Map<String, String> map = new HashMap<>();
+//    map.put("delete.retention.ms", "86400020");
+//    System.out.println(api.updateTopicConfigurations("test2.data",map));
+//    List<String> topics = new ArrayList<>();
+//    topics.add("d01-test");
+//    api.processAllSchemaChange(topics, record -> {
+//      System.out.println(record);
+//    });
 //    Map<String, String> topicConfigurations = api.getTopicConfigurations("test2.data");
 //    System.out.println(topicConfigurations);
 //    List<KafkaTopicRecord> newest = api.getTopicRecords("test2.data", null, null, 9l, "newest");

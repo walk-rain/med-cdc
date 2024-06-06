@@ -14,6 +14,8 @@
         <result property="key"    column="key"    />
         <result property="config"    column="config"    />
         <result property="topic"    column="topic"    />
+        <result property="schemaHistoryTopic"    column="schema_history_topic"    />
+        <result property="schemaChangeTopic"    column="schema_change_topic"    />
         <result property="taskNum"    column="task_num"    />
         <result property="timestamp"    column="timestamp"    />
         <result property="createBy"    column="create_by"    />
@@ -46,6 +48,8 @@
             <if test="config != null  and config != ''"> and config like concat('%', #{config}, '%')</if>
             <if test="topic != null  and topic != ''"> and topic = #{topic}</if>
             <if test="taskNum != null"> and task_num = #{taskNum}</if>
+            <if test="schemaHistoryTopic != null  and schemaHistoryTopic != ''"> and schema_history_topic = #{schemaHistoryTopic}</if>
+            <if test="schemaChangeTopic != null  and schemaChangeTopic != ''"> and schema_change_topic = #{schemaChangeTopic}</if>
         </where>
     </select>
 
@@ -71,6 +75,8 @@
             <if test="config != null">config,</if>
             <if test="topic != null">topic,</if>
             <if test="taskNum != null">task_num,</if>
+            <if test="schemaHistoryTopic != null">schema_history_topic,</if>
+            <if test="schemaChangeTopic != null">schema_change_topic,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -86,6 +92,8 @@
             <if test="config != null">#{config},</if>
             <if test="topic != null">#{topic},</if>
             <if test="taskNum != null">#{taskNum},</if>
+            <if test="schemaHistoryTopic != null">#{schemaHistoryTopic},</if>
+            <if test="schemaChangeTopic != null">#{schemaChangeTopic},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -105,6 +113,8 @@
             <if test="config != null">config,</if>
             <if test="topic != null">topic,</if>
             <if test="taskNum != null">task_num,</if>
+            <if test="schemaHistoryTopic != null">schema_history_topic,</if>
+            <if test="schemaChangeTopic != null">schema_change_topic,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -120,6 +130,8 @@
             <if test="config != null">#{config},</if>
             <if test="topic != null">#{topic},</if>
             <if test="taskNum != null">#{taskNum},</if>
+            <if test="schemaHistoryTopic != null">#{schemaHistoryTopic},</if>
+            <if test="schemaChangeTopic != null">#{schemaChangeTopic},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -147,6 +159,8 @@
             <if test="config != null">config = #{config},</if>
             <if test="topic != null">topic = #{topic},</if>
             <if test="taskNum != null">task_num = #{taskNum},</if>
+            <if test="schemaHistoryTopic != null">schema_history_topic = #{schemaHistoryTopic},</if>
+            <if test="schemaChangeTopic != null">schema_change_topic = #{schemaChangeTopic},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.dbz.mapper.DbzSchemaChangeMapper">
+
+    <resultMap type="DbzSchemaChange" id="DbzSchemaChangeResult">
+        <result property="id"    column="id"    />
+        <result property="schemaChangeTopic"    column="schema_change_topic"    />
+        <result property="partition"    column="partition"    />
+        <result property="offset"    column="offset"    />
+        <result property="seqNo"    column="seq_no"    />
+        <result property="key"    column="key"    />
+        <result property="value"    column="value"    />
+        <result property="timestamp"    column="timestamp"    />
+        <result property="connector"    column="connector"    />
+        <result property="tableId"    column="table_id"    />
+        <result property="databaseName"    column="database_name"    />
+        <result property="schemaName"    column="schema_name"    />
+        <result property="tableName"    column="table_name"    />
+        <result property="sourceTsMs"    column="source_ts_ms"    />
+        <result property="tsMs"    column="ts_ms"    />
+        <result property="type"    column="type"    />
+        <result property="ddl"    column="ddl"    />
+        <result property="primaryKeys"    column="primary_keys"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectDbzSchemaChangeVo">
+        select id, schema_change_topic, `partition`, `offset`, seq_no, `key`, `value`, `timestamp`, connector, table_id, database_name, schema_name, table_name, source_ts_ms, ts_ms, `type`, ddl, primary_keys, create_by, create_time, update_by, update_time from dbz_schema_change
+    </sql>
+
+    <select id="selectDbzSchemaChangeList" parameterType="DbzSchemaChange" resultMap="DbzSchemaChangeResult">
+        <include refid="selectDbzSchemaChangeVo"/>
+        <where>
+            <if test="schemaChangeTopic != null  and schemaChangeTopic != ''"> and schema_change_topic like concat('%', #{schemaChangeTopic}, '%')</if>
+            <if test="partition != null "> and `partition` = #{partition}</if>
+            <if test="offset != null "> and `offset` = #{offset}</if>
+            <if test="seqNo != null "> and seq_no = #{seqNo}</if>
+            <if test="key != null  and key != ''"> and `key` = #{key}</if>
+            <if test="value != null  and value != ''"> and `value` = #{value}</if>
+            <if test="timestamp != null "> and `timestamp` = #{timestamp}</if>
+            <if test="connector != null  and connector != ''"> and connector = #{connector}</if>
+            <if test="tableId != null  and tableId != ''"> and table_id = #{tableId}</if>
+            <if test="databaseName != null  and databaseName != ''"> and database_name like concat('%', #{databaseName}, '%')</if>
+            <if test="schemaName != null  and schemaName != ''"> and schema_name like concat('%', #{schemaName}, '%')</if>
+            <if test="tableName != null  and tableName != ''"> and table_name like concat('%', #{tableName}, '%')</if>
+            <if test="sourceTsMs != null "> and source_ts_ms = #{sourceTsMs}</if>
+            <if test="tsMs != null "> and ts_ms = #{tsMs}</if>
+            <if test="type != null  and type != ''"> and `type` = #{type}</if>
+            <if test="ddl != null  and ddl != ''"> and ddl = #{ddl}</if>
+            <if test="primaryKeys != null  and primaryKeys != ''"> and primary_keys = #{primaryKeys}</if>
+        </where>
+    </select>
+
+    <select id="selectDbzSchemaChangeById" parameterType="Long" resultMap="DbzSchemaChangeResult">
+        <include refid="selectDbzSchemaChangeVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectDbzSchemaChangeByUniqueCols" parameterType="DbzSchemaChange" resultMap="DbzSchemaChangeResult">
+        <include refid="selectDbzSchemaChangeVo"/>
+        where schema_change_topic = #{schemaChangeTopic} and `partition` = #{partition} and `offset` = #{offset} and seq_no = #{seqNo}
+    </select>
+
+    <insert id="insertDbzSchemaChange" parameterType="DbzSchemaChange" useGeneratedKeys="true" keyProperty="id">
+        insert into dbz_schema_change
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="schemaChangeTopic != null and schemaChangeTopic != ''">schema_change_topic,</if>
+            <if test="partition != null">`partition`,</if>
+            <if test="offset != null">`offset`,</if>
+            <if test="seqNo != null">seq_no,</if>
+            <if test="key != null">`key`,</if>
+            <if test="value != null">`value`,</if>
+            <if test="timestamp != null">`timestamp`,</if>
+            <if test="connector != null">connector,</if>
+            <if test="tableId != null">table_id,</if>
+            <if test="databaseName != null">database_name,</if>
+            <if test="schemaName != null">schema_name,</if>
+            <if test="tableName != null">table_name,</if>
+            <if test="sourceTsMs != null">source_ts_ms,</if>
+            <if test="tsMs != null">ts_ms,</if>
+            <if test="type != null">`type`,</if>
+            <if test="ddl != null">ddl,</if>
+            <if test="primaryKeys != null">primary_keys,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="schemaChangeTopic != null and schemaChangeTopic != ''">#{schemaChangeTopic},</if>
+            <if test="partition != null">#{partition},</if>
+            <if test="offset != null">#{offset},</if>
+            <if test="seqNo != null">#{seqNo},</if>
+            <if test="key != null">#{key},</if>
+            <if test="value != null">#{value},</if>
+            <if test="timestamp != null">#{timestamp},</if>
+            <if test="connector != null">#{connector},</if>
+            <if test="tableId != null">#{tableId},</if>
+            <if test="databaseName != null">#{databaseName},</if>
+            <if test="schemaName != null">#{schemaName},</if>
+            <if test="tableName != null">#{tableName},</if>
+            <if test="sourceTsMs != null">#{sourceTsMs},</if>
+            <if test="tsMs != null">#{tsMs},</if>
+            <if test="type != null">#{type},</if>
+            <if test="ddl != null">#{ddl},</if>
+            <if test="primaryKeys != null">#{primaryKeys},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDbzSchemaChange" parameterType="DbzSchemaChange">
+        update dbz_schema_change
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="schemaChangeTopic != null and schemaChangeTopic != ''">schema_change_topic = #{schemaChangeTopic},</if>
+            <if test="partition != null">`partition` = #{partition},</if>
+            <if test="offset != null">`offset` = #{offset},</if>
+            <if test="seqNo != null">seq_no = #{seqNo},</if>
+            <if test="key != null">`key` = #{key},</if>
+            <if test="value != null">`value` = #{value},</if>
+            <if test="timestamp != null">`timestamp` = #{timestamp},</if>
+            <if test="connector != null">connector = #{connector},</if>
+            <if test="tableId != null">table_id = #{tableId},</if>
+            <if test="databaseName != null">database_name = #{databaseName},</if>
+            <if test="schemaName != null">schema_name = #{schemaName},</if>
+            <if test="tableName != null">table_name = #{tableName},</if>
+            <if test="sourceTsMs != null">source_ts_ms = #{sourceTsMs},</if>
+            <if test="tsMs != null">ts_ms = #{tsMs},</if>
+            <if test="type != null">`type` = #{type},</if>
+            <if test="ddl != null">ddl = #{ddl},</if>
+            <if test="primaryKeys != null">primary_keys = #{primaryKeys},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDbzSchemaChangeById" parameterType="Long">
+        delete from dbz_schema_change where id = #{id}
+    </delete>
+
+    <delete id="deleteDbzSchemaChangeByIds" parameterType="String">
+        delete from dbz_schema_change where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

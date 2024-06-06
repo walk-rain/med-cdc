@@ -551,4 +551,11 @@
   height: 24px; /* 固定宽度和高度，确保是圆形 */
   line-height: 14px; /* 控制行高，使文本在圆形中居中 */
 }
+
+pre {
+  background: #f0f0f0;
+  padding: 10px;
+  overflow: auto;
+  border-radius: 5px;
+}
 </style>

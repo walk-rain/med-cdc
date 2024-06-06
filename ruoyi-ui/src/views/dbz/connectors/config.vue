@@ -509,10 +509,13 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
                           if (this.compareVersions(version, '2.3') > 0) {
                             this.kafkaMeta.schemaHistoryTopic = this.form.properties['schema.history.internal.kafka.topic'];
                             this.kafkaMeta.serverName = this.form.properties['topic.prefix'];
-                            this.kafkaMeta.connectKey = '["' + this.form.properties['name'] + '",{"server":"' + this.kafkaMeta.serverName + '","database":"' + this.form.properties['database.names'] + '"}]';
                           } else {
                             this.kafkaMeta.schemaHistoryTopic = this.form.properties['database.history.kafka.topic'];
                             this.kafkaMeta.serverName = this.form.properties['database.server.name'];
+                          }
+                          if ((this.compareVersions(version, '2.3') > 0) && (/sqlserver/i.test(this.form.properties['connector.class']))) {
+                            this.kafkaMeta.connectKey = '["' + this.form.properties['name'] + '",{"server":"' + this.kafkaMeta.serverName + '","database":"' + this.form.properties['database.names'] + '"}]';
+                          } else {
                             this.kafkaMeta.connectKey = '["' + this.form.properties['name'] + '",{"server":"' + this.kafkaMeta.serverName + '"}]';
                           }
                           this.kafkaMeta.schemaChangeTopic = this.kafkaMeta.serverName;
@@ -550,7 +553,9 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
                     id: this.connectorId,
                     key: this.kafkaMeta.connectKey,
                     config: this.form.json,
-                    topic: this.kafkaMeta.dataTopicRegex
+                    topic: this.kafkaMeta.dataTopicRegex,
+                    schemaHistoryTopic: this.kafkaMeta.schemaHistoryTopic,
+                    schemaChangeTopic: this.kafkaMeta.schemaChangeTopic
                   });
                 } else if (this.configType === 'sink') {
                   updateConnectors({

@@ -50,6 +50,10 @@ public class DbzConnectors extends BaseEntity
 
   private Integer taskNum;
 
+  private String schemaHistoryTopic;
+
+  private String schemaChangeTopic;
+
   public Integer getTaskNum() {
     return taskNum;
   }
@@ -143,6 +147,22 @@ public class DbzConnectors extends BaseEntity
 
   public void setTimestamp(Long timestamp) {
     this.timestamp = timestamp;
+  }
+
+  public String getSchemaHistoryTopic() {
+    return schemaHistoryTopic;
+  }
+
+  public void setSchemaHistoryTopic(String schemaHistoryTopic) {
+    this.schemaHistoryTopic = schemaHistoryTopic;
+  }
+
+  public String getSchemaChangeTopic() {
+    return schemaChangeTopic;
+  }
+
+  public void setSchemaChangeTopic(String schemaChangeTopic) {
+    this.schemaChangeTopic = schemaChangeTopic;
   }
 
   @Override
