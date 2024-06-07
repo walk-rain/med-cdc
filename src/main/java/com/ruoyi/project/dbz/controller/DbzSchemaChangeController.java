@@ -103,5 +103,13 @@ public class DbzSchemaChangeController extends BaseController
   {
     dbzSchemaChangeService.getSchemaChangesFromClusterAndSave(clusterId, isFromBeginning);
   }
+
+  @PreAuthorize("@ss.hasPermi('dbz:change:remove')")
+  @Log(title = "结构跟踪", businessType = BusinessType.DELETE)
+  @DeleteMapping("/truncate")
+  public void truncate()
+  {
+    dbzSchemaChangeService.truncateDbzSchemaChangeCascade();
+  }
 }
 

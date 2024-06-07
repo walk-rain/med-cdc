@@ -15,10 +15,10 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="主题" prop="schemaChangeTopic">
+      <el-form-item label="主题信息" prop="schemaChangeTopic">
         <el-input
-          v-model="queryParams.schemaChangeTopic"
-          placeholder="请输入主题名称"
+          v-model="queryParams.uniqueKeys"
+          placeholder="请输入主题信息"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -97,8 +97,8 @@
           plain
           icon="el-icon-delete"
           size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
+          :disabled="isTruncateRunning"
+          @click="handleTruncate"
           v-hasPermi="['dbz:change:remove']"
         >清空</el-button>
       </el-col>
@@ -119,7 +119,7 @@
     <el-table v-loading="loading" :data="changeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" v-if="false"/>
       <el-table-column label="自增主键" align="center" prop="id" v-if="false"/>
-      <el-table-column label="主题" align="center" prop="schemaChangeTopic" sortable >
+      <el-table-column label="主题信息" align="center" prop="schemaChangeTopic" sortable >
         <template slot-scope="scope">
           <span>{{ scope.row.schemaChangeTopic + '_' + scope.row.partition + '_' + scope.row.offset + '_' + scope.row.seqNo}}</span>
         </template>
@@ -169,10 +169,10 @@
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['dbz:change:edit']"
-          >修改</el-button>
+            icon="el-icon-search"
+            @click="handleCheck(scope.row)"
+            v-hasPermi="['dbz:change:query']"
+          >字段详情</el-button>
 <!--          <el-button-->
 <!--            size="mini"-->
 <!--            type="text"-->
@@ -253,8 +253,16 @@
 </template>
 
 <script>
-import { listChange, getChange, delChange, addChange, updateChange, pullFromCluster } from "@/api/dbz/schemaChange";
-import { listCluster } from "@/api/dbz/cluster";
+import {
+  addChange,
+  delChange,
+  getChange,
+  listChange,
+  pullFromCluster,
+  truncate,
+  updateChange
+} from "@/api/dbz/schemaChange";
+import {listCluster} from "@/api/dbz/cluster";
 
 import hljs from "highlight.js/lib/highlight";
 //import sql from "highlight.js/lib/languages/sql";
@@ -304,6 +312,9 @@ export default {
         type: null,
         ddl: null,
         primaryKeys: null,
+        seqNo: null,
+        clusterId: null,
+        uniqueKeys: null,
       },
       // 表单参数
       form: {},
@@ -324,6 +335,7 @@ export default {
       isPulling: false,
       sqlDialogVisible: false,
       sqlContent: '',
+      isTruncateRunning: false,
     };
   },
   created() {
@@ -334,11 +346,20 @@ export default {
     getClusters() {
       listCluster().then(response => {
         this.clusterList = response.rows;
+        if (this.clusterList.length > 0) {
+          this.queryParams.clusterId = this.clusterList[0].id;
+        }
       });
     },
     /** 查询结构跟踪列表 */
     getList() {
       this.loading = true;
+      if (this.queryParams.uniqueKeys) {
+        [this.queryParams.schemaChangeTopic,
+          this.queryParams.partition,
+          this.queryParams.offset,
+          this.queryParams.seqNo] = this.queryParams.uniqueKeys.split('_');
+      }
       listChange(this.queryParams).then(response => {
         this.changeList = response.rows;
         this.total = response.total;
@@ -510,6 +531,31 @@ export default {
         console.error("Invalid JSON string for primaryKeys:", e);
         return 0;
       }
+    },
+    handleCheck(row) {
+      const uniqueKey = row.schemaChangeTopic + '_' + row.partition + '_' + row.offset + '_' + row.seqNo
+      const input = row.id + '@' + uniqueKey + '@' + row.clusterId
+      this.$router.push({
+        path: "/dbz/change-check/column",
+        name: 'ChangeColumn',
+        params: {
+          input: input,
+          id: row.id,
+          uniqueKey: uniqueKey
+        }
+      });
+    },
+    handleTruncate() {
+      this.$modal.confirm('是否清空数据').then(() => {
+        this.isTruncateRunning = true;
+        return truncate();
+      }).then(response => {
+        this.$modal.msgSuccess("清空成功");
+      }).catch(() => {
+        this.$modal.msgError("清空失败");
+      }).finally(() => {
+        this.isTruncateRunning = false;
+      });
     },
   }
 };

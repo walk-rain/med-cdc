@@ -6,6 +6,7 @@
 
     <resultMap type="DbzSchemaChange" id="DbzSchemaChangeResult">
         <result property="id"    column="id"    />
+        <result property="clusterId"    column="cluster_id"    />
         <result property="schemaChangeTopic"    column="schema_change_topic"    />
         <result property="partition"    column="partition"    />
         <result property="offset"    column="offset"    />
@@ -30,12 +31,13 @@
     </resultMap>
 
     <sql id="selectDbzSchemaChangeVo">
-        select id, schema_change_topic, `partition`, `offset`, seq_no, `key`, `value`, `timestamp`, connector, table_id, database_name, schema_name, table_name, source_ts_ms, ts_ms, `type`, ddl, primary_keys, create_by, create_time, update_by, update_time from dbz_schema_change
+        select id, cluster_id, schema_change_topic, `partition`, `offset`, seq_no, `key`, `value`, `timestamp`, connector, table_id, database_name, schema_name, table_name, source_ts_ms, ts_ms, `type`, ddl, primary_keys, create_by, create_time, update_by, update_time from dbz_schema_change
     </sql>
 
     <select id="selectDbzSchemaChangeList" parameterType="DbzSchemaChange" resultMap="DbzSchemaChangeResult">
         <include refid="selectDbzSchemaChangeVo"/>
         <where>
+            <if test="clusterId != null "> and cluster_id = #{clusterId}</if>
             <if test="schemaChangeTopic != null  and schemaChangeTopic != ''"> and schema_change_topic like concat('%', #{schemaChangeTopic}, '%')</if>
             <if test="partition != null "> and `partition` = #{partition}</if>
             <if test="offset != null "> and `offset` = #{offset}</if>
@@ -63,12 +65,13 @@
 
     <select id="selectDbzSchemaChangeByUniqueCols" parameterType="DbzSchemaChange" resultMap="DbzSchemaChangeResult">
         <include refid="selectDbzSchemaChangeVo"/>
-        where schema_change_topic = #{schemaChangeTopic} and `partition` = #{partition} and `offset` = #{offset} and seq_no = #{seqNo}
+        where cluster_id = #{clusterId} and schema_change_topic = #{schemaChangeTopic} and `partition` = #{partition} and `offset` = #{offset} and seq_no = #{seqNo}
     </select>
 
     <insert id="insertDbzSchemaChange" parameterType="DbzSchemaChange" useGeneratedKeys="true" keyProperty="id">
         insert into dbz_schema_change
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id,</if>
             <if test="schemaChangeTopic != null and schemaChangeTopic != ''">schema_change_topic,</if>
             <if test="partition != null">`partition`,</if>
             <if test="offset != null">`offset`,</if>
@@ -92,6 +95,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="clusterId != null">#{clusterId},</if>
             <if test="schemaChangeTopic != null and schemaChangeTopic != ''">#{schemaChangeTopic},</if>
             <if test="partition != null">#{partition},</if>
             <if test="offset != null">#{offset},</if>
@@ -119,6 +123,7 @@
     <update id="updateDbzSchemaChange" parameterType="DbzSchemaChange">
         update dbz_schema_change
         <trim prefix="SET" suffixOverrides=",">
+            <if test="clusterId != null">cluster_id = #{clusterId},</if>
             <if test="schemaChangeTopic != null and schemaChangeTopic != ''">schema_change_topic = #{schemaChangeTopic},</if>
             <if test="partition != null">`partition` = #{partition},</if>
             <if test="offset != null">`offset` = #{offset},</if>
@@ -154,4 +159,16 @@
             #{id}
         </foreach>
     </delete>
+
+    <update id="truncateDbzSchemaChange" >
+        TRUNCATE TABLE dbz_schema_change
+    </update>
+
+    <update id="disableForeignKeyChecks">
+        SET FOREIGN_KEY_CHECKS = 0
+    </update>
+
+    <update id="enableForeignKeyChecks">
+        SET FOREIGN_KEY_CHECKS = 1
+    </update>
 </mapper>

@@ -60,5 +60,11 @@ public interface DbzSchemaChangeMapper
   public int deleteDbzSchemaChangeByIds(Long[] ids);
 
   public List<DbzSchemaChange> selectDbzSchemaChangeByUniqueCols(DbzSchemaChange dbzSchemaChange);
+
+  public void truncateDbzSchemaChange();
+
+  public void disableForeignKeyChecks();
+
+  public void enableForeignKeyChecks();
 }
 

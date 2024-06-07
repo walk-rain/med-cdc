@@ -18,6 +18,8 @@ public class DbzSchemaChange extends BaseEntity
   /** 自增主键 */
   private Long id;
 
+  private Long clusterId;
+
   /** kafka中schema的变更主题名称 */
   @Excel(name = "kafka中schema的变更主题名称")
   private String schemaChangeTopic;
@@ -245,6 +247,14 @@ public class DbzSchemaChange extends BaseEntity
 
   public void setSeqNo(Integer seqNo) {
     this.seqNo = seqNo;
+  }
+
+  public Long getClusterId() {
+    return clusterId;
+  }
+
+  public void setClusterId(Long clusterId) {
+    this.clusterId = clusterId;
   }
 
   @Override

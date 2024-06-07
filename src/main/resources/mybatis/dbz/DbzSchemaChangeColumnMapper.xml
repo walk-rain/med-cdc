@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.dbz.mapper.DbzSchemaChangeColumnMapper">
+
+    <resultMap type="DbzSchemaChangeColumn" id="DbzSchemaChangeColumnResult">
+        <result property="id"    column="id"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="name"    column="name"    />
+        <result property="jdbcType"    column="jdbc_type"    />
+        <result property="nativeType"    column="native_type"    />
+        <result property="typeName"    column="type_name"    />
+        <result property="typeExpression"    column="type_expression"    />
+        <result property="charsetName"    column="charset_name"    />
+        <result property="length"    column="length"    />
+        <result property="scale"    column="scale"    />
+        <result property="position"    column="position"    />
+        <result property="optional"    column="optional"    />
+        <result property="autoIncremented"    column="auto_incremented"    />
+        <result property="generated"    column="generated"    />
+        <result property="comment"    column="comment"    />
+        <result property="defaultValueExpression"    column="default_value_expression"    />
+        <result property="enumValues"    column="enum_values"    />
+        <result property="keySeq"    column="key_seq"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="clusterId"    column="cluster_id"    />
+        <result property="schemaChangeTopic"    column="schema_change_topic"    />
+        <result property="partition"    column="partition"    />
+        <result property="offset"    column="offset"    />
+        <result property="seqNo"    column="seq_no"    />
+        <result property="tableName"    column="table_name"    />
+    </resultMap>
+
+    <sql id="selectDbzSchemaChangeColumnVo">
+        select * from (select col.id, col.parent_id, col.`name`, col.jdbc_type, col.native_type, col.type_name, col.type_expression,
+               col.charset_name, col.`length`, col.`scale`, col.`position`, col.`optional`, col.auto_incremented,
+               col.`generated`, col.`comment`, col.default_value_expression, col.enum_values, col.key_seq, col.create_by,
+               col.create_time, col.update_by, col.update_time,
+               sc.cluster_id, sc.table_name, sc.schema_change_topic, sc.`partition`, sc.`offset`, sc.seq_no
+        from dbz_schema_change_column col left join dbz_schema_change sc on col.parent_id = sc.id) r
+    </sql>
+
+    <select id="selectDbzSchemaChangeColumnList" parameterType="DbzSchemaChangeColumn" resultMap="DbzSchemaChangeColumnResult">
+        <include refid="selectDbzSchemaChangeColumnVo"/>
+        <where>
+            <if test="parentId != null "> and parent_id = #{parentId}</if>
+            <if test="name != null  and name != ''"> and `name` like concat('%', #{name}, '%')</if>
+            <if test="jdbcType != null  and jdbcType != ''"> and jdbc_type = #{jdbcType}</if>
+            <if test="nativeType != null  and nativeType != ''"> and native_type = #{nativeType}</if>
+            <if test="typeName != null  and typeName != ''"> and type_name like concat('%', #{typeName}, '%')</if>
+            <if test="typeExpression != null  and typeExpression != ''"> and type_expression = #{typeExpression}</if>
+            <if test="charsetName != null  and charsetName != ''"> and charset_name like concat('%', #{charsetName}, '%')</if>
+            <if test="length != null "> and `length` = #{length}</if>
+            <if test="scale != null "> and `scale` = #{scale}</if>
+            <if test="position != null "> and `position` = #{position}</if>
+            <if test="optional != null "> and optional = #{optional}</if>
+            <if test="autoIncremented != null "> and auto_incremented = #{autoIncremented}</if>
+            <if test="generated != null "> and `generated` = #{generated}</if>
+            <if test="comment != null  and comment != ''"> and comment = #{comment}</if>
+            <if test="defaultValueExpression != null  and defaultValueExpression != ''"> and default_value_expression = #{defaultValueExpression}</if>
+            <if test="enumValues != null  and enumValues != ''"> and enum_values = #{enumValues}</if>
+            <if test="keySeq != null "> and key_seq = #{keySeq}</if>
+
+            <if test="clusterId != null "> and cluster_id = #{clusterId}</if>
+            <if test="schemaChangeTopic != null "> and schema_change_topic like concat('%', #{schemaChangeTopic}, '%')</if>
+            <if test="partition != null "> and `partition` = #{partition}</if>
+            <if test="offset != null "> and `offset` = #{offset}</if>
+            <if test="seqNo != null "> and seq_no = #{seqNo}</if>
+            <if test="tableName != null "> and `table_name` like concat('%', #{tableName}, '%')</if>
+        </where>
+    </select>
+
+    <select id="selectDbzSchemaChangeColumnById" parameterType="Long" resultMap="DbzSchemaChangeColumnResult">
+        <include refid="selectDbzSchemaChangeColumnVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDbzSchemaChangeColumn" parameterType="DbzSchemaChangeColumn" useGeneratedKeys="true" keyProperty="id">
+        insert into dbz_schema_change_column
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="parentId != null">parent_id,</if>
+            <if test="name != null and name != ''">`name`,</if>
+            <if test="jdbcType != null">jdbc_type,</if>
+            <if test="nativeType != null">native_type,</if>
+            <if test="typeName != null">type_name,</if>
+            <if test="typeExpression != null">type_expression,</if>
+            <if test="charsetName != null">charset_name,</if>
+            <if test="length != null">`length`,</if>
+            <if test="scale != null">`scale`,</if>
+            <if test="position != null">`position`,</if>
+            <if test="optional != null">optional,</if>
+            <if test="autoIncremented != null">auto_incremented,</if>
+            <if test="generated != null">`generated`,</if>
+            <if test="comment != null">comment,</if>
+            <if test="defaultValueExpression != null">default_value_expression,</if>
+            <if test="enumValues != null">enum_values,</if>
+            <if test="keySeq != null">key_seq,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="parentId != null">#{parentId},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="jdbcType != null">#{jdbcType},</if>
+            <if test="nativeType != null">#{nativeType},</if>
+            <if test="typeName != null">#{typeName},</if>
+            <if test="typeExpression != null">#{typeExpression},</if>
+            <if test="charsetName != null">#{charsetName},</if>
+            <if test="length != null">#{length},</if>
+            <if test="scale != null">#{scale},</if>
+            <if test="position != null">#{position},</if>
+            <if test="optional != null">#{optional},</if>
+            <if test="autoIncremented != null">#{autoIncremented},</if>
+            <if test="generated != null">#{generated},</if>
+            <if test="comment != null">#{comment},</if>
+            <if test="defaultValueExpression != null">#{defaultValueExpression},</if>
+            <if test="enumValues != null">#{enumValues},</if>
+            <if test="keySeq != null">#{keySeq},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDbzSchemaChangeColumn" parameterType="DbzSchemaChangeColumn">
+        update dbz_schema_change_column
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="jdbcType != null">jdbc_type = #{jdbcType},</if>
+            <if test="nativeType != null">native_type = #{nativeType},</if>
+            <if test="typeName != null">type_name = #{typeName},</if>
+            <if test="typeExpression != null">type_expression = #{typeExpression},</if>
+            <if test="charsetName != null">charset_name = #{charsetName},</if>
+            <if test="length != null">`length` = #{length},</if>
+            <if test="scale != null">`scale` = #{scale},</if>
+            <if test="position != null">`position` = #{position},</if>
+            <if test="optional != null">optional = #{optional},</if>
+            <if test="autoIncremented != null">auto_incremented = #{autoIncremented},</if>
+            <if test="generated != null">`generated` = #{generated},</if>
+            <if test="comment != null">comment = #{comment},</if>
+            <if test="defaultValueExpression != null">default_value_expression = #{defaultValueExpression},</if>
+            <if test="enumValues != null">enum_values = #{enumValues},</if>
+            <if test="keySeq != null">key_seq = #{keySeq},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDbzSchemaChangeColumnById" parameterType="Long">
+        delete from dbz_schema_change_column where id = #{id}
+    </delete>
+
+    <delete id="deleteDbzSchemaChangeColumnByIds" parameterType="String">
+        delete from dbz_schema_change_column where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="truncateDbzSchemaChangeColumn" >
+        TRUNCATE TABLE dbz_schema_change_column
+    </update>
+</mapper>

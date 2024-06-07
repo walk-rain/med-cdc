@@ -63,5 +63,9 @@ public interface IDbzSchemaChangeService
 
   public void getSchemaChangesFromClusterAndSave(Long clusterId, boolean isFromBeginning);
 
+  public void truncateDbzSchemaChange();
+
+  public void truncateDbzSchemaChangeCascade();
+
 }
 

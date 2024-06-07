@@ -50,3 +50,10 @@ export function pullFromCluster(query) {
     params: query
   })
 }
+
+export function truncate() {
+  return request({
+    url: '/dbz/change/truncate',
+    method: 'delete'
+  })
+}
