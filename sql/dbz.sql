@@ -154,33 +154,6 @@ CREATE TABLE `mc_system`  (
 
 SET FOREIGN_KEY_CHECKS = 1;
 
-CREATE TABLE `dbz_schema_change` (
-    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '自增主键',
-    `schema_change_topic` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'kafka中schema的变更主题名称',
-    `partition` int NOT NULL COMMENT '主题的分区',
-    `offset` bigint NOT NULL COMMENT '记录的偏移量',
-    `key` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT 'key',
-    `value` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '值',
-    `timestamp` bigint DEFAULT NULL COMMENT '时间戳',
-    `connector` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '连接器',
-    `table_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '表的id',
-    `database_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '数据库名',
-    `schema_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT 'schema名称',
-    `table_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '表名称',
-    `source_ts_ms` bigint DEFAULT NULL COMMENT '业务发生的时间',
-    `ts_ms` bigint DEFAULT NULL COMMENT '同步到kafka主题里的时间',
-    `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '表结构变化的类型',
-    `ddl` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT 'sql语句',
-    `primary_keys` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '主键列表',
-    `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建者',
-    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-    `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新者',
-    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `dbz_schema_change_uniq` (`schema_change_topic`,`partition`,`offset`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='表结构跟踪表';
-
-
 -- 菜单 SQL
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
 VALUES ('连接管理', 0, 5, 'mc', NULL, NULL, 1, 0, 'M', '0', '0', NULL, 'link', 'admin', sysdate(), '', NULL, '');
@@ -386,32 +359,3 @@ values('同步配置删除', @parentId, '4',  '#', '', 1, 0, 'F', '0', '0', 'dbz
 
 insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
 values('同步配置导出', @parentId, '5',  '#', '', 1, 0, 'F', '0', '0', 'dbz:config:export',       '#', 'admin', sysdate(), '', null, '');
-
-
-INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
-VALUES ('数据结构', 0, 7, 'dbz', NULL, NULL, 1, 0, 'M', '0', '0', NULL, 'example', 'admin', sysdate(), '', NULL, '');
--- 按钮父菜单ID
-SELECT @parentId0 := LAST_INSERT_ID();
-
--- 菜单 SQL
-insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('结构跟踪', @parentId0, '1', 'change', 'dbz/change/index', 1, 0, 'C', '0', '0', 'dbz:change:list', '#', 'admin', sysdate(), '', null, '结构跟踪菜单');
-
--- 按钮父菜单ID
-SELECT @parentId := LAST_INSERT_ID();
-
--- 按钮 SQL
-insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('结构跟踪查询', @parentId, '1',  '#', '', 1, 0, 'F', '0', '0', 'dbz:change:query',        '#', 'admin', sysdate(), '', null, '');
-
-insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('结构跟踪新增', @parentId, '2',  '#', '', 1, 0, 'F', '0', '0', 'dbz:change:add',          '#', 'admin', sysdate(), '', null, '');
-
-insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('结构跟踪修改', @parentId, '3',  '#', '', 1, 0, 'F', '0', '0', 'dbz:change:edit',         '#', 'admin', sysdate(), '', null, '');
-
-insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('结构跟踪删除', @parentId, '4',  '#', '', 1, 0, 'F', '0', '0', 'dbz:change:remove',       '#', 'admin', sysdate(), '', null, '');
-
-insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('结构跟踪导出', @parentId, '5',  '#', '', 1, 0, 'F', '0', '0', 'dbz:change:export',       '#', 'admin', sysdate(), '', null, '');
