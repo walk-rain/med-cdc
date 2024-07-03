@@ -1,6 +1,8 @@
 package com.ruoyi.project.dbz.api;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MySQLTableStructure {
 
@@ -22,6 +24,9 @@ public class MySQLTableStructure {
     try {
       Connection connection = DriverManager.getConnection(JDBC_URL, JDBC_USER, JDBC_PASSWORD);
       extractTableStructure(connection, tableName);
+
+      List<String> tableList = getTableList(connection, "ry-vue", null, null, new String[]{"TABLE"});
+      System.out.println(tableList);
     } catch (SQLException e) {
       e.printStackTrace();
     }
@@ -127,6 +132,32 @@ public class MySQLTableStructure {
       String pkColumnName = primaryKeys.getString("COLUMN_NAME");
       System.out.printf("Primary Key: %s%n", pkColumnName);
     }
+  }
+
+  public static List<String> getTableList(Connection connection, String catalog, String schemaPattern, String tableNamePattern, String[] types) throws SQLException {
+    List<String> tableList = new ArrayList<>();
+    DatabaseMetaData metaData = connection.getMetaData();
+
+    ResultSet tables = metaData.getTables(catalog, schemaPattern, tableNamePattern, types);
+    while (tables.next()) {
+      String tableCat = tables.getString("TABLE_CAT");
+      String tableSchem = tables.getString("TABLE_SCHEM");
+      String tableName = tables.getString("TABLE_NAME");
+      String tableType = tables.getString("TABLE_TYPE");
+      String remarks = tables.getString("REMARKS");
+      //
+      String typeCat = tables.getString("TYPE_CAT");
+      String typeSchem = tables.getString("TYPE_SCHEM");
+      String typeName = tables.getString("TYPE_NAME");
+      String selfReferencingColName = tables.getString("SELF_REFERENCING_COL_NAME");
+      String refGeneration = tables.getString("REF_GENERATION");
+
+      System.out.println("Table Catalog: " + tableCat + "," + "Table Schema: " + tableSchem + "," + "Table Name: " + tableName + "," + "Table Type: " + tableType + "," + "Remarks: " + remarks + "," + "Type Catalog: " + typeCat + "," + "Type Schema: " + typeSchem + "," + "Type Name: " + typeName + "," + "Self Referencing Column Name: " + selfReferencingColName + "," + "Reference Generation: " + refGeneration);
+
+      tableList.add(tableName);
+    }
+
+    return tableList;
   }
 }
 
