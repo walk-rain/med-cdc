@@ -47,7 +47,7 @@ CREATE TABLE `dbz_connectors`  (
     `state` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '运行状态',
     `type` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '同步类型',
     `key` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT 'key',
-    `config` varchar(3000) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT 'connector配置',
+    `config` text CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci COMMENT 'connector配置',
     `topic` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT 'topic名称',
     `task_num` int DEFAULT NULL COMMENT 'task数量',
     `schema_history_topic` varchar(255) DEFAULT NULL COMMENT 'schema历史主题',

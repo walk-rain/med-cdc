@@ -43,7 +43,7 @@ CREATE TABLE `process_monitor_config`  (
 SET FOREIGN_KEY_CHECKS = 1;
 
 insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('采集告警', 0, 8, 'alert', NULL, 1, 0, 'M', '0', '0', NULL, 'email', 'admin', sysdate(), '', null, '');
+values('采集告警', 0, 9, 'alert', NULL, 1, 0, 'M', '0', '0', NULL, 'email', 'admin', sysdate(), '', null, '');
 
 SELECT @parentId0 := LAST_INSERT_ID();
 

@@ -66,7 +66,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 
 insert into sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values('数据采集【OGG】', 0, 7, 'ogg', NULL, 1, 0, 'M', '0', '0', NULL, 'exit-fullscreen', 'admin', sysdate(), '', null, '');
+values('数据采集【OGG】', 0, 8, 'ogg', NULL, 1, 0, 'M', '0', '0', NULL, 'exit-fullscreen', 'admin', sysdate(), '', null, '');
 
 SELECT @parentId0 := LAST_INSERT_ID();
 

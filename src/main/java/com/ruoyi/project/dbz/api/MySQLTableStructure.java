@@ -115,6 +115,7 @@ public class MySQLTableStructure {
       String dataType = columns.getString("TYPE_NAME");
       int columnSize = columns.getInt("COLUMN_SIZE");
       boolean isNullable = columns.getInt("NULLABLE") == DatabaseMetaData.columnNullable;
+      String remarks = columns.getString("REMARKS");
 
       System.out.printf("Column: %s, Data Type: %s, Size: %d, Nullable: %b%n",
           columnName, dataType, columnSize, isNullable);
