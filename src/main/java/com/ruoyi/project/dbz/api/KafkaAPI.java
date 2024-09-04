@@ -12,6 +12,8 @@ import org.apache.kafka.common.PartitionInfo;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.TopicPartitionInfo;
 import org.apache.kafka.common.config.ConfigResource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.ByteBuffer;
 import java.time.Duration;
@@ -20,6 +22,8 @@ import java.util.concurrent.*;
 import java.util.regex.Pattern;
 
 public class KafkaAPI {
+
+  private static final Logger log = LoggerFactory.getLogger(KafkaAPI.class);
 
   private final Properties properties = new Properties();
   private final String bootstrapServers;
@@ -401,6 +405,8 @@ public class KafkaAPI {
   }
 
   public void processConsumerOffsets(RecordProcess<ConsumerOffset> process, int batchSize) {
+    long startTime = System.currentTimeMillis();
+    log.info("Starting processConsumerOffsets");
     try (KafkaConsumer<byte[], byte[]> consumer = getConsumerOffsetsConsumer()) {
       List<PartitionInfo> partitionInfos = consumer.partitionsFor(CONSUMER_OFFSETS_TOPIC);
       ExecutorService executorService = Executors.newFixedThreadPool(partitionInfos.size());
@@ -420,7 +426,7 @@ public class KafkaAPI {
 
       executorService.shutdown();
       try {
-        executorService.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+        executorService.awaitTermination(100, TimeUnit.NANOSECONDS);
       } catch (InterruptedException e) {
         e.printStackTrace();
       }
@@ -428,6 +434,8 @@ public class KafkaAPI {
       // 错误处理
       e.printStackTrace();
     }
+    long endTime = System.currentTimeMillis();
+    log.info("Finished processConsumerOffsets, execution time: {} ms", (endTime - startTime));
   }
 
   public void processConsumerPartition(KafkaConsumer<byte[], byte[]> consumer,
@@ -645,47 +653,68 @@ public class KafkaAPI {
    * @param process 对每个分区进行操作的回调接口。该接口的实现应包含对分区具体操作的定义。
    */
   public void processTopicPartitions(String topic, RecordProcess<KafkaTopicPartition> process) {
+    long startTime = System.currentTimeMillis();
+    log.info("Starting processTopicPartitions for topic: {}", topic);
     // 配置 Kafka Admin Client
     Properties adminProperties = new Properties();
     adminProperties.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
 
-    //Thread.currentThread().setContextClassLoader(null);
-    try (AdminClient adminClient = AdminClient.create(adminProperties);
-         KafkaConsumer<String, String> consumer = getTopicConsumer()) {
+    try (AdminClient adminClient = AdminClient.create(adminProperties)) {
       // 获取 topic 的描述信息
       DescribeTopicsResult topicsResult = adminClient.describeTopics(Collections.singletonList(topic));
       TopicDescription topicDescription = topicsResult.values().get(topic).get();
 
+      ExecutorService executor = Executors.newFixedThreadPool(topicDescription.partitions().size());
+      List<Future<?>> futures = new ArrayList<>();
+
       for (TopicPartitionInfo partitionInfo : topicDescription.partitions()) {
-          TopicPartition topicPartition = new TopicPartition(topic, partitionInfo.partition());
-          // 订阅单个分区
-          consumer.assign(Collections.singleton(topicPartition));
+        futures.add(executor.submit(() -> {
+          log.info("Processing partition: {}", partitionInfo.partition());
+          try (KafkaConsumer<String, String> consumer = getTopicConsumer()) {
+            TopicPartition topicPartition = new TopicPartition(topic, partitionInfo.partition());
+            // 订阅单个分区
+            consumer.assign(Collections.singleton(topicPartition));
 
-          // 获取最早和最新的偏移量
-          consumer.seekToBeginning(Collections.singleton(topicPartition));
-          long startOffset = consumer.position(topicPartition);
+            // 获取最早和最新的偏移量
+            consumer.seekToBeginning(Collections.singleton(topicPartition));
+            long startOffset = consumer.position(topicPartition);
 
-          consumer.seekToEnd(Collections.singleton(topicPartition));
-          long endOffset = consumer.position(topicPartition);
+            consumer.seekToEnd(Collections.singleton(topicPartition));
+            long endOffset = consumer.position(topicPartition);
 
-          KafkaTopicPartition item = new KafkaTopicPartition();
-          item.setTopic(topicPartition.topic());
-          item.setPartition(topicPartition.partition());
-          item.setStart(startOffset);
-          item.setEnd(endOffset);
+            KafkaTopicPartition item = new KafkaTopicPartition();
+            item.setTopic(topicPartition.topic());
+            item.setPartition(topicPartition.partition());
+            item.setStart(startOffset);
+            item.setEnd(endOffset);
 
-          if (endOffset > 0) {
-            consumer.seek(topicPartition, endOffset - 1);
-            ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(1000));
-            if (!records.isEmpty()) {
-              item.setLastTimestamp(records.iterator().next().timestamp());
+            if (endOffset > 0) {
+              consumer.seek(topicPartition, endOffset - 1);
+              ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(1000));
+              if (!records.isEmpty()) {
+                item.setLastTimestamp(records.iterator().next().timestamp());
+              }
             }
+            process.process(item);
+            log.info("Processed partition: {}, startOffset: {}, endOffset: {}, lastTimestamp: {}",
+                topicPartition.partition(), startOffset, endOffset, item.getLastTimestamp());
+          } catch (Exception ex) {
+            log.error("Error processing partition: {}", partitionInfo.partition(), ex);
           }
-          process.process(item);
+        }));
       }
+
+      for (Future<?> future : futures) {
+        future.get(); // 等待所有任务完成
+      }
+
+      executor.shutdown();
     } catch (InterruptedException | ExecutionException ex) {
-      ex.printStackTrace();
+      log.error("Error in processTopicPartitions", ex);
     }
+
+    long endTime = System.currentTimeMillis();
+    log.info("Finished processTopicPartitions for topic: {}, execution time: {} ms", topic, (endTime - startTime));
   }
 
   /**

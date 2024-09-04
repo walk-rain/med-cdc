@@ -10,6 +10,8 @@ import com.ruoyi.project.dbz.common.TimeUtil;
 import com.ruoyi.project.dbz.domain.*;
 import com.ruoyi.project.dbz.service.*;
 import org.apache.kafka.common.TopicPartition;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +23,8 @@ import java.util.concurrent.CompletableFuture;
 
 @Service
 public class DbzConfigServiceImpl implements IDbzConfigService {
+
+  private static final Logger log = LoggerFactory.getLogger(DbzConfigServiceImpl.class);
 
   @Autowired
   private IDbzConnectorsService dbzConnectorsService;
@@ -175,6 +179,8 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
 
   @Override
   public List<ConsumerOffset> getConsumerOffsets(Long clusterId, String connectorName, String topic) {
+    long startTime = System.currentTimeMillis();
+    log.info("Starting getConsumerOffsets for topic: {}", topic);
     DbzCluster dbzCluster = getClusterById(clusterId);
     if (dbzCluster == null) {
       return null;
@@ -197,7 +203,8 @@ public class DbzConfigServiceImpl implements IDbzConfigService {
     offsetsParam.setClusterId(clusterId);
     offsetsParam.setConsumerGroup("connect-" + connectorName);
     List<DbzConsumerOffsets> dbzConsumerOffsets = dbzConsumerOffsetsService.selectDbzConsumerOffsetsList(offsetsParam);
-
+    long endTime = System.currentTimeMillis();
+    log.info("Finished getConsumerOffsets for topic: {}, execution time: {} ms", topic, (endTime - startTime));
     // 映射对象并返回
     return mapConsumerOffsets(dbzConsumerOffsets);
   }
