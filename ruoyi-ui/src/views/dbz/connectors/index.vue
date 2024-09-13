@@ -144,7 +144,7 @@
       </el-table-column>
       <el-table-column label="运行状态" align="center" prop="state" sortable>
         <template slot-scope="scope">
-          <el-tag size="small" :type="scope.row.state === 'RUNNING' ? 'success' : 'danger'">{{scope.row.state}}</el-tag>
+          <el-tag size="small" :type="getTagType(scope.row.state)">{{scope.row.state}}</el-tag>
           <span v-if="scope.row.taskNum != null" class="task-num-circle">
             {{ scope.row.taskNum }}
           </span>
@@ -245,7 +245,7 @@
 <script>
     import { listConnectors, getConnectors, delConnectors, addConnectors, updateConnectors, listConnectorsByClusterId, getCountByClusterId, refreshDelay} from "@/api/dbz/connectors";
     import { listPlugin } from "@/api/dbz/plugin";
-    import { listSystem } from "@/api/dbz/mcsystem"
+    import { listAllSystem } from "@/api/dbz/mcsystem"
     import hljs from "highlight.js/lib/highlight";
     import "highlight.js/styles/github-gist.css";
 
@@ -292,6 +292,7 @@
                     systemId: null,
                     state: null,
                     type: null,
+                    deleted: false
                 },
                 // 表单参数
                 form: {},
@@ -320,8 +321,8 @@
         },
         methods: {
             getSystems() {
-              listSystem().then(response => {
-                this.systemList = response.rows;
+              listAllSystem().then(response => {
+                this.systemList = response.data;
               });
             },
             /** 查询同步进程列表 */
@@ -517,6 +518,15 @@
                 });
               }
           },
+          getTagType(state) {
+            if (state === 'RUNNING') {
+              return 'success';
+            } else if (state === 'STOPPED' || state === 'PAUSE') {
+              return 'info';
+            } else {
+              return 'danger';
+            }
+          },
         }
     };
 </script>
@@ -543,13 +553,14 @@
   display: inline-block;
   font-weight: bold;
   color: white;
-  background-color: cornflowerblue;
+  background-color: darkgray;
   padding: 5px; /* 适当的内边距，使内容位于圆形中心 */
   border-radius: 50%; /* 圆形边框 */
   text-align: center; /* 使文本居中 */
   width: 24px; /* 固定宽度和高度，确保是圆形 */
   height: 24px; /* 固定宽度和高度，确保是圆形 */
   line-height: 14px; /* 控制行高，使文本在圆形中居中 */
+  white-space: nowrap;
 }
 
 pre {

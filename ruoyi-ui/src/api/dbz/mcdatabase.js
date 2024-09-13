@@ -9,6 +9,14 @@ export function listDatabase(query) {
   })
 }
 
+export function listAllDatabase(query) {
+  return request({
+    url: '/dbz/database/listAll',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询数据库连接信息详细
 export function getDatabase(id) {
   return request({

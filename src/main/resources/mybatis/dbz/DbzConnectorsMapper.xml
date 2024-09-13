@@ -16,6 +16,7 @@
         <result property="topic"    column="topic"    />
         <result property="schemaHistoryTopic"    column="schema_history_topic"    />
         <result property="schemaChangeTopic"    column="schema_change_topic"    />
+        <result property="deleted"    column="deleted"    />
         <result property="taskNum"    column="task_num"    />
         <result property="timestamp"    column="timestamp"    />
         <result property="createBy"    column="create_by"    />
@@ -27,7 +28,8 @@
     <sql id="selectDbzConnectorsVo">
         select * from (
         select b.`timestamp`, a.* from dbz_connectors a
-            left join dbz_connect_offsets b on a.`key` = b.`key` and a.cluster_id = b.cluster_id
+            left join (select cluster_id, topic_name, max(last_timestamp) as `timestamp` from dbz_topic_partitions GROUP BY cluster_id, topic_name) b
+                on a.topic = b.topic_name and a.cluster_id = b.cluster_id
         where a.type = 'source'
         union all
         select b.`timestamp`, a.* from dbz_connectors a
@@ -50,6 +52,7 @@
             <if test="taskNum != null"> and task_num = #{taskNum}</if>
             <if test="schemaHistoryTopic != null  and schemaHistoryTopic != ''"> and schema_history_topic = #{schemaHistoryTopic}</if>
             <if test="schemaChangeTopic != null  and schemaChangeTopic != ''"> and schema_change_topic = #{schemaChangeTopic}</if>
+            <if test="deleted != null"> and deleted = #{deleted}</if>
         </where>
     </select>
 
@@ -77,6 +80,7 @@
             <if test="taskNum != null">task_num,</if>
             <if test="schemaHistoryTopic != null">schema_history_topic,</if>
             <if test="schemaChangeTopic != null">schema_change_topic,</if>
+            <if test="deleted != null">deleted,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -94,6 +98,7 @@
             <if test="taskNum != null">#{taskNum},</if>
             <if test="schemaHistoryTopic != null">#{schemaHistoryTopic},</if>
             <if test="schemaChangeTopic != null">#{schemaChangeTopic},</if>
+            <if test="deleted != null">#{deleted},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -115,6 +120,7 @@
             <if test="taskNum != null">task_num,</if>
             <if test="schemaHistoryTopic != null">schema_history_topic,</if>
             <if test="schemaChangeTopic != null">schema_change_topic,</if>
+            <if test="deleted != null">deleted,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -132,6 +138,7 @@
             <if test="taskNum != null">#{taskNum},</if>
             <if test="schemaHistoryTopic != null">#{schemaHistoryTopic},</if>
             <if test="schemaChangeTopic != null">#{schemaChangeTopic},</if>
+            <if test="deleted != null">#{deleted},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -161,6 +168,7 @@
             <if test="taskNum != null">task_num = #{taskNum},</if>
             <if test="schemaHistoryTopic != null">schema_history_topic = #{schemaHistoryTopic},</if>
             <if test="schemaChangeTopic != null">schema_change_topic = #{schemaChangeTopic},</if>
+            <if test="deleted != null">schema_change_topic = #{deleted},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
@@ -186,6 +194,28 @@
 
     <delete id="deleteDbzConnectorsNameExcept" parameterType="String">
         delete from dbz_connectors where name not in
+        <foreach item="name" collection="array" open="(" separator="," close=")">
+            #{name}
+        </foreach>
+    </delete>
+
+    <delete id="delMarkDbzConnectorsById" parameterType="Long">
+        update dbz_connectors set `deleted` = true where id = #{id}
+    </delete>
+
+    <delete id="delMarkDbzConnectorsByName" parameterType="String">
+        update dbz_connectors set `deleted` = true where name = #{name}
+    </delete>
+
+    <delete id="delMarkDbzConnectorsByIds" parameterType="String">
+        update dbz_connectors set `deleted` = true where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="delMarkDbzConnectorsNameExcept" parameterType="String">
+        update dbz_connectors set `deleted` = true where name not in
         <foreach item="name" collection="array" open="(" separator="," close=")">
             #{name}
         </foreach>

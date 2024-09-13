@@ -54,6 +54,8 @@ public class DbzConnectors extends BaseEntity
 
   private String schemaChangeTopic;
 
+  private Boolean deleted;
+
   public Integer getTaskNum() {
     return taskNum;
   }
@@ -165,19 +167,31 @@ public class DbzConnectors extends BaseEntity
     this.schemaChangeTopic = schemaChangeTopic;
   }
 
+  public Boolean getDeleted() {
+    return deleted;
+  }
+
+  public void setDeleted(Boolean deleted) {
+    this.deleted = deleted;
+  }
+
   @Override
   public String toString() {
-    return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("clusterId", getClusterId())
-            .append("name", getName())
-            .append("systemId", getSystemId())
-            .append("state", getState())
-            .append("type", getType())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+    return "DbzConnectors{" +
+        "id=" + id +
+        ", clusterId=" + clusterId +
+        ", name='" + name + '\'' +
+        ", systemId=" + systemId +
+        ", state='" + state + '\'' +
+        ", type='" + type + '\'' +
+        ", key='" + key + '\'' +
+        ", config='" + config + '\'' +
+        ", topic='" + topic + '\'' +
+        ", timestamp=" + timestamp +
+        ", taskNum=" + taskNum +
+        ", schemaHistoryTopic='" + schemaHistoryTopic + '\'' +
+        ", schemaChangeTopic='" + schemaChangeTopic + '\'' +
+        ", deleted=" + deleted +
+        '}';
   }
 }

@@ -72,6 +72,14 @@ public interface DbzConnectorsMapper
    */
   public int deleteDbzConnectorsByIds(Long[] ids);
 
+  public int delMarkDbzConnectorsById(Long id);
+
+  public int delMarkDbzConnectorsByName(String name);
+
+  public int delMarkDbzConnectorsNameExcept(String[] names);
+
+  public int delMarkDbzConnectorsByIds(Long[] ids);
+
   @Select("SELECT state, COUNT(*) as count FROM dbz_connectors WHERE cluster_id = #{clusterId} GROUP BY state")
   List<Map<String, Object>> getStateCountByClusterId(@Param("clusterId") Long clusterId);
 

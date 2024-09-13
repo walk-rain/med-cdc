@@ -193,6 +193,19 @@ public class KafkaConnectService {
     return statusList;
   }
 
+  public List<Status> getAllConnectorStatus(DbzCluster dbzCluster, List<String> names) {
+    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
+    List<Status> statusList = new ArrayList<>();
+    for (String item : names) {
+      statusList.add(getConnectorStatus(resourceUrl, item));
+    }
+    return statusList;
+  }
+
+  public List<String> lisConnectors(DbzCluster dbzCluster) {
+    return listConnectors("http://" + dbzCluster.getConnectServers() + "/connectors");
+  }
+
   public static DbzResponse restartWorker(String resourceUrl, String connectorName, int taskId) {
     try {
       RestTemplate restTemplate = new RestTemplate();

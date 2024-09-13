@@ -100,7 +100,7 @@
 </template>
 <script>
 import { getVersion, getConfig, getUsers, getDbaFiles } from "@/api/dbz/databaseinfo"
-import {listSystem} from "@/api/dbz/mcsystem";
+import { listAllSystem } from "@/api/dbz/mcsystem";
   export default {
     name: "DbDetail",
     data() {
@@ -135,8 +135,8 @@ import {listSystem} from "@/api/dbz/mcsystem";
       this.dbId = this.$route.params.dbId;
       this.userQueryParams.dbId = this.dbId;
       this.fetchOracleVersion();
-      listSystem().then(response => {
-        this.systemList = response.rows
+      listAllSystem().then(response => {
+        this.systemList = response.data
       })
       this.fetchOracleLogConfig();
       this.fetchUsers();

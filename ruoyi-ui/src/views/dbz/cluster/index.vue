@@ -81,7 +81,7 @@
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-check"
+            icon="el-icon-circle-check"
             @click="handleCheck(scope.row)"
             v-hasPermi="['dbz:cluster:edit']"
           >查看</el-button>

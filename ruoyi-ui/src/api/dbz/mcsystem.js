@@ -9,6 +9,14 @@ export function listSystem(query) {
   })
 }
 
+export function listAllSystem(query) {
+  return request({
+    url: '/dbz/system/listAll',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询系统信息详细
 export function getSystem(id) {
   return request({

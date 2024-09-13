@@ -44,7 +44,7 @@ public class DbzConnectorsController extends BaseController
   @GetMapping("/list")
   public TableDataInfo list(DbzConnectors dbzConnectors)
   {
-    dbzConnectorsService.getConnectors(dbzConnectors.getClusterId());
+    dbzConnectorsService.getConnectors(dbzConnectors);
     startPage();
     List<DbzConnectors> list = dbzConnectorsService.selectDbzConnectorsList(dbzConnectors);
     return getDataTable(list);
@@ -103,7 +103,7 @@ public class DbzConnectorsController extends BaseController
   @DeleteMapping("/{ids}")
   public AjaxResult remove(@PathVariable Long[] ids)
   {
-    return toAjax(dbzConnectorsService.deleteDbzConnectorsByIds(ids));
+    return toAjax(dbzConnectorsService.delMarkDbzConnectorsByIds(ids));
   }
 
   @PreAuthorize("@ss.hasPermi('dbz:connectors:list')")

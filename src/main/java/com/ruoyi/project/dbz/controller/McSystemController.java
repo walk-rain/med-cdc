@@ -46,6 +46,13 @@ public class McSystemController extends BaseController
         return getDataTable(list);
     }
 
+    @PreAuthorize("@ss.hasPermi('dbz:system:list')")
+    @GetMapping("/listAll")
+    public AjaxResult listAll(McSystem mcSystem)
+    {
+        return success(mcSystemService.selectMcSystemList(null));
+    }
+
     /**
      * 导出系统信息列表
      */
