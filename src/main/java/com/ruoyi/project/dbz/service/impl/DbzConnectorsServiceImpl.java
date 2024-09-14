@@ -10,6 +10,7 @@ import com.ruoyi.project.dbz.common.StringFilter;
 import com.ruoyi.project.dbz.domain.*;
 import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
 import com.ruoyi.project.dbz.service.IDbzConfigService;
+import com.ruoyi.project.dbz.service.IDbzTopicOffsetsHistoryService;
 import com.ruoyi.project.dbz.service.KafkaConnectService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -39,6 +40,9 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
 
   @Autowired
   private IDbzConfigService dbzConfigService;
+
+  @Autowired
+  IDbzTopicOffsetsHistoryService dbzTopicOffsetsHistoryService;
 
   /**
    * 查询同步进程
@@ -240,7 +244,8 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   public boolean refreshDelay(Long clusterId) {
     // 创建 CompletableFuture 对象来并行执行两个任务
     CompletableFuture<Void> connectTask = CompletableFuture.runAsync(() -> {
-      dbzConfigService.updateConnectOffset(clusterId);
+      //dbzConfigService.updateConnectOffset(clusterId);
+      dbzTopicOffsetsHistoryService.receiveTopicOffsetsFromCluster(clusterId);
     });
 
     CompletableFuture<Void> consumerTask = CompletableFuture.runAsync(() -> {
