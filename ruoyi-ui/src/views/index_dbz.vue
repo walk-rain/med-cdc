@@ -125,6 +125,7 @@
 import { listTopic } from "@/api/dbz/topics"
 import { getIncrement } from "@/api/dbz/topicOffsetsHistory"
 import { getConsumerIncrement } from "@/api/dbz/consumerOffsetsHistory"
+import { getCountByClusterId } from "@/api/dbz/connectors"
 
 import LineChart from "@/views/dbz/dashboard/LineChart.vue";
 import BarChart from "@/views/dbz/dashboard/BarChart.vue";
@@ -193,6 +194,7 @@ export default {
             this.connect.servers = this.currentCluster.connectServers
           }
           this.getAllTopics();
+          this.getConnectorCounts();
           this.getTopicOffsetsIncrement();
           this.getConsumerOffsetsIncrement();
         }
@@ -218,6 +220,11 @@ export default {
           count += this.topicRecordCountList[i].topicSize;
         }
         this.kafka.recordNum = count;
+      });
+    },
+    getConnectorCounts() {
+      getCountByClusterId(this.clusterId).then(response => {
+        this.connect.num = response.data.total
       });
     },
     getTopicOffsetsIncrement() {
@@ -253,7 +260,7 @@ export default {
         this.consumerOffsetList = response.data
         this.offsetsData.sink = [];
         this.offsetsData.sinkInc = [];
-        this.connect.num = this.consumerOffsetList.length;
+        //this.connect.num = this.consumerOffsetList.length;
         for (let i = 0; i < this.consumerOffsetList.length; i++) {
           this.offsetsData.sink.push([this.consumerOffsetList[i].timestamp, this.consumerOffsetList[i].offset])
           this.offsetsData.sinkInc.push([this.consumerOffsetList[i].timestamp, this.consumerOffsetList[i].offsetIncrement])
