@@ -17,7 +17,15 @@
     <el-row>
       <el-col :span="12" class="card-box">
         <el-card>
-          <div slot="header"><span><i class="el-icon-s-grid"></i> Kafka 基本信息</span></div>
+          <div slot="header">
+            <span><i class="el-icon-s-grid"></i> Kafka 基本信息</span>
+            <el-button
+              style="float: right; padding: 3px 0"
+              type="text"
+              icon="el-icon-d-arrow-right"
+              @click="checkTopics()"
+            ></el-button>
+          </div>
           <div class="el-table el-table--enable-row-hover el-table--medium">
             <table cellspacing="0" style="width: 100%;">
               <thead>
@@ -46,7 +54,15 @@
       </el-col>
       <el-col :span="12" class="card-box">
         <el-card>
-          <div slot="header"><span><i class="el-icon-connection"></i> Kafka Connect 基本信息</span></div>
+          <div slot="header">
+            <span><i class="el-icon-connection"></i> Kafka Connect 基本信息</span>
+            <el-button
+              style="float: right; padding: 3px 0"
+              type="text"
+              icon="el-icon-d-arrow-right"
+              @click="checkConnectors()"
+            ></el-button>
+          </div>
           <div class="el-table el-table--enable-row-hover el-table--medium">
             <table cellspacing="0" style="width: 100%;">
               <thead>
@@ -289,6 +305,16 @@ export default {
       this.getTopicOffsetsIncrement();
       this.getConsumerOffsetsIncrement();
     },
+    checkConnectors() {
+      if (this.clusterId) {
+        this.$router.push("/dbz/cluster-check/connectors/" + this.clusterId);
+      }
+    },
+    checkTopics() {
+      if (this.clusterId) {
+        this.$router.push("/dbz/topic-check/" + this.clusterId);
+      }
+    }
   }
 };
 </script>
