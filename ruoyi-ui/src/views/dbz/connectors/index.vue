@@ -174,20 +174,54 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['dbz:connectors:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-circle-check"
-            @click="handleCheck(scope.row)"
-            v-hasPermi="['dbz:connectors:query']"
-          >详细</el-button>
+          <el-tooltip content="修改" placement="top">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-edit"
+              @click="handleUpdate(scope.row.id)"
+              v-hasPermi="['dbz:connectors:edit']"
+            ></el-button>
+          </el-tooltip>
+          <el-tooltip content="启动" placement="top">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-video-play"
+              :disabled="scope.row.state === 'RUNNING'"
+              @click="handleStartTask(scope.row.id)"
+              v-hasPermi="['dbz:connectors:edit']"
+            ></el-button>
+          </el-tooltip>
+          <el-tooltip content="停止" placement="top">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-video-pause"
+              :disabled="scope.row.state !== 'RUNNING'"
+              @click="handleStopTask(scope.row.id)"
+              v-hasPermi="['dbz:connectors:edit']"
+            ></el-button>
+          </el-tooltip>
+          <el-tooltip content="重启" placement="top">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-refresh-left"
+              :disabled="scope.row.state !== 'RUNNING'"
+              @click="handleRestartTask(scope.row.id)"
+              v-hasPermi="['dbz:connectors:edit']"
+            ></el-button>
+          </el-tooltip>
+          <el-tooltip content="详细" placement="top">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-circle-check"
+              @click="handleCheck(scope.row)"
+              v-hasPermi="['dbz:connectors:query']"
+            ></el-button>
+          </el-tooltip>
         </template>
       </el-table-column>
     </el-table>
@@ -246,6 +280,8 @@
     import { listConnectors, getConnectors, delConnectors, addConnectors, updateConnectors, listConnectorsByClusterId, getCountByClusterId, refreshDelay} from "@/api/dbz/connectors";
     import { listPlugin } from "@/api/dbz/plugin";
     import { listAllSystem } from "@/api/dbz/mcsystem"
+    import {restart, start, stop} from "@/api/dbz/config";
+
     import hljs from "highlight.js/lib/highlight";
     import "highlight.js/styles/github-gist.css";
 
@@ -336,17 +372,6 @@
                   this.connectorStatistics.failedNum = 0;
                   this.connectorStatistics.stoppedNum = 0;
                   this.connectorStatistics.otherNum = 0;
-                  // this.connectorsList.forEach((value)=>{
-                  //     if (value.state === "RUNNING") {
-                  //         this.connectorStatistics.runningNum ++;
-                  //     } else if (value.state === "DEGRADED") {
-                  //         this.connectorStatistics.degradedNum ++;
-                  //     } else if (value.state === "FAILED") {
-                  //         this.connectorStatistics.failedNum ++;
-                  //     } else if (value.state === "PAUSED" || value.state === "STOPPED") {
-                  //         this.connectorStatistics.pausedNum ++;
-                  //     }
-                  // })
                   getCountByClusterId(this.clusterId).then(response => {
                     this.connectorStatistics.totalNum = response.data.total
                     response.data.stateCounts.forEach((item)=>{
@@ -526,6 +551,48 @@
             } else {
               return 'danger';
             }
+          },
+          handleStartTask(id) {
+            this.$modal.confirm('是否确认启动').then(function() {
+              return start(id);
+            }).then((response) => {
+              this.getList();
+              if (response.data.good === true) {
+                this.$modal.msgSuccess("启动成功");
+              } else {
+                this.$modal.msgError("启动失败：" + response.data.msg);
+              }
+            }).catch(() => {
+              this.$modal.msgError("启动失败");
+            });
+          },
+          handleStopTask(id) {
+            this.$modal.confirm('是否确认停止').then(function() {
+              return stop(id);
+            }).then((response) => {
+              this.getList();
+              if (response.data.good === true) {
+                this.$modal.msgSuccess("停止成功");
+              } else {
+                this.$modal.msgError("停止失败：" + response.data.msg);
+              }
+            }).catch(() => {
+              this.$modal.msgError("停止失败");
+            });
+          },
+          handleRestartTask(id) {
+            this.$modal.confirm('是否确认重启').then(function() {
+              return restart(id);
+            }).then((response) => {
+              this.getList();
+              if (response.data.good === true) {
+                this.$modal.msgSuccess("重启成功");
+              } else {
+                this.$modal.msgError("重启失败：" + response.data.msg);
+              }
+            }).catch(() => {
+              this.$modal.msgError("重启失败");
+            });
           },
         }
     };
