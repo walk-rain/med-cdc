@@ -6,35 +6,86 @@
         <el-col :span="4">
           <div>
             <el-statistic title="全部">
-              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.totalNum}} </template>
+              <template slot="formatter">
+                <el-button
+                  type="primary"
+                  round="true"
+                  plain="true"
+                  @click="getListBySates('-')"
+                  style="font-size: 40px; padding: 0; line-height: inherit;"
+                >
+                  {{connectorStatistics.totalNum}}
+                </el-button>
+              </template>
             </el-statistic>
           </div>
         </el-col>
         <el-col :span="4">
           <div>
             <el-statistic title="运行">
-              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.runningNum}} </template>
+              <template slot="formatter">
+                <el-button
+                  type="success"
+                  round="true"
+                  plain="true"
+                  @click="getListBySates('RUNNING')"
+                  style="font-size: 40px; padding: 0; line-height: inherit;"
+                >
+                  {{connectorStatistics.runningNum}}
+                </el-button>
+              </template>
             </el-statistic>
           </div>
+
         </el-col>
         <el-col :span="4">
-          <div>
+          <div >
             <el-statistic title="失败">
-              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.failedNum}} </template>
+              <template slot="formatter">
+                <el-button
+                  type="danger"
+                  round="true"
+                  plain="true"
+                  @click="getListBySates('FAILED')"
+                  style="font-size: 40px; padding: 0; line-height: inherit;"
+                >
+                  {{connectorStatistics.failedNum}}
+                </el-button>
+              </template>
             </el-statistic>
           </div>
         </el-col>
         <el-col :span="4">
-          <div>
+          <div >
             <el-statistic title="停止">
-              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.stoppedNum}} </template>
+              <template slot="formatter">
+                <el-button
+                  type="info"
+                  round="true"
+                  plain="true"
+                  @click="getListBySates('PAUSE,STOPPED')"
+                  style="font-size: 40px; padding: 0; line-height: inherit;"
+                >
+                  {{connectorStatistics.stoppedNum}}
+                </el-button>
+              </template>
             </el-statistic>
           </div>
         </el-col>
         <el-col :span="4">
           <div>
             <el-statistic title="其他">
-              <template style="font-size: 60px" slot="formatter"> {{connectorStatistics.otherNum}} </template>
+              <template slot="formatter">
+                <el-button
+                  type="warning"
+                  round="true"
+                  plain="true"
+                  @click="getListBySates('DEGRADED')"
+                  style="font-size: 40px; padding: 0; line-height: inherit;"
+                >
+                  {{connectorStatistics.otherNum}}
+                </el-button>
+              </template>
             </el-statistic>
           </div>
         </el-col>
@@ -97,17 +148,17 @@
           v-hasPermi="['dbz:connectors:add']"
         >新增</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['dbz:connectors:edit']"
-        >修改</el-button>
-      </el-col>
+<!--      <el-col :span="1.5">-->
+<!--        <el-button-->
+<!--          type="success"-->
+<!--          plain-->
+<!--          icon="el-icon-edit"-->
+<!--          size="mini"-->
+<!--          :disabled="single"-->
+<!--          @click="handleUpdate"-->
+<!--          v-hasPermi="['dbz:connectors:edit']"-->
+<!--        >修改</el-button>-->
+<!--      </el-col>-->
       <el-col :span="1.5">
         <el-button
           type="warning"
@@ -117,6 +168,39 @@
           @click="handleExport"
           v-hasPermi="['dbz:connectors:export']"
         >导出</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="success"
+          plain
+          icon="el-icon-video-play"
+          size="mini"
+          :disabled="multiple"
+          @click="handleStartTask"
+          v-hasPermi="['dbz:connectors:edit']"
+        >启动</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="danger"
+          plain
+          icon="el-icon-video-pause"
+          size="mini"
+          :disabled="multiple"
+          @click="handleStopTask"
+          v-hasPermi="['dbz:connectors:export']"
+        >停止</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-refresh-left"
+          size="mini"
+          :disabled="multiple"
+          @click="handleRestartTask"
+          v-hasPermi="['dbz:connectors:export']"
+        >重启</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -179,7 +263,7 @@
               size="mini"
               type="text"
               icon="el-icon-edit"
-              @click="handleUpdate(scope.row.id)"
+              @click="handleUpdate(scope.row)"
               v-hasPermi="['dbz:connectors:edit']"
             ></el-button>
           </el-tooltip>
@@ -189,7 +273,7 @@
               type="text"
               icon="el-icon-video-play"
               :disabled="scope.row.state === 'RUNNING'"
-              @click="handleStartTask(scope.row.id)"
+              @click="handleStartTask(scope.row)"
               v-hasPermi="['dbz:connectors:edit']"
             ></el-button>
           </el-tooltip>
@@ -199,7 +283,7 @@
               type="text"
               icon="el-icon-video-pause"
               :disabled="scope.row.state !== 'RUNNING'"
-              @click="handleStopTask(scope.row.id)"
+              @click="handleStopTask(scope.row)"
               v-hasPermi="['dbz:connectors:edit']"
             ></el-button>
           </el-tooltip>
@@ -209,7 +293,7 @@
               type="text"
               icon="el-icon-refresh-left"
               :disabled="scope.row.state !== 'RUNNING'"
-              @click="handleRestartTask(scope.row.id)"
+              @click="handleRestartTask(scope.row)"
               v-hasPermi="['dbz:connectors:edit']"
             ></el-button>
           </el-tooltip>
@@ -273,17 +357,43 @@
     >
       <pre><code class="json" v-html="dialogContent"></code></pre>
     </el-dialog>
+
+    <el-dialog
+      title="任务进度"
+      :visible.sync="isProgressDialogVisible"
+      :lock-scroll="true"
+      width="30%">
+
+      <!-- Progress title -->
+      <span v-html="progressTitle"></span>
+      <i v-if="!tasksFinished" class="el-icon-loading" style="margin-left: 10px;"></i>
+      <!-- Progress bar -->
+      <el-progress :percentage="progressPercentage" :status="progressStatus"></el-progress>
+
+      <!-- Use preformatted text for the content -->
+      <pre v-html="progressContent"></pre>
+
+      <!-- Confirm button, only enabled when tasks are finished -->
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" :disabled="!tasksFinished" @click="handleProgressConfirm">
+          确认
+        </el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-    import { listConnectors, getConnectors, delConnectors, addConnectors, updateConnectors, listConnectorsByClusterId, getCountByClusterId, refreshDelay} from "@/api/dbz/connectors";
+    import { listConnectors, getConnectors, delConnectors, addConnectors,
+      updateConnectors, listConnectorsByClusterId, getCountByClusterId,
+      refreshDelay, listByStates } from "@/api/dbz/connectors";
     import { listPlugin } from "@/api/dbz/plugin";
     import { listAllSystem } from "@/api/dbz/mcsystem"
     import {restart, start, stop} from "@/api/dbz/config";
 
     import hljs from "highlight.js/lib/highlight";
     import "highlight.js/styles/github-gist.css";
+    import {delUser} from "@/api/system/user";
 
     hljs.registerLanguage("json", require("highlight.js/lib/languages/json"));
 
@@ -291,23 +401,24 @@
         name: "Connectors",
         data() {
             return {
-                clusterId: "",
-                // 遮罩层
-                loading: true,
-                // 系统列表
-                systemList: [],
-                // 选中数组
-                ids: [],
-                // 非单个禁用
-                single: true,
-                // 非多个禁用
-                multiple: true,
-                // 显示搜索条件
-                showSearch: true,
-                // 总条数
-                total: 0,
-                // 同步进程表格数据
-                connectorsList: [],
+              clusterId: "",
+              // 遮罩层
+              loading: true,
+              // 系统列表
+              systemList: [],
+              // 选中数组
+              ids: [],
+              // 非单个禁用
+              single: true,
+              // 非多个禁用
+              multiple: true,
+              // 显示搜索条件
+              showSearch: true,
+              // 总条数
+              total: 0,
+              // 同步进程表格数据
+              connectorsList: [],
+              connectorsMap: {},
                 connectorStatistics: {
                     totalNum: 0,
                     runningNum: 0,
@@ -343,7 +454,12 @@
               dialogVisible: false,
               dialogContent: '',
               isRefreshDelay: false,
-
+              isProgressDialogVisible: false,
+              progressTitle: '',
+              progressContent: '',
+              progressPercentage: 0,
+              progressStatus: 'active', // active or success
+              tasksFinished: false, // Controls the enable/disable state of the confirm button
             };
         },
         created() {
@@ -366,6 +482,11 @@
                 this.loading = true;
                 listConnectors(this.queryParams).then(response => {
                   this.connectorsList = response.rows;
+                  // Iterate over connectorsList and update or add entries to connectorsMap
+                  this.connectorsList.forEach(connector => {
+                    // Update the map with new or existing entries
+                    this.$set(this.connectorsMap, connector.id, connector.name);
+                  });
                   this.total = response.total;
                   this.connectorStatistics.totalNum = 0;
                   this.connectorStatistics.runningNum = 0;
@@ -388,6 +509,17 @@
                   });
                   this.loading = false;
                 });
+            },
+            getListBySates(states) {
+              this.loading = true;
+              listByStates({ clusterId: this.clusterId, states: states}).then(response => {
+                this.connectorsList = response.rows;
+                this.connectorsList.forEach(connector => {
+                  this.$set(this.connectorsMap, connector.id, connector.name);
+                });
+                this.total = response.total;
+                this.loading = false;
+              });
             },
             // 取消按钮
             cancel() {
@@ -552,47 +684,115 @@
               return 'danger';
             }
           },
-          handleStartTask(id) {
-            this.$modal.confirm('是否确认启动').then(function() {
-              return start(id);
-            }).then((response) => {
-              this.getList();
-              if (response.data.good === true) {
-                this.$modal.msgSuccess("启动成功");
-              } else {
-                this.$modal.msgError("启动失败：" + response.data.msg);
-              }
-            }).catch(() => {
-              this.$modal.msgError("启动失败");
+          handleStartTask(row) {
+            this.executeTasks(row, 'start');
+          },
+          handleStopTask(row) {
+            this.executeTasks(row, 'stop');
+            // this.$modal.confirm('是否确认停止').then(function() {
+            //   return stop(id);
+            // }).then((response) => {
+            //   this.getList();
+            //   if (response.data.good === true) {
+            //     this.$modal.msgSuccess("停止成功");
+            //   } else {
+            //     this.$modal.msgError("停止失败：" + response.data.msg);
+            //   }
+            // }).catch(() => {
+            //   this.$modal.msgError("停止失败");
+            // });
+          },
+          handleRestartTask(row) {
+            this.executeTasks(row, 'restart');
+            // this.$modal.confirm('是否确认重启').then(function() {
+            //   return restart(id);
+            // }).then((response) => {
+            //   this.getList();
+            //   if (response.data.good === true) {
+            //     this.$modal.msgSuccess("重启成功");
+            //   } else {
+            //     this.$modal.msgError("重启失败：" + response.data.msg);
+            //   }
+            // }).catch(() => {
+            //   this.$modal.msgError("重启失败");
+            // });
+          },
+          executeTasks(row, actionType) {
+            const ids = row.id ? [row.id] : this.ids;
+
+            const actionMap = {
+              start: { verb: '启动', method: start },
+              stop: { verb: '停止', method: stop },
+              restart: { verb: '重启', method: restart }
+            };
+
+            const actionVerb = actionMap[actionType].verb;
+            const actionMethod = actionMap[actionType].method;
+
+            // Check if there are any IDs to process
+            if (!ids.length) {
+              this.$modal.msgError(`没有要${actionVerb}的任务`);
+              return;
+            }
+
+            this.$modal.confirm(`是否确认${actionVerb}: ` +
+              ids.map(id => this.connectorsMap[id] || id).join(', ')).then(() => {
+              // Reset progress dialog states
+              this.resetProgressDialog();
+              this.isProgressDialogVisible = true;
+              this.progressTitle = `正在${actionVerb}任务 0/${ids.length}`;
+              this.progressContent = '';
+
+              let index = 0;
+              const nextTask = () => {
+                if (index >= ids.length) {
+                  // All tasks finished
+                  this.progressStatus = 'success';
+                  this.progressPercentage = 100;
+                  this.tasksFinished = true;
+                  this.$modal.msgSuccess(`所有任务${actionVerb}成功`);
+                  return;
+                }
+
+                const currentId = ids[index];
+                this.progressTitle = `正在${actionVerb}任务 ${index + 1}/${ids.length}`;
+                this.progressPercentage = Math.round(((index + 1) / ids.length) * 100);
+
+                // Call the method associated with the action (start, stop, restart)
+                actionMethod(currentId).then((response) => {
+                  if (response.data.good === true) {
+                    index++;
+                    this.progressContent += `<div style="color: dodgerblue;">任务 ${this.connectorsMap[currentId]} ${actionVerb}成功</div>`;
+                    nextTask(); // Continue to the next task
+                  } else {
+                    index++;
+                    this.progressContent += `<div style="color: indianred;">任务 ${this.connectorsMap[currentId]} ${actionVerb}失败: ${response.data.msg}</div>`;
+                    this.progressStatus = 'exception';
+                    this.tasksFinished = true;
+                    this.$modal.msgError(`${actionVerb}失败：` + response.data.msg);
+                  }
+                }).catch((error) => {
+                  this.progressContent += `<div style="color: indianred;">任务 ${index} ${actionVerb}失败：程序异常</div>`;
+                  this.progressStatus = 'exception';
+                  this.tasksFinished = true;
+                  const errorMessage = error?.message || error?.response?.data?.msg || `${actionVerb}失败`;
+                  this.$modal.msgError(`详细信息：${errorMessage}`);
+                });
+              };
+
+              nextTask(); // Start the first task
             });
           },
-          handleStopTask(id) {
-            this.$modal.confirm('是否确认停止').then(function() {
-              return stop(id);
-            }).then((response) => {
-              this.getList();
-              if (response.data.good === true) {
-                this.$modal.msgSuccess("停止成功");
-              } else {
-                this.$modal.msgError("停止失败：" + response.data.msg);
-              }
-            }).catch(() => {
-              this.$modal.msgError("停止失败");
-            });
+          resetProgressDialog() {
+            this.progressTitle = ``;
+            this.progressContent = ``;
+            this.progressPercentage = 0;
+            this.progressStatus = 'active';
+            this.tasksFinished = false;
           },
-          handleRestartTask(id) {
-            this.$modal.confirm('是否确认重启').then(function() {
-              return restart(id);
-            }).then((response) => {
-              this.getList();
-              if (response.data.good === true) {
-                this.$modal.msgSuccess("重启成功");
-              } else {
-                this.$modal.msgError("重启失败：" + response.data.msg);
-              }
-            }).catch(() => {
-              this.$modal.msgError("重启失败");
-            });
+          handleProgressConfirm() {
+            this.isProgressDialogVisible = false; // Close the dialog
+            this.getList(); // Refresh list
           },
         }
     };

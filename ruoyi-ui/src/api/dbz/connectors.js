@@ -57,6 +57,14 @@ export function getCountByClusterId(id) {
   })
 }
 
+export function listByStates(query) {
+  return request({
+    url: '/dbz/connectors/listByStates',
+    method: 'get',
+    params: query
+  })
+}
+
 export function refreshDelay(id) {
   return request({
     url: '/dbz/connectors/refreshDelay/' + id,

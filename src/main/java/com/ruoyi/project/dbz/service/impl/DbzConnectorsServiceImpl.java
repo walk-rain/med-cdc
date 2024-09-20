@@ -241,6 +241,11 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   }
 
   @Override
+  public List<DbzConnectors> selectDbzConnectorsByState(ConnectorParam connectorParam) {
+    return dbzConnectorsMapper.selectDbzConnectorsByState(connectorParam);
+  }
+
+  @Override
   public boolean refreshDelay(Long clusterId) {
     // 创建 CompletableFuture 对象来并行执行两个任务
     CompletableFuture<Void> connectTask = CompletableFuture.runAsync(() -> {

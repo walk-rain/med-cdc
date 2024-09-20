@@ -227,4 +227,15 @@
             #{name}
         </foreach>
     </select>
+
+    <select id="selectDbzConnectorsByState" parameterType="ConnectorParam" resultMap="DbzConnectorsResult">
+        <include refid="selectDbzConnectorsVo"/>
+        where cluster_id = #{clusterId}
+        <if test="states != null and states.length > 0">
+            and state in
+            <foreach item="state" collection="states" open="(" separator="," close=")">
+                #{state}
+            </foreach>
+        </if>
+    </select>
 </mapper>

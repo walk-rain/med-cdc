@@ -84,4 +84,6 @@ public interface DbzConnectorsMapper
   List<Map<String, Object>> getStateCountByClusterId(@Param("clusterId") Long clusterId);
 
   public Long[] selectDbzConnectorIdsByName(ConnectorParam connectorParam);
+
+  public List<DbzConnectors> selectDbzConnectorsByState(ConnectorParam connectorParam);
 }

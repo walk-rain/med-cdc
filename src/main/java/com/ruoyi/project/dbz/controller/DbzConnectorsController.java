@@ -3,18 +3,12 @@ package com.ruoyi.project.dbz.controller;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.project.dbz.domain.ConnectorParam;
 import com.ruoyi.project.dbz.domain.Status;
 import com.ruoyi.project.dbz.service.KafkaConnectService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.ruoyi.framework.aspectj.lang.annotation.Log;
 import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.ruoyi.project.dbz.domain.DbzConnectors;
@@ -45,6 +39,15 @@ public class DbzConnectorsController extends BaseController
   public TableDataInfo list(DbzConnectors dbzConnectors)
   {
     dbzConnectorsService.getConnectors(dbzConnectors);
+    startPage();
+    List<DbzConnectors> list = dbzConnectorsService.selectDbzConnectorsList(dbzConnectors);
+    return getDataTable(list);
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:connectors:list')")
+  @GetMapping("/fastList")
+  public TableDataInfo fastList(DbzConnectors dbzConnectors)
+  {
     startPage();
     List<DbzConnectors> list = dbzConnectorsService.selectDbzConnectorsList(dbzConnectors);
     return getDataTable(list);
@@ -115,6 +118,21 @@ public class DbzConnectorsController extends BaseController
     DbzConnectors dbzConnectors = new DbzConnectors();
     dbzConnectors.setClusterId(id);
     List<DbzConnectors> list = dbzConnectorsService.selectDbzConnectorsList(dbzConnectors);
+    return getDataTable(list);
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:connectors:list')")
+  @GetMapping("/listByStates")
+  public TableDataInfo listByStates(@RequestParam("clusterId") Long clusterId,
+                                    @RequestParam("states") String states)
+  {
+    startPage();
+    ConnectorParam param = new ConnectorParam();
+    param.setClusterId(clusterId);
+    if (!"-".equals(states)) {
+      param.setStates(states.split(","));
+    }
+    List<DbzConnectors> list = dbzConnectorsService.selectDbzConnectorsByState(param);
     return getDataTable(list);
   }
 

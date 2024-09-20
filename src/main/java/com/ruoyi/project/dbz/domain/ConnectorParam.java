@@ -4,6 +4,8 @@ public class ConnectorParam {
   private Long clusterId;
   private String[] connectorNames;
 
+  private String[] states;
+
   public Long getClusterId() {
     return clusterId;
   }
@@ -18,5 +20,13 @@ public class ConnectorParam {
 
   public void setConnectorNames(String[] connectorNames) {
     this.connectorNames = connectorNames;
+  }
+
+  public String[] getStates() {
+    return states;
+  }
+
+  public void setStates(String[] states) {
+    this.states = states;
   }
 }

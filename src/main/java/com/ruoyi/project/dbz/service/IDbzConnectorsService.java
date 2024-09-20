@@ -86,6 +86,8 @@ public interface IDbzConnectorsService
 
   public Long[] selectDbzConnectorIdsByName(ConnectorParam connectorParam);
 
+  public List<DbzConnectors> selectDbzConnectorsByState(ConnectorParam connectorParam);
+
   public boolean refreshDelay(Long clusterId);
 }
 
