@@ -9,14 +9,11 @@ import com.ruoyi.project.alert.mapper.ProcessMonitorConfigMapper;
 import com.ruoyi.project.dbz.common.StringFilter;
 import com.ruoyi.project.dbz.domain.*;
 import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
-import com.ruoyi.project.dbz.service.IDbzConfigService;
-import com.ruoyi.project.dbz.service.IDbzTopicOffsetsHistoryService;
-import com.ruoyi.project.dbz.service.KafkaConnectService;
+import com.ruoyi.project.dbz.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import com.ruoyi.project.dbz.mapper.DbzConnectorsMapper;
-import com.ruoyi.project.dbz.service.IDbzConnectorsService;
 import org.springframework.web.client.RestTemplate;
 import scala.Int;
 
@@ -43,6 +40,9 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
 
   @Autowired
   IDbzTopicOffsetsHistoryService dbzTopicOffsetsHistoryService;
+
+  @Autowired
+  IDbzTopicPartitionsService dbzTopicPartitionsService;
 
   /**
    * 查询同步进程
@@ -249,8 +249,7 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   public boolean refreshDelay(Long clusterId) {
     // 创建 CompletableFuture 对象来并行执行两个任务
     CompletableFuture<Void> connectTask = CompletableFuture.runAsync(() -> {
-      //dbzConfigService.updateConnectOffset(clusterId);
-      dbzTopicOffsetsHistoryService.receiveTopicOffsetsFromCluster(clusterId);
+      dbzTopicPartitionsService.getAllTopicPartitions(clusterId);
     });
 
     CompletableFuture<Void> consumerTask = CompletableFuture.runAsync(() -> {
