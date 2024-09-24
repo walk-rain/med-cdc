@@ -2,6 +2,8 @@ package com.ruoyi.project.dbz.controller;
 
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.project.dbz.api.RemoteServerManager;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,7 +39,7 @@ public class DbzServerController extends BaseController
   /**
    * 查询服务器信息列表
    */
-  @PreAuthorize("@ss.hasPermi('system:server:list')")
+  @PreAuthorize("@ss.hasPermi('dbz:server:list')")
   @GetMapping("/list")
   public TableDataInfo list(DbzServer dbzServer)
   {
@@ -49,7 +51,7 @@ public class DbzServerController extends BaseController
   /**
    * 导出服务器信息列表
    */
-  @PreAuthorize("@ss.hasPermi('system:server:export')")
+  @PreAuthorize("@ss.hasPermi('dbz:server:export')")
   @Log(title = "服务器信息", businessType = BusinessType.EXPORT)
   @PostMapping("/export")
   public void export(HttpServletResponse response, DbzServer dbzServer)
@@ -62,7 +64,7 @@ public class DbzServerController extends BaseController
   /**
    * 获取服务器信息详细信息
    */
-  @PreAuthorize("@ss.hasPermi('system:server:query')")
+  @PreAuthorize("@ss.hasPermi('dbz:server:query')")
   @GetMapping(value = "/{id}")
   public AjaxResult getInfo(@PathVariable("id") Long id)
   {
@@ -72,7 +74,7 @@ public class DbzServerController extends BaseController
   /**
    * 新增服务器信息
    */
-  @PreAuthorize("@ss.hasPermi('system:server:add')")
+  @PreAuthorize("@ss.hasPermi('dbz:server:add')")
   @Log(title = "服务器信息", businessType = BusinessType.INSERT)
   @PostMapping
   public AjaxResult add(@RequestBody DbzServer dbzServer)
@@ -83,7 +85,7 @@ public class DbzServerController extends BaseController
   /**
    * 修改服务器信息
    */
-  @PreAuthorize("@ss.hasPermi('system:server:edit')")
+  @PreAuthorize("@ss.hasPermi('dbz:server:edit')")
   @Log(title = "服务器信息", businessType = BusinessType.UPDATE)
   @PutMapping
   public AjaxResult edit(@RequestBody DbzServer dbzServer)
@@ -94,12 +96,45 @@ public class DbzServerController extends BaseController
   /**
    * 删除服务器信息
    */
-  @PreAuthorize("@ss.hasPermi('system:server:remove')")
+  @PreAuthorize("@ss.hasPermi('dbz:server:remove')")
   @Log(title = "服务器信息", businessType = BusinessType.DELETE)
   @DeleteMapping("/{ids}")
   public AjaxResult remove(@PathVariable Long[] ids)
   {
     return toAjax(dbzServerService.deleteDbzServerByIds(ids));
   }
+
+  @PreAuthorize("@ss.hasPermi('dbz:server:list')")
+  @GetMapping("/testLogin")
+  public AjaxResult testLogin(DbzServer dbzServer)
+  {
+    if ("linux".equalsIgnoreCase(dbzServer.getType())) {
+      return success(new RemoteServerManager(dbzServer).testConnection());
+    } else {
+      return success(false);
+    }
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:server:query')")
+  @GetMapping(value = "/filesystem/{id}")
+  public AjaxResult getFileSystemInfo(@PathVariable("id") Long id)
+  {
+    return success(dbzServerService.getFileSystemInfos(id));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:server:query')")
+  @GetMapping(value = "/cpuUsage/{id}")
+  public AjaxResult getCpuUsageInfo(@PathVariable("id") Long id)
+  {
+    return success(dbzServerService.getCpuUsageInfo(id));
+  }
+
+  @PreAuthorize("@ss.hasPermi('dbz:server:query')")
+  @GetMapping(value = "/memoryUsage/{id}")
+  public AjaxResult getMemoryUsageInfo(@PathVariable("id") Long id)
+  {
+    return success(dbzServerService.getMemoryUsageInfo(id));
+  }
+
 }
 

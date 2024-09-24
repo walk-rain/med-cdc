@@ -1,6 +1,10 @@
 package com.ruoyi.project.dbz.service;
 
 import java.util.List;
+
+import com.ruoyi.project.dbz.api.CpuUsageInfo;
+import com.ruoyi.project.dbz.api.FileSystemInfo;
+import com.ruoyi.project.dbz.api.MemoryUsageInfo;
 import com.ruoyi.project.dbz.domain.DbzServer;
 
 /**
@@ -58,5 +62,11 @@ public interface IDbzServerService
    * @return 结果
    */
   public int deleteDbzServerById(Long id);
+
+  public List<FileSystemInfo> getFileSystemInfos(Long id);
+
+  public CpuUsageInfo getCpuUsageInfo(Long id);
+
+  public MemoryUsageInfo getMemoryUsageInfo(Long id);
 }
 
