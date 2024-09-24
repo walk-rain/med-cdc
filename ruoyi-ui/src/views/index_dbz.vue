@@ -248,7 +248,7 @@ export default {
         this.offsetList = response.data
         this.offsetsData.source = [];
         this.offsetsData.sourceInc = [];
-        for (let i = 0; i < this.offsetList.length; i++) {
+        for (let i = 1; i < this.offsetList.length; i++) {
           this.offsetsData.source.push([this.offsetList[i].timestamp, this.offsetList[i].offset])
           this.offsetsData.sourceInc.push([this.offsetList[i].timestamp, this.offsetList[i].offsetIncrement])
         }

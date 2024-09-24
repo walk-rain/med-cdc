@@ -230,7 +230,7 @@
 
     <select id="selectDbzConnectorsByState" parameterType="ConnectorParam" resultMap="DbzConnectorsResult">
         <include refid="selectDbzConnectorsVo"/>
-        where cluster_id = #{clusterId}
+        where cluster_id = #{clusterId} and delete != true
         <if test="states != null and states.length > 0">
             and state in
             <foreach item="state" collection="states" open="(" separator="," close=")">

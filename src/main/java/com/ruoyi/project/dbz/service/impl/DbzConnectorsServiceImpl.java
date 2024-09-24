@@ -83,6 +83,7 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   public int insertDbzConnectors(DbzConnectors dbzConnectors)
   {
     dbzConnectors.setCreateTime(DateUtils.getNowDate());
+    dbzConnectors.setDeleted(false);
     return dbzConnectorsMapper.insertDbzConnectors(dbzConnectors);
   }
 
@@ -90,6 +91,9 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   public int insertOrUpdateDbzConnectors(DbzConnectors dbzConnectors)
   {
     dbzConnectors.setCreateTime(DateUtils.getNowDate());
+    if (dbzConnectors.getDeleted() == null) {
+      dbzConnectors.setDeleted(false);
+    }
     return dbzConnectorsMapper.insertOrUpdateDbzConnectors(dbzConnectors);
   }
 
