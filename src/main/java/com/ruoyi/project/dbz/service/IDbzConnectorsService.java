@@ -58,6 +58,8 @@ public interface IDbzConnectorsService
    */
   public int deleteDbzConnectorsByIds(Long[] ids);
 
+  public int delMarkDbzConnectorsByIds(Long[] ids);
+
   /**
    * 删除同步进程信息
    *
@@ -70,13 +72,21 @@ public interface IDbzConnectorsService
 
   public int deleteDbzConnectorsNameExcept(String[] names);
 
+  public int delMarkDbzConnectorsNameExcept(String[] names);
+
   public void getConnectors(Long clusterId);
+
+  public void getConnectors(Long clusterId, String queryConnectorName);
+
+  public void getConnectors(DbzConnectors dbzConnectors);
 
   public void getConnectors();
 
   public DbzConnectorsCount getStateCountByClusterId(Long clusterId);
 
   public Long[] selectDbzConnectorIdsByName(ConnectorParam connectorParam);
+
+  public List<DbzConnectors> selectDbzConnectorsByState(ConnectorParam connectorParam);
 
   public boolean refreshDelay(Long clusterId);
 }

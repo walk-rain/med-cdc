@@ -290,6 +290,12 @@ export const dynamicRoutes = [
         name: 'TopicRecords',
         meta: { title: '主题数据', activeMenu: '/dbz/topic' },
       },
+      {
+        path: ':id',
+        component: () => import('@/views/dbz/topic/index.vue'),
+        name: 'Topics',
+        meta: { title: '主题列表', activeMenu: '/dbz/topic' }
+      }
     ]
   },
   {

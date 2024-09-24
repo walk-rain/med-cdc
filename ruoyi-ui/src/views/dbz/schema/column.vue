@@ -419,7 +419,7 @@ export default {
   display: inline-block;
   font-weight: bold;
   color: white;
-  background-color: gold;
+  background-color: blue;
   padding: 4px; /* 适当的内边距，使内容位于圆形中心 */
   border-radius: 50%; /* 圆形边框 */
   text-align: center; /* 使文本居中 */

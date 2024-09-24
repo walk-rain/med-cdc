@@ -2,22 +2,22 @@ package com.ruoyi.project.dbz.service;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.ruoyi.project.dbz.api.KafkaAPI;
 import com.ruoyi.project.dbz.domain.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.*;
-import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class KafkaConnectService {
+
+  private static final Logger log = LoggerFactory.getLogger(KafkaConnectService.class);
 
   public static List<String> listConnectors(String resourceUrl) {
     RestTemplate restTemplate = new RestTemplate();
@@ -30,7 +30,7 @@ public class KafkaConnectService {
       System.out.println(response.getStatusCode());
       return JSONArray.parseArray(response.getBody(), String.class);
     } catch (Exception e) {
-      e.printStackTrace();
+      log.error("Failed to get connectors. " + e.getMessage());
       return new ArrayList<>();
     }
   }
@@ -47,35 +47,6 @@ public class KafkaConnectService {
     HttpHeaders headers = new HttpHeaders();
     headers.setContentType(MediaType.APPLICATION_JSON);
 
-    /*
-    JSONObject jsonObject = new JSONObject();
-    jsonObject.put("name", "g02-sqlserver-source");
-    JSONObject config = new JSONObject();
-    config.put("connector.class", "io.debezium.connector.sqlserver.SqlServerConnector");
-    config.put("database.hostname", "132.147.100.65");
-    config.put("database.port", "1433");
-    config.put("database.user", "ggate");
-    config.put("database.password", "bjyyggate");
-    config.put("database.dbname", "medrec");
-    config.put("database.server.name", "g02");
-    config.put("database.history.kafka.bootstrap.servers", "kundb1:9092,kundb2:9092,kundb3:9092");
-    config.put("database.history.kafka.topic", "g02-sqlserver-history");
-    config.put("table.include.list", "dbo.CLINIC_INFO_PATS,dbo.DIAGNOSIS");
-    config.put("tasks.max", "1");
-    config.put("time.precision.mode", "connect");
-    config.put("transforms", "unwrap,Reroute");
-    config.put("transforms.unwrap.type", "io.debezium.transforms.ExtractNewRecordState");
-    config.put("transforms.unwrap.add.fields", "op,table,source.ts_ms:ts_ms");
-    config.put("transforms.unwrap.add.fields.prefix", "ods_");
-    config.put("transforms.unwrap.delete.handling.mode", "none");
-    config.put("transforms.Reroute.type", "io.debezium.transforms.ByLogicalTableRouter");
-    config.put("transforms.Reroute.topic.regex", "g02.(.*)");
-    config.put("transforms.Reroute.topic.replacement", "g02.data");
-    config.put("transforms.Reroute.key.enforce.uniqueness", "false");
-    jsonObject.put("config", config);
-
-    String jsonString = jsonObject.toString();
-     */
     String jsonString = "{\n" +
             "    \"name\": \"source_mysql_test1\", \n" +
             "    \"config\": {\n" +
@@ -102,8 +73,6 @@ public class KafkaConnectService {
       System.out.println(responseEntity.getStatusCode());
     } catch (HttpStatusCodeException e) {
       System.out.println(e.getStatusCode());
-//      e.getMessage();
-//      e.getRawStatusCode();
       System.out.println(e.getResponseBodyAsString());
     }
   }
@@ -148,10 +117,9 @@ public class KafkaConnectService {
       status.setConnector(connector);
       status.setTasks(taskList);
       status.setState(state);
-      System.out.println(status);
       return status;
     } catch (Exception e) {
-      e.printStackTrace();
+      log.error("Failed to get connector status. " + e.getMessage());
       return null;
     }
   }
@@ -178,7 +146,7 @@ public class KafkaConnectService {
       dbzConfig.setConfigMap(configMap);
       return dbzConfig;
     } catch (Exception e) {
-      e.printStackTrace();
+      log.error("Failed to get connector config. " + e.getMessage());
       return null;
     }
   }
@@ -193,7 +161,21 @@ public class KafkaConnectService {
     return statusList;
   }
 
+  public List<Status> getAllConnectorStatus(DbzCluster dbzCluster, List<String> names) {
+    String resourceUrl = "http://" + dbzCluster.getConnectServers() + "/connectors";
+    List<Status> statusList = new ArrayList<>();
+    for (String item : names) {
+      statusList.add(getConnectorStatus(resourceUrl, item));
+    }
+    return statusList;
+  }
+
+  public List<String> lisConnectors(DbzCluster dbzCluster) {
+    return listConnectors("http://" + dbzCluster.getConnectServers() + "/connectors");
+  }
+
   public static DbzResponse restartWorker(String resourceUrl, String connectorName, int taskId) {
+    DbzResponse result = new DbzResponse();
     try {
       RestTemplate restTemplate = new RestTemplate();
       setTimeout(restTemplate);
@@ -202,20 +184,18 @@ public class KafkaConnectService {
       headers.setContentType(MediaType.APPLICATION_JSON);
       ResponseEntity<String> response
           = restTemplate.postForEntity(resourceUrl + "/" + connectorName + "/tasks/" + taskId + "/restart", request, String.class);
-      System.out.println("重启worker返回code: " + response.getStatusCode());
-      System.out.println("重启worker返回body：" + response.getBody());
-      DbzResponse result = new DbzResponse();
       result.setCode(response.getStatusCode().toString());
       result.setMsg(response.getBody());
       result.setGood("204 NO_CONTENT".equalsIgnoreCase(result.getCode()));
-      return result;
     } catch (Exception e) {
-      e.printStackTrace();
-      return null;
+      result.setCode("ERROR");
+      result.setMsg(e.getMessage());
     }
+    return result;
   }
 
   public static DbzResponse start(String resourceUrl, String connectorName) {
+    DbzResponse result = new DbzResponse();
     try {
       RestTemplate restTemplate = new RestTemplate();
       setTimeout(restTemplate);
@@ -224,40 +204,36 @@ public class KafkaConnectService {
       //202 ACCEPTED
       System.out.println("启动返回code: " + resultEntity.getStatusCode());
       System.out.println("启动返回body：" + resultEntity.getBody());
-      DbzResponse result = new DbzResponse();
       result.setCode(resultEntity.getStatusCode().toString());
       result.setMsg(resultEntity.getBody());
       result.setGood("202 ACCEPTED".equalsIgnoreCase(result.getCode()));
-      return result;
     } catch (Exception e) {
-      e.printStackTrace();
-      return null;
+      result.setCode("ERROR");
+      result.setMsg(e.getMessage());
     }
+    return result;
   }
 
   public static DbzResponse stop(String resourceUrl, String connectorName) {
+    DbzResponse result = new DbzResponse();
     try {
       RestTemplate restTemplate = new RestTemplate();
       setTimeout(restTemplate);
       ResponseEntity<String> resultEntity = restTemplate.exchange(resourceUrl + "/" + connectorName + "/stop",
           HttpMethod.PUT, null, String.class);
       //204 NO_CONTENT
-      System.out.println(resultEntity.getStatusCode());
-      System.out.println(resultEntity.getBody());
-      System.out.println("停止返回code: " + resultEntity.getStatusCode());
-      System.out.println("停止返回body：" + resultEntity.getBody());
-      DbzResponse result = new DbzResponse();
       result.setCode(resultEntity.getStatusCode().toString());
       result.setMsg(resultEntity.getBody());
       result.setGood("204 NO_CONTENT".equalsIgnoreCase(result.getCode()));
-      return result;
     } catch (Exception e) {
-      e.printStackTrace();
-      return null;
+      result.setCode("ERROR");
+      result.setMsg(e.getMessage());
     }
+    return result;
   }
 
   public static DbzResponse restart(String resourceUrl, String connectorName) {
+    DbzResponse result = new DbzResponse();
     try {
       //restart?includeTasks=true&onlyFailed=false
       RestTemplate restTemplate = new RestTemplate();
@@ -268,20 +244,18 @@ public class KafkaConnectService {
       ResponseEntity<String> response
           = restTemplate.postForEntity(resourceUrl + "/" + connectorName +
           "/restart?includeTasks=true&onlyFailed=false", request, String.class);
-      System.out.println("重启返回code: " + response.getStatusCode());
-      System.out.println("重启返回body：" + response.getBody());
-      DbzResponse result = new DbzResponse();
       result.setCode(response.getStatusCode().toString());
       result.setMsg(response.getBody());
       result.setGood("202 ACCEPTED".equalsIgnoreCase(result.getCode()));
-      return result;
     } catch (Exception e) {
-      e.printStackTrace();
-      return null;
+      result.setCode("ERROR");
+      result.setMsg(e.getMessage());
     }
+    return result;
   }
 
   public static DbzResponse updateConfig(String resourceUrl, String connectorName, String configJson) {
+    DbzResponse result = new DbzResponse();
     try {
       RestTemplate restTemplate = new RestTemplate();
       setTimeout(restTemplate);
@@ -290,17 +264,14 @@ public class KafkaConnectService {
       HttpEntity<String> request = new HttpEntity<>(configJson, headers);
       ResponseEntity<String> response = restTemplate.exchange(resourceUrl + "/" + connectorName + "/config",
           HttpMethod.PUT, request, String.class);
-      System.out.println("更新配置返回code: " + response.getStatusCode());
-      System.out.println("更新配置返回body：" + response.getBody());
-      DbzResponse result = new DbzResponse();
       result.setCode(response.getStatusCode().toString());
       result.setMsg(response.getBody());
       result.setGood("200 OK".equalsIgnoreCase(result.getCode()));
-      return result;
     } catch (Exception e) {
-      e.printStackTrace();
-      return null;
+      result.setCode("ERROR");
+      result.setMsg(e.getMessage());
     }
+    return result;
   }
 
   public static DbzResponse createConfig(String resourceUrl, String configJson) {
@@ -313,8 +284,6 @@ public class KafkaConnectService {
       HttpEntity<String> request = new HttpEntity<>(configJson, headers);
       ResponseEntity<String> response
               = restTemplate.postForEntity(resourceUrl, request, String.class);
-      System.out.println("新增配置返回code: " + response.getStatusCode());
-      System.out.println("新增配置返回body：" + response.getBody());
       result.setCode(response.getStatusCode().toString());
       result.setMsg(response.getBody());
       result.setGood("201 CREATED".equalsIgnoreCase(result.getCode()));
@@ -323,6 +292,9 @@ public class KafkaConnectService {
       if (e instanceof HttpClientErrorException.BadRequest) {
         result.setCode(String.valueOf(((HttpClientErrorException.BadRequest) e).getStatusCode()));
         result.setMsg(((HttpClientErrorException.BadRequest) e).getResponseBodyAsString());
+      } else {
+        result.setCode("ERROR");
+        result.setMsg(e.getMessage());
       }
     }
     return result;
@@ -346,6 +318,9 @@ public class KafkaConnectService {
       if (e instanceof HttpClientErrorException.NotFound) {
         result.setCode(String.valueOf(((HttpClientErrorException.NotFound) e).getStatusCode()));
         result.setMsg(((HttpClientErrorException.NotFound) e).getResponseBodyAsString());
+      } else {
+        result.setCode("ERROR");
+        result.setMsg(e.getMessage());
       }
     }
     return result;

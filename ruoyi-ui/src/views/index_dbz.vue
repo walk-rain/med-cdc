@@ -17,7 +17,15 @@
     <el-row>
       <el-col :span="12" class="card-box">
         <el-card>
-          <div slot="header"><span><i class="el-icon-s-grid"></i> Kafka 基本信息</span></div>
+          <div slot="header">
+            <span><i class="el-icon-s-grid"></i> Kafka 基本信息</span>
+            <el-button
+              style="float: right; padding: 3px 0"
+              type="text"
+              icon="el-icon-d-arrow-right"
+              @click="checkTopics()"
+            ></el-button>
+          </div>
           <div class="el-table el-table--enable-row-hover el-table--medium">
             <table cellspacing="0" style="width: 100%;">
               <thead>
@@ -46,7 +54,15 @@
       </el-col>
       <el-col :span="12" class="card-box">
         <el-card>
-          <div slot="header"><span><i class="el-icon-connection"></i> Kafka Connect 基本信息</span></div>
+          <div slot="header">
+            <span><i class="el-icon-connection"></i> Kafka Connect 基本信息</span>
+            <el-button
+              style="float: right; padding: 3px 0"
+              type="text"
+              icon="el-icon-d-arrow-right"
+              @click="checkConnectors()"
+            ></el-button>
+          </div>
           <div class="el-table el-table--enable-row-hover el-table--medium">
             <table cellspacing="0" style="width: 100%;">
               <thead>
@@ -125,6 +141,7 @@
 import { listTopic } from "@/api/dbz/topics"
 import { getIncrement } from "@/api/dbz/topicOffsetsHistory"
 import { getConsumerIncrement } from "@/api/dbz/consumerOffsetsHistory"
+import { getCountByClusterId } from "@/api/dbz/connectors"
 
 import LineChart from "@/views/dbz/dashboard/LineChart.vue";
 import BarChart from "@/views/dbz/dashboard/BarChart.vue";
@@ -193,6 +210,7 @@ export default {
             this.connect.servers = this.currentCluster.connectServers
           }
           this.getAllTopics();
+          this.getConnectorCounts();
           this.getTopicOffsetsIncrement();
           this.getConsumerOffsetsIncrement();
         }
@@ -220,12 +238,17 @@ export default {
         this.kafka.recordNum = count;
       });
     },
+    getConnectorCounts() {
+      getCountByClusterId(this.clusterId).then(response => {
+        this.connect.num = response.data.total
+      });
+    },
     getTopicOffsetsIncrement() {
       getIncrement({clusterId: this.clusterId, hours: this.lastHours}).then(response => {
         this.offsetList = response.data
         this.offsetsData.source = [];
         this.offsetsData.sourceInc = [];
-        for (let i = 0; i < this.offsetList.length; i++) {
+        for (let i = 1; i < this.offsetList.length; i++) {
           this.offsetsData.source.push([this.offsetList[i].timestamp, this.offsetList[i].offset])
           this.offsetsData.sourceInc.push([this.offsetList[i].timestamp, this.offsetList[i].offsetIncrement])
         }
@@ -253,7 +276,7 @@ export default {
         this.consumerOffsetList = response.data
         this.offsetsData.sink = [];
         this.offsetsData.sinkInc = [];
-        this.connect.num = this.consumerOffsetList.length;
+        //this.connect.num = this.consumerOffsetList.length;
         for (let i = 0; i < this.consumerOffsetList.length; i++) {
           this.offsetsData.sink.push([this.consumerOffsetList[i].timestamp, this.consumerOffsetList[i].offset])
           this.offsetsData.sinkInc.push([this.consumerOffsetList[i].timestamp, this.consumerOffsetList[i].offsetIncrement])
@@ -282,6 +305,16 @@ export default {
       this.getTopicOffsetsIncrement();
       this.getConsumerOffsetsIncrement();
     },
+    checkConnectors() {
+      if (this.clusterId) {
+        this.$router.push("/dbz/cluster-check/connectors/" + this.clusterId);
+      }
+    },
+    checkTopics() {
+      if (this.clusterId) {
+        this.$router.push("/dbz/topic-check/" + this.clusterId);
+      }
+    }
   }
 };
 </script>

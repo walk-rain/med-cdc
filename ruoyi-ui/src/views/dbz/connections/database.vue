@@ -206,7 +206,7 @@
 
 <script>
 import { listDatabase, getDatabase, delDatabase, addDatabase, updateDatabase , test , check } from "@/api/dbz/mcdatabase";
-import { listSystem } from "@/api/dbz/mcsystem"
+import { listAllSystem } from "@/api/dbz/mcsystem"
 
 export default {
   name: "Database",
@@ -274,8 +274,8 @@ export default {
   },
   created() {
     this.getList();
-    listSystem().then(response => {
-      this.systemList = response.rows
+    listAllSystem().then(response => {
+      this.systemList = response.data
     })
   },
   methods: {

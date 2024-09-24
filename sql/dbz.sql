@@ -52,6 +52,7 @@ CREATE TABLE `dbz_connectors`  (
     `task_num` int DEFAULT NULL COMMENT 'task数量',
     `schema_history_topic` varchar(255) DEFAULT NULL COMMENT 'schema历史主题',
     `schema_change_topic` varchar(255) DEFAULT NULL COMMENT 'schema变更主题',
+    `deleted` tinyint(1) DEFAULT NULL COMMENT '是否已删除（1: true, 0: false）',
     `create_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '创建者',
     `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
     `update_by` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '' COMMENT '更新者',

@@ -205,8 +205,8 @@
 
 <script>
 import { listInfo, getInfo, delInfo, addInfo, updateInfo } from "@/api/ogg/syncinfo";
-import { listSystem } from "@/api/dbz/mcsystem"
-import { listDatabase } from "@/api/dbz/mcdatabase";
+import { listAllSystem } from "@/api/dbz/mcsystem"
+import { listAllDatabase } from "@/api/dbz/mcdatabase";
 
 export default {
   name: "OggSyncInfo",
@@ -283,14 +283,14 @@ export default {
     },
     // 获取系统列表
     getSystems() {
-      listSystem().then(response => {
-        this.systemList = response.rows;
+      listAllSystem().then(response => {
+        this.systemList = response.data;
       });
     },
     // 获取数据源列表
     getDatabases() {
-      listDatabase().then(response => {
-        this.databaseList = response.rows;
+      listAllDatabase().then(response => {
+        this.databaseList = response.data;
       });
     },
     // 取消按钮

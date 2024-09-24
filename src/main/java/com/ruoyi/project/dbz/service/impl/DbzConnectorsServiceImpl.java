@@ -6,15 +6,14 @@ import java.util.concurrent.CompletableFuture;
 import com.alibaba.fastjson2.JSONArray;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.project.alert.mapper.ProcessMonitorConfigMapper;
+import com.ruoyi.project.dbz.common.StringFilter;
 import com.ruoyi.project.dbz.domain.*;
 import com.ruoyi.project.dbz.mapper.DbzClusterMapper;
-import com.ruoyi.project.dbz.service.IDbzConfigService;
-import com.ruoyi.project.dbz.service.KafkaConnectService;
+import com.ruoyi.project.dbz.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import com.ruoyi.project.dbz.mapper.DbzConnectorsMapper;
-import com.ruoyi.project.dbz.service.IDbzConnectorsService;
 import org.springframework.web.client.RestTemplate;
 import scala.Int;
 
@@ -38,6 +37,12 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
 
   @Autowired
   private IDbzConfigService dbzConfigService;
+
+  @Autowired
+  IDbzTopicOffsetsHistoryService dbzTopicOffsetsHistoryService;
+
+  @Autowired
+  IDbzTopicPartitionsService dbzTopicPartitionsService;
 
   /**
    * 查询同步进程
@@ -78,6 +83,7 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   public int insertDbzConnectors(DbzConnectors dbzConnectors)
   {
     dbzConnectors.setCreateTime(DateUtils.getNowDate());
+    dbzConnectors.setDeleted(false);
     return dbzConnectorsMapper.insertDbzConnectors(dbzConnectors);
   }
 
@@ -85,6 +91,9 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   public int insertOrUpdateDbzConnectors(DbzConnectors dbzConnectors)
   {
     dbzConnectors.setCreateTime(DateUtils.getNowDate());
+    if (dbzConnectors.getDeleted() == null) {
+      dbzConnectors.setDeleted(false);
+    }
     return dbzConnectorsMapper.insertOrUpdateDbzConnectors(dbzConnectors);
   }
 
@@ -113,6 +122,12 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
     return dbzConnectorsMapper.deleteDbzConnectorsByIds(ids);
   }
 
+  @Override
+  public int delMarkDbzConnectorsByIds(Long[] ids)
+  {
+    return dbzConnectorsMapper.delMarkDbzConnectorsByIds(ids);
+  }
+
   /**
    * 删除同步进程信息
    *
@@ -136,11 +151,27 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   }
 
   @Override
+  public int delMarkDbzConnectorsNameExcept(String[] names) {
+    return dbzConnectorsMapper.delMarkDbzConnectorsNameExcept(names);
+  }
+
+  @Override
   public void getConnectors(Long clusterId) {
+    getConnectors(clusterId, null);
+  }
+
+  @Override
+  public void getConnectors(Long clusterId, String queryConnectorName) {
     DbzCluster dbzCluster = dbzClusterMapper.selectDbzClusterById(clusterId);
     KafkaConnectService service = new KafkaConnectService();
-    List<Status> allConnectorStatus = service.getAllConnectorStatus(dbzCluster);
-    Set<String> names = new HashSet<>();
+    List<String> names = service.lisConnectors(dbzCluster);
+    List<String> filteredNames = new ArrayList<>();
+    if (queryConnectorName == null || queryConnectorName.isEmpty()) {
+      filteredNames.addAll(names);
+    } else {
+      filteredNames.addAll(StringFilter.filterListIgnoreCase(names, queryConnectorName));
+    }
+    List<Status> allConnectorStatus = service.getAllConnectorStatus(dbzCluster, filteredNames);
     for (Status status : allConnectorStatus) {
       DbzConnectors dbzConnectors = new DbzConnectors();
       dbzConnectors.setClusterId(clusterId);
@@ -156,18 +187,24 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
         dbzConnectors.setId(dbc.getId());
         updateDbzConnectors(dbzConnectors);
       }
-      names.add(dbzConnectors.getName());
+      //names.add(dbzConnectors.getName());
     }
     if (!names.isEmpty()) {
-      ConnectorParam connectorParam = new ConnectorParam();
-      connectorParam.setClusterId(clusterId);
-      connectorParam.setConnectorNames(names.toArray(new String[0]));
-      Long[] connectorIds = selectDbzConnectorIdsByName(connectorParam);
-      if (connectorIds.length > 0) {
-        processMonitorConfigMapper.deleteProcessMonitorConfigByDebezium(connectorIds);
-      }
-      deleteDbzConnectorsNameExcept(names.toArray(new String[0]));
+//      ConnectorParam connectorParam = new ConnectorParam();
+//      connectorParam.setClusterId(clusterId);
+//      connectorParam.setConnectorNames(names.toArray(new String[0]));
+//      Long[] connectorIds = selectDbzConnectorIdsByName(connectorParam);
+//      if (connectorIds.length > 0) {
+//        processMonitorConfigMapper.deleteProcessMonitorConfigByDebezium(connectorIds);
+//      }
+      //deleteDbzConnectorsNameExcept(names.toArray(new String[0]));
+      delMarkDbzConnectorsNameExcept(names.toArray(new String[0]));
     }
+  }
+
+  @Override
+  public void getConnectors(DbzConnectors dbzConnectors) {
+    getConnectors(dbzConnectors.getClusterId());
   }
 
   @Override
@@ -208,10 +245,15 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
   }
 
   @Override
+  public List<DbzConnectors> selectDbzConnectorsByState(ConnectorParam connectorParam) {
+    return dbzConnectorsMapper.selectDbzConnectorsByState(connectorParam);
+  }
+
+  @Override
   public boolean refreshDelay(Long clusterId) {
     // 创建 CompletableFuture 对象来并行执行两个任务
     CompletableFuture<Void> connectTask = CompletableFuture.runAsync(() -> {
-      dbzConfigService.updateConnectOffset(clusterId);
+      dbzTopicPartitionsService.getAllTopicPartitions(clusterId);
     });
 
     CompletableFuture<Void> consumerTask = CompletableFuture.runAsync(() -> {

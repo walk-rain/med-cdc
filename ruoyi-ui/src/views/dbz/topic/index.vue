@@ -253,6 +253,11 @@ export default {
     };
   },
   created() {
+    const clusterId = this.$route.params && this.$route.params.id;
+    if (clusterId) {
+      this.clusterId = clusterId;
+      this.queryParams.clusterId = clusterId;
+    }
     this.getClusters();
     this.getList();
   },
@@ -260,7 +265,7 @@ export default {
     getClusters() {
       listCluster().then(response => {
         this.clusterList = response.rows;
-        if (this.clusterList.length > 0) {
+        if ((this.clusterList.length > 0) && (!this.queryParams.clusterId)) {
           this.queryParams.clusterId = this.clusterList[0].id;
         }
       });

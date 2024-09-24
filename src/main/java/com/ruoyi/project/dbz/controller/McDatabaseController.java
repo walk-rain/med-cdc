@@ -47,6 +47,13 @@ public class McDatabaseController extends BaseController
         return getDataTable(list);
     }
 
+    @PreAuthorize("@ss.hasPermi('dbz:database:list')")
+    @GetMapping("/listAll")
+    public AjaxResult listAll(McDatabase mcDatabase)
+    {
+        return success(mcDatabaseService.selectMcDatabaseList(mcDatabase));
+    }
+
     /**
      * 导出数据库连接信息列表
      */

@@ -160,7 +160,7 @@
 
 <script>
 import { listPlugin } from "@/api/dbz/plugin";
-import { listDatabase } from "@/api/dbz/mcdatabase";
+import { listAllDatabase } from "@/api/dbz/mcdatabase";
 import { listAllTables , listProperties } from "@/api/dbz/create"
 import { create, update } from "@/api/dbz/config";
 
@@ -238,8 +238,8 @@ export default {
       });
     },
     getDatabases() {
-      listDatabase().then(response => {
-        this.databaseList = response.rows;
+      listAllDatabase().then(response => {
+        this.databaseList = response.data;
       });
     },
     getLabelWidth() {
