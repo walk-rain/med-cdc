@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.dbz.mapper.DbzServerMapper">
+
+    <resultMap type="DbzServer" id="DbzServerResult">
+        <result property="id"    column="id"    />
+        <result property="ipaddr"    column="ipaddr"    />
+        <result property="hostname"    column="hostname"    />
+        <result property="port"    column="port"    />
+        <result property="user"    column="user"    />
+        <result property="password"    column="password"    />
+        <result property="type"    column="type"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectDbzServerVo">
+        select id, ipaddr, hostname, port, user, password, type, remark, create_by, create_time, update_by, update_time from dbz_server
+    </sql>
+
+    <select id="selectDbzServerList" parameterType="DbzServer" resultMap="DbzServerResult">
+        <include refid="selectDbzServerVo"/>
+        <where>
+            <if test="ipaddr != null  and ipaddr != ''"> and ipaddr = #{ipaddr}</if>
+            <if test="hostname != null  and hostname != ''"> and hostname like concat('%', #{hostname}, '%')</if>
+            <if test="port != null "> and port = #{port}</if>
+            <if test="user != null  and user != ''"> and user = #{user}</if>
+            <if test="password != null  and password != ''"> and password = #{password}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+        </where>
+    </select>
+
+    <select id="selectDbzServerById" parameterType="Long" resultMap="DbzServerResult">
+        <include refid="selectDbzServerVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDbzServer" parameterType="DbzServer" useGeneratedKeys="true" keyProperty="id">
+        insert into dbz_server
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="ipaddr != null">ipaddr,</if>
+            <if test="hostname != null">hostname,</if>
+            <if test="port != null">port,</if>
+            <if test="user != null">user,</if>
+            <if test="password != null">password,</if>
+            <if test="type != null">type,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="ipaddr != null">#{ipaddr},</if>
+            <if test="hostname != null">#{hostname},</if>
+            <if test="port != null">#{port},</if>
+            <if test="user != null">#{user},</if>
+            <if test="password != null">#{password},</if>
+            <if test="type != null">#{type},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDbzServer" parameterType="DbzServer">
+        update dbz_server
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="ipaddr != null">ipaddr = #{ipaddr},</if>
+            <if test="hostname != null">hostname = #{hostname},</if>
+            <if test="port != null">port = #{port},</if>
+            <if test="user != null">user = #{user},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDbzServerById" parameterType="Long">
+        delete from dbz_server where id = #{id}
+    </delete>
+
+    <delete id="deleteDbzServerByIds" parameterType="String">
+        delete from dbz_server where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

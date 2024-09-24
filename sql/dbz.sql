@@ -155,6 +155,29 @@ CREATE TABLE `mc_system`  (
 
 SET FOREIGN_KEY_CHECKS = 1;
 
+-- ----------------------------
+-- Table structure for dbz_server
+-- ----------------------------
+DROP TABLE IF EXISTS `dbz_server`;
+CREATE TABLE `dbz_server` (
+    `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `ipaddr` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'ip地址',
+    `hostname` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '主机名',
+    `port` int DEFAULT NULL COMMENT '登录端口',
+    `user` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '登录用户',
+    `password` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '登录密码',
+    `type` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '服务器类型： windows/linux',
+    `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '备注',
+    `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建者',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新者',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `dbz_server_uniq` (`ipaddr`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='服务器信息表';
+
+SET FOREIGN_KEY_CHECKS = 1;
+
 -- 菜单 SQL
 INSERT INTO `ry-vue`.`sys_menu` (`menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
 VALUES ('连接管理', 0, 5, 'mc', NULL, NULL, 1, 0, 'M', '0', '0', NULL, 'link', 'admin', sysdate(), '', NULL, '');
@@ -198,6 +221,30 @@ values('数据库连接删除', @parentId, 4,  '#', '', 1, 0, 'F', '0', '0', 'db
 
 insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
 values('数据库连接导出', @parentId, 5,  '#', '', 1, 0, 'F', '0', '0', 'dbz:database:export',       '#', 'admin', sysdate(), '', null, '');
+
+
+-- 菜单 SQL
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('服务器信息', @parentId0, '3', 'server', 'dbz/server/index', 1, 0, 'C', '0', '0', 'dbz:server:list', 'server', 'admin', sysdate(), '', null, '服务器信息菜单');
+
+-- 按钮父菜单ID
+SELECT @parentId := LAST_INSERT_ID();
+
+-- 按钮 SQL
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('服务器信息查询', @parentId, '1',  '#', '', 1, 0, 'F', '0', '0', 'dbz:server:query',        '#', 'admin', sysdate(), '', null, '');
+
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('服务器信息新增', @parentId, '2',  '#', '', 1, 0, 'F', '0', '0', 'dbz:server:add',          '#', 'admin', sysdate(), '', null, '');
+
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('服务器信息修改', @parentId, '3',  '#', '', 1, 0, 'F', '0', '0', 'dbz:server:edit',         '#', 'admin', sysdate(), '', null, '');
+
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('服务器信息删除', @parentId, '4',  '#', '', 1, 0, 'F', '0', '0', 'dbz:server:remove',       '#', 'admin', sysdate(), '', null, '');
+
+insert into `ry-vue`.`sys_menu` (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values('服务器信息导出', @parentId, '5',  '#', '', 1, 0, 'F', '0', '0', 'dbz:server:export',       '#', 'admin', sysdate(), '', null, '');
 
 
 -- 菜单 SQL
