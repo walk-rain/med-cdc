@@ -88,7 +88,7 @@ public class RemoteServerManager {
 
   // 获取 df -Th 结果并解析
   public List<FileSystemInfo> getFileSystemInfo() throws Exception {
-    String command = "df -Th";
+    String command = "df -Th | grep -v -E 'devtmpfs|tmpfs|overlay'";
     String result = executeCommand(command);
 
     List<FileSystemInfo> fileSystemInfoList = new ArrayList<>();

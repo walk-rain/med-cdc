@@ -122,7 +122,7 @@ public class LogFileServer {
     String host = server.getIpaddr();
     int port = Math.toIntExact(server.getPort());
     String password = server.getPassword();
-    String command = "tail -f -n 100 /opt/modules/confluent-7.5.0/logs/connect.log | grep '" + grepStr + "'";
+    String command = "tail -f -n 100 /var/log/kafka-connect/connect.log | grep '" + grepStr + "'";
     //command = "sh -c \"tail -f -n 200 /opt/modules/confluent-7.5.0/logs/connect.log | grep 'task-0'\"";
 
     try {
