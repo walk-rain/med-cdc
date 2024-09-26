@@ -72,7 +72,22 @@
     <el-table v-loading="loading" :data="serverList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="50" align="center" />
       <el-table-column label="主键" align="center" prop="id" v-if="false" />
-      <el-table-column label="IP地址" align="center" prop="ipaddr" />
+      <el-table-column label="IP地址" align="center" prop="ipaddr" >
+        <template v-slot="scope">
+          <span>{{ scope.row.ipaddr }}</span>
+          <span style="margin-left: 3px;">
+            <el-tooltip v-if="scope.row.isReachable === true" content="可访问" placement="top">
+              <i class="el-icon-success" style="color: dodgerblue;"></i>
+            </el-tooltip>
+            <el-tooltip v-else-if="scope.row.isReachable === false" content="不可访问" placement="top">
+              <i class="el-icon-warning" style="color: darkorange"></i>
+            </el-tooltip>
+            <el-tooltip v-else content="未知" placement="top">
+              <i class="el-icon-question"></i>
+            </el-tooltip>
+          </span>
+        </template>
+      </el-table-column>
       <el-table-column label="服务器类型" align="center" prop="type" />
       <el-table-column label="主机名" align="center" prop="hostname" :show-overflow-tooltip="true" />
       <el-table-column label="登录端口" align="center" prop="port" />
@@ -81,20 +96,42 @@
       <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['dbz:server:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['dbz:server:remove']"
-          >删除</el-button>
+          <el-tooltip content="测试登录" placement="top">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-video-play"
+              @click="handleTest(scope.row)"
+              v-hasPermi="['dbz:server:list']"
+            ></el-button>
+          </el-tooltip>
+          <el-tooltip content="修改" placement="top">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-edit"
+              @click="handleUpdate(scope.row)"
+              v-hasPermi="['dbz:server:edit']"
+            ></el-button>
+          </el-tooltip>
+          <el-tooltip content="删除" placement="top">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-delete"
+              @click="handleDelete(scope.row)"
+              v-hasPermi="['dbz:server:remove']"
+            ></el-button>
+          </el-tooltip>
+          <el-tooltip content="详细" placement="top">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-view"
+              @click="handleServerDetail(scope.row)"
+              v-hasPermi="['dbz:server:list']"
+            ></el-button>
+          </el-tooltip>
         </template>
       </el-table-column>
     </el-table>
@@ -153,7 +190,7 @@
 </template>
 
 <script>
-import { listServer, getServer, delServer, addServer, updateServer } from "@/api/dbz/server";
+import { listServer, getServer, delServer, addServer, updateServer, testLogin } from "@/api/dbz/server";
 
 export default {
   name: "Server",
@@ -302,7 +339,39 @@ export default {
       this.download('dbz/server/export', {
         ...this.queryParams
       }, `server_${new Date().getTime()}.xlsx`)
-    }
+    },
+    async handleTest(row) {
+      this.loading = true;
+      try {
+        // 设置超时时间，例如5秒
+        const timeout = 5000;
+
+        // 通过 Promise.race 来处理超时逻辑
+        const result = await this.testLoginWithTimeout(row, timeout);
+
+        // 判断是否成功
+        this.$set(row, 'isReachable', result.data);
+      } catch (error) {
+        // console.error('登录测试失败:', error);
+        // 如果发生错误，设置为不可访问
+        this.$set(row, 'isReachable', false);
+      } finally {
+        this.loading = false;
+      }
+    },
+    // 实际的 testLogin 调用接口方法，带有超时控制
+    testLoginWithTimeout(row, timeout) {
+      return Promise.race([
+        testLogin(row), // 实际的后台请求
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('请求超时')), timeout) // 超时处理
+        )
+      ]);
+    },
+    handleServerDetail: function(row) {
+      const id = row.id;
+      this.$router.push("/dbz/server-check/detail/" + id);
+    },
   }
 };
 </script>

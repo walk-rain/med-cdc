@@ -1,7 +1,12 @@
 package com.ruoyi.project.dbz.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.project.dbz.api.CpuUsageInfo;
+import com.ruoyi.project.dbz.api.FileSystemInfo;
+import com.ruoyi.project.dbz.api.MemoryUsageInfo;
+import com.ruoyi.project.dbz.api.RemoteServerManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.project.dbz.mapper.DbzServerMapper;
@@ -92,6 +97,49 @@ public class DbzServerServiceImpl implements IDbzServerService
   public int deleteDbzServerById(Long id)
   {
     return dbzServerMapper.deleteDbzServerById(id);
+  }
+
+  @Override
+  public List<FileSystemInfo> getFileSystemInfos(Long id) {
+    DbzServer dbzServer = selectDbzServerById(id);
+    List<FileSystemInfo> result = new ArrayList<>();
+    if ((dbzServer != null) && ("linux".equalsIgnoreCase(dbzServer.getType()))) {
+      RemoteServerManager serverManager = new RemoteServerManager(dbzServer);
+      try {
+        result = serverManager.getFileSystemInfo();
+      } catch (Exception e) {
+        e.printStackTrace();
+      }
+    }
+    return result;
+  }
+
+  @Override
+  public CpuUsageInfo getCpuUsageInfo(Long id) {
+    DbzServer dbzServer = selectDbzServerById(id);
+    if ((dbzServer != null) && ("linux".equalsIgnoreCase(dbzServer.getType()))) {
+      RemoteServerManager serverManager = new RemoteServerManager(dbzServer);
+      try {
+        return serverManager.getCpuUsage();
+      } catch (Exception e) {
+        e.printStackTrace();
+      }
+    }
+    return null;
+  }
+
+  @Override
+  public MemoryUsageInfo getMemoryUsageInfo(Long id) {
+    DbzServer dbzServer = selectDbzServerById(id);
+    if ((dbzServer != null) && ("linux".equalsIgnoreCase(dbzServer.getType()))) {
+      RemoteServerManager serverManager = new RemoteServerManager(dbzServer);
+      try {
+        return serverManager.getMemoryUsage();
+      } catch (Exception e) {
+        e.printStackTrace();
+      }
+    }
+    return null;
   }
 }
 

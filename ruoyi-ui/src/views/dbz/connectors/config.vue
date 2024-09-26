@@ -148,6 +148,13 @@
                   @click="handleRestartWork(scope.row)"
                   v-hasPermi="['dbz:config:edit']"
                 >重启</el-button>
+                <el-button
+                  size="mini"
+                  type="text"
+                  icon="el-icon-document"
+                  @click="handleOpenLogFile(scope.row)"
+                  v-hasPermi="['dbz:config:list']"
+                >日志</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -302,6 +309,25 @@
       <el-button size='mini' style='position: absolute;right:10px;top:5px;' type="danger"
                  @click="handleDelete(connectorId)">删除</el-button>
     </div>
+
+    <el-dialog
+      title="日志"
+      :visible.sync="logVisible"
+      width="60%"
+      :close-on-click-modal="false"
+      @close="handleLogfileClose"
+    >
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <el-switch
+          v-model="isRefreshing"
+          @change="toggleRefresh"
+          active-text="开始刷新"
+          inactive-text="停止刷新"
+        ></el-switch>
+      </div>
+      <pre id="log-content"
+           style="white-space: pre-wrap; max-height: 500px; overflow-y: auto;"></pre>
+    </el-dialog>
   </div>
 </template>
 
@@ -326,7 +352,9 @@ import hljs from "highlight.js/lib/highlight";
 import "highlight.js/styles/github-gist.css";
 
 hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
-  hljs.registerLanguage("json", require("highlight.js/lib/languages/json"));
+hljs.registerLanguage("json", require("highlight.js/lib/languages/json"));
+hljs.registerLanguage('prolog', require('highlight.js/lib/languages/prolog'));
+hljs.registerLanguage('verilog', require('highlight.js/lib/languages/verilog'));
 
   export default {
       name: "Config",
@@ -378,6 +406,13 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
             consumerOffsetDialogVisible: false,
             sinkOffsets: [],
             sinkOffsetsLoading: true,
+            logVisible: false,
+            logContent: '',
+            url: "ws://127.0.0.1:8080/websocket/logfile",
+            message: "",
+            ws: null,
+            isRefreshing: true,
+            taskRow: null,
           };
       },
     created() {
@@ -897,6 +932,96 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
           });
         }
       },
+      async handleOpenLogFile(row) {
+        this.taskRow = row;
+        this.logVisible = true;
+        this.logContent = "";
+        this.message = "start," + this.connector.name + ',' + row.id + ',' + row.workerId;
+        await this.join();  // 等待 WebSocket 连接成功
+        this.send();  // 连接成功后再发送消息
+      },
+      async handleLogfileClose() {
+        this.message = "stop";
+        await this.send();  // 等待消息发送完成
+        this.exit();        // 消息发送完成后再关闭连接
+      },
+      join() {
+        return new Promise((resolve, reject) => {
+          const wsuri = this.url;
+          this.ws = new WebSocket(wsuri);
+          const self = this;
+
+          this.ws.onopen = function (event) {
+            self.logContent += "已经打开连接!" + "\n";
+            resolve();  // WebSocket 连接成功，Promise resolve
+          };
+
+          this.ws.onmessage = function (event) {
+            const newContent = document.createElement('code');
+            newContent.className = 'prolog';
+            newContent.textContent = event.data + "\n";
+
+            // 使用 highlightAuto 自动高亮
+            const highlighted = hljs.highlightAuto(newContent.textContent, ['prolog']);
+            newContent.innerHTML = highlighted.value;
+
+            const logElement = document.getElementById('log-content');
+            if (logElement) {
+              logElement.appendChild(newContent);
+
+              const lines = logElement.querySelectorAll('code');
+              if (lines.length > 100) {
+                logElement.removeChild(lines[0]);
+              }
+
+              logElement.scrollTop = logElement.scrollHeight;
+            }
+            // self.logContent += event.data + "\n";
+          };
+
+          this.ws.onclose = function (event) {
+            self.logContent += "已经关闭连接!" + "\n";
+          };
+
+          this.ws.onerror = function (error) {
+            self.logContent += "WebSocket 连接出现错误!" + "\n";
+            reject(error);  // WebSocket 连接失败，Promise reject
+          };
+        });
+      },
+      exit() {
+        if (this.ws) {
+          this.ws.close();
+          this.ws = null;
+        }
+      },
+      send() {
+        if (this.ws) {
+          this.ws.send(this.message);
+        } else {
+          alert("未连接到服务器");
+        }
+      },
+      toggleRefresh(value) {
+        if (value) {
+          this.startRefreshing(); // 开始刷新
+        } else {
+          this.stopRefreshing(); // 停止刷新
+        }
+      },
+      async startRefreshing() {
+        // 开始刷新日志的逻辑，比如重新建立 WebSocket 连接等
+        if (this.taskRow) {
+          this.logContent = "";
+          this.message = "start," + this.connector.name + ',' + this.taskRow.id + ',' + this.taskRow.workerId;
+          await this.join();  // 等待 WebSocket 连接成功
+          this.send();  // 连接成功后再发送消息
+        }
+      },
+      stopRefreshing() {
+        // 停止刷新日志的逻辑
+        this.handleLogfileClose();
+      },
     }
   }
 </script>
@@ -917,5 +1042,12 @@ hljs.registerLanguage("java", require("highlight.js/lib/languages/java"));
 
 .el-tooltip__popper {
   max-width: 800px;
+}
+
+pre {
+  background: #f0f0f0;
+  padding: 10px;
+  overflow: auto;
+  border-radius: 5px;
 }
 </style>

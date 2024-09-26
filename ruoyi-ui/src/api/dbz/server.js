@@ -42,3 +42,32 @@ export function delServer(id) {
     method: 'delete'
   })
 }
+
+export function testLogin(query) {
+  return request({
+    url: '/dbz/server/testLogin',
+    method: 'get',
+    params: query
+  })
+}
+
+export function getFileSystemInfo(id) {
+  return request({
+    url: '/dbz/server/filesystem/' + id,
+    method: 'get'
+  })
+}
+
+export function getCpuUsageInfo(id) {
+  return request({
+    url: '/dbz/server/cpuUsage/' + id,
+    method: 'get'
+  })
+}
+
+export function getMemoryUsageInfo(id) {
+  return request({
+    url: '/dbz/server/memoryUsage/' + id,
+    method: 'get'
+  })
+}

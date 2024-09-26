@@ -312,6 +312,20 @@ export const dynamicRoutes = [
       },
     ]
   },
+  {
+    path: '/dbz/server-check',
+    component: Layout,
+    hidden: true,
+    permissions: ['dbz:server:query'],
+    children: [
+      {
+        path: 'detail/:id',
+        component: () => import('@/views/dbz/server/detail.vue'),
+        name: 'ServerDetail',
+        meta: { title: '服务器详情', activeMenu: '/dbz/server' },
+      },
+    ]
+  },
 ]
 
 // 防止连续点击多次路由报错

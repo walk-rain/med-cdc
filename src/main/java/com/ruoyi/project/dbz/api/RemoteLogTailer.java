@@ -11,6 +11,7 @@ import java.util.Properties;
 
 public class RemoteLogTailer {
   public static void main(String[] args) {
+    // netstat -tnp | grep sshd
     String user = "root";
     String host = "192.168.230.128";
     int port = 22;
