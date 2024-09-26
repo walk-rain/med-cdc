@@ -277,7 +277,7 @@ export default {
         this.offsetsData.sink = [];
         this.offsetsData.sinkInc = [];
         //this.connect.num = this.consumerOffsetList.length;
-        for (let i = 0; i < this.consumerOffsetList.length; i++) {
+        for (let i = 1; i < this.consumerOffsetList.length; i++) {
           this.offsetsData.sink.push([this.consumerOffsetList[i].timestamp, this.consumerOffsetList[i].offset])
           this.offsetsData.sinkInc.push([this.consumerOffsetList[i].timestamp, this.consumerOffsetList[i].offsetIncrement])
         }
