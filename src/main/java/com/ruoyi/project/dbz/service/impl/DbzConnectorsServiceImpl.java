@@ -179,7 +179,7 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
       dbzConnectors.setState(status.getState());
       dbzConnectors.setType(status.getConnector().getType());
       dbzConnectors.setTaskNum(status.getTasks().size());
-//      insertOrUpdateDbzConnectors(dbzConnectors);
+      dbzConnectors.setDeleted(false);
       DbzConnectors dbc = selectDbzConnectorsByName(dbzConnectors.getName());
       if (dbc == null) {
         insertDbzConnectors(dbzConnectors);
@@ -187,17 +187,8 @@ public class DbzConnectorsServiceImpl implements IDbzConnectorsService
         dbzConnectors.setId(dbc.getId());
         updateDbzConnectors(dbzConnectors);
       }
-      //names.add(dbzConnectors.getName());
     }
     if (!names.isEmpty()) {
-//      ConnectorParam connectorParam = new ConnectorParam();
-//      connectorParam.setClusterId(clusterId);
-//      connectorParam.setConnectorNames(names.toArray(new String[0]));
-//      Long[] connectorIds = selectDbzConnectorIdsByName(connectorParam);
-//      if (connectorIds.length > 0) {
-//        processMonitorConfigMapper.deleteProcessMonitorConfigByDebezium(connectorIds);
-//      }
-      //deleteDbzConnectorsNameExcept(names.toArray(new String[0]));
       delMarkDbzConnectorsNameExcept(names.toArray(new String[0]));
     }
   }

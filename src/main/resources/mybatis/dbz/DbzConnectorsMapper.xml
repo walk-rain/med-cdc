@@ -35,7 +35,9 @@
         select b.`timestamp`, a.* from dbz_connectors a
             left join (select cluster_id, consumer_group, max(lastCommit) as `timestamp` from dbz_consumer_offsets GROUP BY cluster_id, consumer_group) b
                 on a.cluster_id = b.cluster_id and concat('connect-',a.`name`) = b.consumer_group
-        where a.type = 'sink') r
+        where a.type = 'sink'
+        union all
+        select null as `timestamp`, a.* from dbz_connectors a where a.type != 'source' and a.type != 'sink') r
     </sql>
 
     <select id="selectDbzConnectorsList" parameterType="DbzConnectors" resultMap="DbzConnectorsResult">
