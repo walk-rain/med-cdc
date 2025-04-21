@@ -170,7 +170,7 @@
             <if test="taskNum != null">task_num = #{taskNum},</if>
             <if test="schemaHistoryTopic != null">schema_history_topic = #{schemaHistoryTopic},</if>
             <if test="schemaChangeTopic != null">schema_change_topic = #{schemaChangeTopic},</if>
-            <if test="deleted != null">schema_change_topic = #{deleted},</if>
+            <if test="deleted != null">deleted = #{deleted},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
