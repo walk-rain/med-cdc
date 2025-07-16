@@ -1,5 +1,5 @@
 
-package com.ruoyi.soap;
+package com.ruoyi.project.alert.api.bjyy.soap;
 
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;

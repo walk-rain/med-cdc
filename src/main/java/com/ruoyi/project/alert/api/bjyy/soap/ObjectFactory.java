@@ -1,5 +1,5 @@
 
-package com.ruoyi.soap;
+package com.ruoyi.project.alert.api.bjyy.soap;
 
 import javax.xml.bind.JAXBElement;
 import javax.xml.bind.annotation.XmlElementDecl;

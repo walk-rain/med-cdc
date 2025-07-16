@@ -1,4 +1,4 @@
-package com.ruoyi.soap;
+package com.ruoyi.project.alert.api.bjyy.soap;
 
 import javax.jws.WebMethod;
 import javax.jws.WebParam;

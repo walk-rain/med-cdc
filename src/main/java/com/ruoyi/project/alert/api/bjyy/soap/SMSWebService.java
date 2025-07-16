@@ -1,4 +1,4 @@
-package com.ruoyi.soap;
+package com.ruoyi.project.alert.api.bjyy.soap;
 
 import java.net.MalformedURLException;
 import java.net.URL;

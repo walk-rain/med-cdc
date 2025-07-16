@@ -1,19 +1,15 @@
 package com.ruoyi.project.alert.api;
 
+import com.ruoyi.project.alert.api.sender.MessageSenderBJFC;
 import com.ruoyi.project.alert.domain.ProcessMonitorConfig;
 import com.ruoyi.project.alert.service.IProcessMonitorConfigService;
 import com.ruoyi.project.dbz.api.KafkaConnectAPI;
 import com.ruoyi.project.dbz.service.IDbzConnectorsService;
 import com.ruoyi.project.ogg.service.IOggSyncProcessService;
-import com.ruoyi.soap.SMSWebService;
-import com.ruoyi.soap.SMSWebServiceSoap;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Component("MessageAlertTasks")
 public class MessageAlertTasks {
@@ -85,18 +81,8 @@ public class MessageAlertTasks {
     System.out.println(msg);
 
     if (!abnormalProcessNames.isEmpty() || !highLatencyProcessNames.isEmpty()) {
-      SMSWebService smsWebService = new SMSWebService();
-      SMSWebServiceSoap smsWebServiceSoap = smsWebService.getSMSWebServiceSoap();
-
-      for (String number : phoneNumbers.split(",")) {
-        if (number.length() == 11) {
-          System.out.println("send to phone: " + number);
-          String contentXML = "<Request><SMSType>HIS</SMSType><Phone>" + number + "</Phone><Content>" + msg + "</Content></Request>";
-          System.out.println("request: " + contentXML);
-          String response = smsWebServiceSoap.smsService("SMS001", contentXML);
-          System.out.println("response: " + response);
-        }
-      }
+      ISendMessage sender = new MessageSenderBJFC();
+      boolean result = sender.sendSMS(Arrays.asList(phoneNumbers.split(",")), msg.toString());
     }
   }
 }
