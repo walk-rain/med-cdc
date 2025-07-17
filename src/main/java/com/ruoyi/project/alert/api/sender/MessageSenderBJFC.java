@@ -10,7 +10,7 @@ public class MessageSenderBJFC implements ISendMessage {
     public boolean sendSMS(List<String> phoneNumbers, String message) {
         SmsSender sender = new SmsSender();
         try {
-            String result = sender.sendSms(phoneNumbers, message, true);
+            sender.sendSms(phoneNumbers, message, true);
             return true;
         } catch (Exception e) {
             return false;

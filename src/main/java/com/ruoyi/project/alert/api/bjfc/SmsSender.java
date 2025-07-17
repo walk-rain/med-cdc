@@ -39,14 +39,18 @@ public class SmsSender {
      * @param phoneNumbers List of phone numbers
      * @param content SMS content
      * @param encrypt Whether to encrypt biz_content
-     * @return API response
+     * @return API response as JSONObject
      * @throws Exception if an error occurs
      */
-    public String sendSms(List<String> phoneNumbers, String content, boolean encrypt) throws Exception {
+    public JSONObject sendSms(List<String> phoneNumbers, String content, boolean encrypt) throws Exception {
         // Validate input
         if (phoneNumbers == null || phoneNumbers.isEmpty()) {
             throw new IllegalArgumentException("Phone numbers list cannot be null or empty");
         }
+        if (content == null || content.trim().isEmpty()) {
+            throw new IllegalArgumentException("SMS content cannot be null or empty");
+        }
+
         // Get token
         String token = getToken();
 
@@ -62,6 +66,7 @@ public class SmsSender {
         params.put("app_id", APP_ID);
         //params.put("nonce_str", generateNonceStr());
         params.put("nonce_str", "1");
+
         if (encrypt) {
             params.put("biz_content", encryptBizContent(bizContent.toJSONString()).toUpperCase());
         } else {
@@ -69,23 +74,59 @@ public class SmsSender {
         }
         String body = bizContent.get("body").toString();
         params.put("sign", generateSign(params, body).toUpperCase());
+
         System.out.println("Request parameters: " + JSON.toJSONString(params));
 
         // Send request
-        return sendRequest(params);
+        JSONObject response = sendRequest(params);
+
+        String code = response.getString("code");
+        if (!"10000".equals(code)) {
+            throw new Exception("SMS sending failed: " + response.getString("msg"));
+        }
+
+        return response;
     }
 
+    /**
+     * Get access token from the server
+     * @return access token
+     * @throws Exception if an error occurs
+     */
     private String getToken() throws Exception {
         CloseableHttpClient client = HttpClients.createDefault();
         HttpGet httpGet = new HttpGet(TOKEN_URL);
         String auth = Base64.encodeBase64String((APP_ID + ":" + APP_KEY).getBytes(StandardCharsets.UTF_8));
         httpGet.setHeader("Authorization", auth);
-//        try (CloseableHttpResponse response = client.execute(httpGet)) {
-//            String result = EntityUtils.toString(response.getEntity());
-//            JSONObject json = JSON.parseObject(result);
-//            return json.getString("token");
-//        }
-        return "LDYzODAzNzI1NzEsYTBmMjk4YjAsYzVlMzI4OWMwMjQ5LWRlN2MtZGYwYi1kNjZiLTI3YmVmNTgyLDE3NTI3MjM2MzY=";
+
+        try (CloseableHttpResponse response = client.execute(httpGet)) {
+            if (response.getStatusLine().getStatusCode() != 200) {
+                throw new Exception("Failed to get token, HTTP status: " + response.getStatusLine().getStatusCode());
+            }
+
+            String result = EntityUtils.toString(response.getEntity());
+            if (result == null || result.trim().isEmpty()) {
+                throw new Exception("Empty response received from token service");
+            }
+
+            JSONObject json = JSON.parseObject(result);
+            String token = json.getString("access_token");
+            Integer remainTime = json.getInteger("remain_time");
+
+            if (token == null || token.trim().isEmpty()) {
+                throw new Exception("No access token found in response");
+            }
+
+            if (remainTime == null || remainTime <= 0) {
+                System.out.println("Warning: Invalid or missing remain_time in token response");
+            }
+
+            return token;
+        } catch (Exception e) {
+            throw new Exception("Failed to retrieve token: " + e.getMessage(), e);
+        } finally {
+            client.close();
+        }
     }
 
     private JSONObject buildBizContent(List<String> phoneNumbers, String content) {
@@ -131,29 +172,66 @@ public class SmsSender {
             sb.deleteCharAt(sb.length() - 1);
         }
         sb.append(SIGN_KEY);
+        System.out.println("Sign string before hashing: " + sb.toString());
         SM3 sm3 = new SM3();
         return sm3.digestHex(sb.toString());
     }
 
-    private String sendRequest(Map<String, Object> params) throws Exception {
+    /**
+     * Send HTTP request to SMS service
+     * @param params request parameters
+     * @return response as JSONObject
+     * @throws Exception if an error occurs
+     */
+    private JSONObject sendRequest(Map<String, Object> params) throws Exception {
         CloseableHttpClient client = HttpClients.createDefault();
         HttpPost httpPost = new HttpPost(SMS_URL);
         httpPost.setHeader("Content-Type", "application/json");
+
         String json = JSON.toJSONString(params);
         httpPost.setEntity(new StringEntity(json, StandardCharsets.UTF_8));
+
         try (CloseableHttpResponse response = client.execute(httpPost)) {
-            return EntityUtils.toString(response.getEntity());
+            int statusCode = response.getStatusLine().getStatusCode();
+            if (statusCode != 200) {
+                throw new Exception("SMS service request failed, HTTP status: " + statusCode);
+            }
+
+            String result = EntityUtils.toString(response.getEntity());
+            if (result == null || result.trim().isEmpty()) {
+                throw new Exception("Empty response received from SMS service");
+            }
+
+            JSONObject jsonResponse = JSON.parseObject(result);
+            if (jsonResponse == null) {
+                throw new Exception("Invalid JSON response from SMS service");
+            }
+
+            return jsonResponse;
+        } catch (Exception e) {
+            throw new Exception("Failed to send SMS request: " + e.getMessage(), e);
+        } finally {
+            client.close();
         }
     }
 
+    /**
+     * Main method for testing
+     */
     public static void main(String[] args) {
         try {
             SmsSender sender = new SmsSender();
-            String result1 = sender.sendSms(Collections.singletonList("18522366230"), "测试内容", true);
-            System.out.println("Encrypted sending result: " + result1);
-            //String result2 = sender.sendSms(Collections.singletonList("18698649892"), "5", false);
-            //System.out.println("Unencrypted sending result: " + result2);
+            JSONObject result1 = sender.sendSms(
+                    Collections.singletonList("电话号码"),
+                    "5",
+                    true
+            );
+            System.out.println("Encrypted sending result: ");
+            System.out.println("Code: " + result1.getString("code"));
+            System.out.println("Message: " + result1.getString("msg"));
+            System.out.println("Data: " + result1.getString("data"));
         } catch (Exception e) {
+            System.err.println("Error sending SMS: " + e.getMessage());
             e.printStackTrace();
         }
     }
