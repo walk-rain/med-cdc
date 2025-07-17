@@ -85,7 +85,7 @@ public class SmsSender {
 //            JSONObject json = JSON.parseObject(result);
 //            return json.getString("token");
 //        }
-        return "LDczNDc1MDI1NzEsYTBmMjk4YjAsYzVlMzI4OWMwMjQ5LWRlN2MtZGYwYi1kNjZiLTI3YmVmNTgyLDE3NTIwNTAyMzc=";
+        return "LDYzODAzNzI1NzEsYTBmMjk4YjAsYzVlMzI4OWMwMjQ5LWRlN2MtZGYwYi1kNjZiLTI3YmVmNTgyLDE3NTI3MjM2MzY=";
     }
 
     private JSONObject buildBizContent(List<String> phoneNumbers, String content) {
@@ -149,7 +149,7 @@ public class SmsSender {
     public static void main(String[] args) {
         try {
             SmsSender sender = new SmsSender();
-            String result1 = sender.sendSms(Collections.singletonList("18698649892"), "5", true);
+            String result1 = sender.sendSms(Collections.singletonList("18522366230"), "测试内容", true);
             System.out.println("Encrypted sending result: " + result1);
             //String result2 = sender.sendSms(Collections.singletonList("18698649892"), "5", false);
             //System.out.println("Unencrypted sending result: " + result2);
