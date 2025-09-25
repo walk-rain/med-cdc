@@ -99,7 +99,7 @@
 
     <!-- 添加或修改集群配置对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="集群名称" prop="clusterName">
           <el-input v-model="form.clusterName" placeholder="请输入集群名称" />
         </el-form-item>
@@ -118,35 +118,55 @@
           </el-col>
           <el-col :span="8" :offset="1">
             <el-button type="primary" size="mini" @click="testZookeeper">测试</el-button>
-            <span v-if="isZookeeperValid === 0" style="color: rgb(128,128,128)"><i class="el-icon-info"></i> 未知</span>
-            <span v-else-if="isZookeeperValid === 1" style="color: limegreen"><i class="el-icon-success"></i> 成功</span>
-            <span v-else style="color: red"><i class="el-icon-error"></i> 失败</span>
+            <span v-if="isZookeeperValid === 0" style="margin-left: 10px; color: rgb(128,128,128)">
+              <i class="el-icon-info"></i> 未知
+            </span>
+            <span v-else-if="isZookeeperValid === 1" style="margin-left: 10px; color: limegreen">
+              <i class="el-icon-success"></i> 成功
+            </span>
+            <span v-else style="margin-left: 10px; color: red">
+              <i class="el-icon-error"></i> 失败
+            </span>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="15">
-            <el-form-item label="kafka连接" prop="bootstrapServers">
+            <el-form-item label="kafka" prop="bootstrapServers">
               <el-input v-model="form.bootstrapServers" placeholder="请输入kafka连接" />
             </el-form-item>
           </el-col>
           <el-col :span="8" :offset="1">
             <el-button type="primary" size="mini" @click="testKafka">测试</el-button>
-            <span v-if="isKafkaValid === 0" style="color: rgb(128,128,128)"><i class="el-icon-info"></i> 未知</span>
-            <span v-else-if="isKafkaValid === 1" style="color: limegreen"><i class="el-icon-success"></i> 成功</span>
-            <span v-else style="color: red"><i class="el-icon-error"></i> 失败</span>
+            <span v-if="isKafkaValid === 0" style="margin-left: 10px; color: rgb(128,128,128)">
+              <i class="el-icon-info"></i> 未知
+            </span>
+            <span v-else-if="isKafkaValid === 1" style="margin-left: 10px; color: limegreen">
+              <i class="el-icon-success"></i> 成功
+            </span>
+            <span v-else style="margin-left: 10px; color: red">
+              <i class="el-icon-error"></i> 失败
+            </span>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="15">
-            <el-form-item label="kafka" prop="connectServers">
-              <el-input v-model="form.connectServers" placeholder="请输入kafka" />
+            <el-form-item label="kafka connect" prop="connectServers">
+              <el-input v-model="form.connectServers" placeholder="请输入kafka connect的连接地址" />
             </el-form-item>
           </el-col>
-          <el-col :span="8" :offset="1">
+          <el-col :span="8" :offset="1" style="display: flex; align-items: center;">
             <el-button type="primary" size="mini" @click="testConnect">测试</el-button>
-            <span v-if="isConnectValid === 0" style="color: rgb(128,128,128)"><i class="el-icon-info"></i> 未知</span>
-            <span v-else-if="isConnectValid === 1" style="color: limegreen"><i class="el-icon-success"></i> 成功</span>
-            <span v-else style="color: red"><i class="el-icon-error"></i> 失败</span>
+
+            <!-- 使用 margin-left 为图标和状态信息增加间距 -->
+            <span v-if="isConnectValid === 0" style="margin-left: 10px; color: rgb(128,128,128);">
+              <i class="el-icon-info"></i> 未知
+            </span>
+            <span v-else-if="isConnectValid === 1" style="margin-left: 10px; color: limegreen;">
+              <i class="el-icon-success"></i> 成功
+            </span>
+            <span v-else style="margin-left: 10px; color: red;">
+              <i class="el-icon-error"></i> 失败
+            </span>
           </el-col>
         </el-row>
       </el-form>

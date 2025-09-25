@@ -79,6 +79,7 @@ public class SmsSender {
 
         // Send request
         JSONObject response = sendRequest(params);
+        System.out.println("Response: " + response.toJSONString());
 
         String code = response.getString("code");
         if (!"10000".equals(code)) {

@@ -30,12 +30,12 @@ public class DbzCluster extends BaseEntity
     @Excel(name = "zookeeper端口")
     private String zkPort;
 
-    /** kafka连接 */
-    @Excel(name = "kafka连接")
+    /** kafka */
+    @Excel(name = "kafka")
     private String bootstrapServers;
 
-    /** kafaka */
-    @Excel(name = "kafaka")
+    /** kafka connect*/
+    @Excel(name = "kafka connect")
     private String connectServers;
 
     public void setId(Long id)
