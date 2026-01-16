@@ -38,11 +38,32 @@
     </select>
 
     <select id="selectDbzConsumerOffsetsIncrement" parameterType="OffsetsParam" resultMap="DbzConsumerOffsetsIncrementResult">
-        SELECT `timestamp`, sum(offset) AS offset, sum(offset_increment) AS offset_increment  FROM(
-          SELECT consumer_group, offset, timestamp,
-             offset - LAG(offset, 1, offset) OVER (PARTITION BY consumer_group ORDER BY `timestamp`) AS offset_increment
-          FROM dbz_consumer_offsets_history WHERE cluster_id = #{clusterId} and `timestamp` >= #{startDate} ORDER BY consumer_group, `timestamp`
-        ) t GROUP BY `timestamp` ORDER BY `timestamp` asc
+        SELECT
+            `timestamp`,
+            SUM(offset) AS offset,
+            SUM(offset_increment) AS offset_increment
+        FROM (
+            SELECT
+                consumer_group,
+                `timestamp`,
+                offset,
+                offset - IF(@prev_group = consumer_group, @prev_offset, offset) AS offset_increment,
+                @prev_offset := offset,
+                @prev_group := consumer_group
+            FROM (
+                SELECT
+                    consumer_group,
+                    offset,
+                    `timestamp`
+                FROM dbz_consumer_offsets_history
+                WHERE cluster_id = #{clusterId}
+                AND `timestamp` >= #{startDate}
+                ORDER BY consumer_group, `timestamp`
+            ) t1
+            JOIN (SELECT @prev_offset := NULL, @prev_group := NULL) vars
+        ) t2
+        GROUP BY `timestamp`
+        ORDER BY `timestamp` ASC
     </select>
 
     <select id="selectDbzConsumerOffsetsHistoryById" parameterType="Long" resultMap="DbzConsumerOffsetsHistoryResult">

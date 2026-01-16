@@ -24,6 +24,10 @@ public class OggSyncProcess extends BaseEntity
   @Excel(name = "进程名称")
   private String processName;
 
+  /** 业务名称 */
+  @Excel(name = "业务名称")
+  private String bizDesc;
+
   /** 进程类型 */
   @Excel(name = "进程类型")
   private String processType;
@@ -67,6 +71,14 @@ public class OggSyncProcess extends BaseEntity
   public void setProcessType(String processType)
   {
     this.processType = processType;
+  }
+
+  public String getBizDesc() {
+    return bizDesc;
+  }
+
+  public void setBizDesc(String bizDesc) {
+    this.bizDesc = bizDesc;
   }
 
   public String getProcessType()
@@ -115,6 +127,7 @@ public class OggSyncProcess extends BaseEntity
     return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
         .append("id", getId())
         .append("processName", getProcessName())
+        .append("bizDesc", getBizDesc())
         .append("processType", getProcessType())
         .append("processStatus", getProcessStatus())
         .append("auditTime", getAuditTime())

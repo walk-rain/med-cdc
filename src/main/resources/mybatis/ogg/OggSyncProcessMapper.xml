@@ -7,6 +7,7 @@
     <resultMap type="OggSyncProcess" id="OggSyncProcessResult">
         <result property="id"    column="id"    />
         <result property="processName"    column="process_name"    />
+        <result property="bizDesc"    column="biz_desc"    />
         <result property="processType"    column="process_type"    />
         <result property="processStatus"    column="process_status"    />
         <result property="auditTime"    column="audit_time"    />
@@ -19,13 +20,14 @@
     </resultMap>
 
     <sql id="selectOggSyncProcessVo">
-        select id, process_name, process_type, process_status, audit_time, last_sync_time, ogg_sync_info_id, create_by, create_time, update_by, update_time from ogg_sync_process
+        select id, process_name, biz_desc, process_type, process_status, audit_time, last_sync_time, ogg_sync_info_id, create_by, create_time, update_by, update_time from ogg_sync_process
     </sql>
 
     <select id="selectOggSyncProcessList" parameterType="OggSyncProcess" resultMap="OggSyncProcessResult">
         <include refid="selectOggSyncProcessVo"/>
         <where>
             <if test="processName != null  and processName != ''"> and process_name like concat('%', #{processName}, '%')</if>
+            <if test="bizDesc != null  and bizDesc != ''"> and biz_desc like concat('%', #{bizDesc}, '%')</if>
             <if test="processType != null  and processType != ''"> and process_type = #{processType}</if>
             <if test="processStatus != null  and processStatus != ''"> and process_status = #{processStatus}</if>
             <if test="auditTime != null "> and audit_time = #{auditTime}</if>
@@ -43,6 +45,7 @@
         insert into ogg_sync_process
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="processName != null and processName != ''">process_name,</if>
+            <if test="bizDesc != null and bizDesc != ''">biz_desc,</if>
             <if test="processType != null and processType != ''">process_type,</if>
             <if test="processStatus != null and processStatus != ''">process_status,</if>
             <if test="auditTime != null">audit_time,</if>
@@ -55,6 +58,7 @@
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="processName != null and processName != ''">#{processName},</if>
+            <if test="bizDesc != null and bizDesc != ''">#{bizDesc},</if>
             <if test="processType != null and processType != ''">#{processType},</if>
             <if test="processStatus != null and processStatus != ''">#{processStatus},</if>
             <if test="auditTime != null">#{auditTime},</if>
@@ -71,6 +75,7 @@
         update ogg_sync_process
         <trim prefix="SET" suffixOverrides=",">
             <if test="processName != null and processName != ''">process_name = #{processName},</if>
+            <if test="bizDesc != null and bizDesc != ''">biz_desc = #{bizDesc},</if>
             <if test="processType != null and processType != ''">process_type = #{processType},</if>
             <if test="processStatus != null and processStatus != ''">process_status = #{processStatus},</if>
             <if test="auditTime != null">audit_time = #{auditTime},</if>

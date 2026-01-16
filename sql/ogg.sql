@@ -47,6 +47,7 @@ CREATE TABLE `ogg_sync_info`  (
 CREATE TABLE `ogg_sync_process`  (
     `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
     `process_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '进程名称',
+    `biz_desc` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '业务名称',
     `process_type` enum('未知','抽取','投递','复制') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '进程类型',
     `process_status` enum('UNKNOWN','RUNNING','STOPPED','ABENDED') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '进程状态',
     `audit_time` datetime NULL DEFAULT NULL COMMENT '审计时间',

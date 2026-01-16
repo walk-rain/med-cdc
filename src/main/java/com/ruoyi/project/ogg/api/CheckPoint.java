@@ -17,6 +17,7 @@ public class CheckPoint {
   private String logCmpltCSN;
   private String logCmpltXIDs;
   private int version;
+  private String bizDesc;
 
   public String getGroupName() {
     return groupName;
@@ -128,5 +129,13 @@ public class CheckPoint {
 
   public void setVersion(int version) {
     this.version = version;
+  }
+
+  public String getBizDesc() {
+    return bizDesc;
+  }
+
+  public void setBizDesc(String bizDesc) {
+    this.bizDesc = bizDesc;
   }
 }

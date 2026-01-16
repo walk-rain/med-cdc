@@ -52,6 +52,8 @@ public class ProcessMonitorConfig extends BaseEntity
 
   private String processName;
 
+  private String bizDesc;
+
   private String state;
 
   private Date auditTime;
@@ -159,6 +161,14 @@ public class ProcessMonitorConfig extends BaseEntity
 
   public void setAuditTime(Date auditTime) {
     this.auditTime = auditTime;
+  }
+
+  public String getBizDesc() {
+    return bizDesc;
+  }
+
+  public void setBizDesc(String bizDesc) {
+    this.bizDesc = bizDesc;
   }
 
   @Override

@@ -15,6 +15,7 @@
         <result property="latencyThreshold"    column="latency_threshold"    />
         <result property="deployment"    column="deployment"    />
         <result property="processName"    column="process_name"    />
+        <result property="bizDesc"    column="biz_desc"    />
         <result property="state"    column="state"    />
         <result property="auditTime"    column="audit_time"    />
         <result property="createBy"    column="create_by"    />
@@ -51,11 +52,13 @@
                             t.id AS dbz_connector_id,
                             c.cluster_name AS deployment,
                             t.name AS process_name,
+                            d.system_name AS biz_desc,
                             t.state,
                             null as audit_time
                         FROM
                             dbz_connectors t
                                 LEFT JOIN dbz_cluster c ON t.cluster_id = c.id
+                                LEFT JOIN mc_system d ON t.system_id = d.id
                     ) t
                         LEFT JOIN process_monitor_config m ON t.dbz_connector_id = m.dbz_connector_id AND t.sync_type = m.sync_type
                 UNION ALL
@@ -78,6 +81,7 @@
                             NULL AS dbz_connector_id,
                             CONCAT_WS('_', s.system_name, CONCAT_WS(":", i.server_ip, i.ogg_manager_port), i.sync_type) AS deployment,
                             p.process_name,
+                            p.biz_desc,
                             p.process_status as state,
                             p.audit_time
                         FROM

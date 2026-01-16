@@ -170,6 +170,7 @@ public class OggSyncProcessServiceImpl implements IOggSyncProcessService
       OggSyncProcess process = new OggSyncProcess();
       process.setOggSyncInfoId(syncInfoId);
       process.setProcessName(cp.getGroupName());
+      process.setBizDesc(cp.getBizDesc());
       long auditTS = 0;
       try {
         if (cp.getAuditTS()!=null) {

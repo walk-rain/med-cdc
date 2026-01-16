@@ -1,6 +1,7 @@
 package com.ruoyi.project.alert.api;
 
 import com.ruoyi.project.alert.api.sender.MessageSenderBJFC;
+import com.ruoyi.project.alert.api.sender.MessageSenderWFRM;
 import com.ruoyi.project.alert.domain.ProcessMonitorConfig;
 import com.ruoyi.project.alert.service.IProcessMonitorConfigService;
 import com.ruoyi.project.dbz.api.KafkaConnectAPI;
@@ -44,45 +45,72 @@ public class MessageAlertTasks {
   }
 
   public void send(String phoneNumbers) {
-    StringBuilder msg = new StringBuilder();
     oggSyncProcessService.modifyProcess();
     dbzConnectorsService.getConnectors();
     ProcessMonitorConfig monitorConfig = new ProcessMonitorConfig();
     monitorConfig.setMonitorSwitch("on");
     List<ProcessMonitorConfig> processMonitorConfigs = processMonitorConfigService.selectProcessMonitorConfigList(monitorConfig);
 
-    Set<String> abnormalProcessNames = new HashSet<>();
-    Set<String> highLatencyProcessNames = new HashSet<>();
+    List<String> abnormalMsgs = new ArrayList<>();
+    List<String> latencyMsgs = new ArrayList<>();
+
     for (ProcessMonitorConfig config : processMonitorConfigs) {
+      String bizName = (config.getBizDesc() != null) ? config.getBizDesc() : config.getProcessName();
+
+      // 1. 状态监控
       if (!"RUNNING".equalsIgnoreCase(config.getState())) {
         if ("on".equalsIgnoreCase(config.getStatusMonitorSwitch())) {
-          System.out.println(config.getProcessName() + " 状态异常");
-          abnormalProcessNames.add(config.getProcessName());
+          abnormalMsgs.add(bizName + "(状态:" + config.getState() + ")");
         }
-      } else {
-        if ("on".equalsIgnoreCase(config.getLatencyMonitorSwitch())) {
-          if (config.getLatencyThreshold() != null) {
-            if ((new Date().getTime() - config.getAuditTime().getTime()) / 1000 > config.getLatencyThreshold()) {
-              System.out.println(config.getProcessName() + " 延迟过高");
-              highLatencyProcessNames.add(config.getProcessName());
-            }
-          }
+      }
+      // 2. 延迟监控
+      else if ("on".equalsIgnoreCase(config.getLatencyMonitorSwitch()) && config.getAuditTime() != null) {
+        long diffSeconds = (System.currentTimeMillis() - config.getAuditTime().getTime()) / 1000;
+        long threshold = config.getLatencyThreshold() != null ? config.getLatencyThreshold() : 3600; // 默认1小时
+
+        if (diffSeconds > threshold) {
+          latencyMsgs.add(bizName + "(" + formatDuration(diffSeconds) + ")");
         }
       }
     }
-    if (!abnormalProcessNames.isEmpty()) {
-      msg.append("进程 ").append(abnormalProcessNames).append(" 状态异常");
+
+    // 3. 组装最终短信内容
+    StringBuilder msg = new StringBuilder();
+    if (!abnormalMsgs.isEmpty() || !latencyMsgs.isEmpty()) {
+      msg.append("【数据采集告警】");
+
+      if (!abnormalMsgs.isEmpty()) {
+        msg.append("异常:").append(String.join(",", abnormalMsgs));
+      }
+
+      if (!latencyMsgs.isEmpty()) {
+        if (!abnormalMsgs.isEmpty()) msg.append("；");
+        msg.append("延迟:").append(String.join(",", latencyMsgs));
+      }
+
+      msg.append("，请及时查看。");
     }
-    if (!highLatencyProcessNames.isEmpty()) {
-      if (msg.length() > 0) { msg.append("；"); }
-      msg.append("进程 ").append(highLatencyProcessNames).append(" 延迟过高。");
-    }
-    if (msg.length() > 0) { msg.append("。"); }
     System.out.println(msg);
 
-    if (!abnormalProcessNames.isEmpty() || !highLatencyProcessNames.isEmpty()) {
-      ISendMessage sender = new MessageSenderBJFC();
-      boolean result = sender.sendSMS(Arrays.asList(phoneNumbers.split(",")), msg.toString());
+    if (msg.length() > 0) {
+      String finalMsg = msg.toString();
+      int maxLength = 70;
+      if (finalMsg.length() > maxLength) {
+        finalMsg = finalMsg.substring(0, maxLength) + "...";
+      }
+//      ISendMessage sender = new MessageSenderBJFC();
+      ISendMessage sender = new MessageSenderWFRM();
+      boolean result = sender.sendSMS(Arrays.asList(phoneNumbers.split(",")), finalMsg);
     }
+  }
+
+  private String formatDuration(long seconds) {
+    if (seconds < 60) return seconds + "s";
+    long minutes = seconds / 60;
+    if (minutes < 60) return minutes + "m";
+    long hours = minutes / 60;
+    if (hours < 24) return hours + "h" + (minutes % 60) + "m";
+    long days = hours / 24;
+    return days + "d" + (hours % 24) + "h";
   }
 }

@@ -540,3 +540,37 @@ PUT `http://192.168.58.152:8083/connectors/source_mysql_test1/config`
     ./bin/connect-distributed ./etc/kafka/connect-distributed.properties
     ```
    
+## 2026.1.16
+
+潍坊人民短信告警
+
+oracle 中间库里添加了表 GGATE.OGG_BUSINESS_MAPPING
+
+```sql
+-- 1. 创建表结构
+CREATE TABLE GGATE."OGG_BUSINESS_MAPPING" (
+  "GROUP_NAME" VARCHAR2(50) NOT NULL,
+  "BIZ_DESC" VARCHAR2(100) NOT NULL,
+  CONSTRAINT "PK_OGG_BUSINESS_MAPPING" PRIMARY KEY ("GROUP_NAME")
+);
+
+-- 2. 添加表注释
+COMMENT ON TABLE GGATE."OGG_BUSINESS_MAPPING" IS 'OGG进程与业务系统映射关系表';
+
+-- 3. 添加字段注释
+COMMENT ON COLUMN GGATE."OGG_BUSINESS_MAPPING"."GROUP_NAME" IS 'OGG进程名 (如: REPRA)';
+COMMENT ON COLUMN GGATE."OGG_BUSINESS_MAPPING"."BIZ_DESC" IS '业务名称 (如: 病案系统)';
+```
+
+元数据表  ogg_sync_process 添加了字段 biz_desc
+
+```sql
+alter table ogg_sync_process add column `biz_desc` varchar(100) CHARACTER 
+SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '业务名称';
+```
+
+短信格式做了调整
+
+```
+
+```

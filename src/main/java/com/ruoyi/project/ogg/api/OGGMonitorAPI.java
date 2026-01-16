@@ -5,7 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class OGGMonitorAPI {
-  private static final String SELECT_CHECKPOINTS_QUERY = "SELECT * FROM %s";
+  private static final String SELECT_CHECKPOINTS_QUERY = "SELECT t1.*, t2.BIZ_DESC FROM %s t1 left join %s t2 on t1.GROUP_NAME = t2.GROUP_NAME";
+  private static final String MAPPING_TABLE = "OGG_BUSINESS_MAPPING";
 
   public static void main(String[] args) {
 
@@ -15,7 +16,9 @@ public class OGGMonitorAPI {
     List<CheckPoint> cpList = new ArrayList<>();
 
     if (conn != null) {
-      String query = String.format(SELECT_CHECKPOINTS_QUERY, checkPointTable);
+      String owner = checkPointTable.split("\\.")[0];
+      String mappingTable = owner + "." + MAPPING_TABLE;
+      String query = String.format(SELECT_CHECKPOINTS_QUERY, checkPointTable, mappingTable);
 
       try (PreparedStatement stmt = conn.prepareStatement(query);
            ResultSet rs = stmt.executeQuery()) {
@@ -48,6 +51,7 @@ public class OGGMonitorAPI {
     cp.setLogCmpltCSN(rs.getString("LOG_CMPLT_CSN"));
     cp.setLogCmpltXIDs(rs.getString("LOG_CMPLT_XIDS"));
     cp.setVersion(rs.getInt("VERSION"));
+    cp.setBizDesc(rs.getString("BIZ_DESC"));
     return cp;
   }
 }
